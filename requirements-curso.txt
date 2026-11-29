@@ -1,0 +1,6 @@
+# Bibliotecas que usan los cuadernos del curso
+numpy
+scipy
+matplotlib
+jmarkov
+pulp>=2.7,<4   # PuLP 4 cambió la interfaz (lowBound) que usa el curso

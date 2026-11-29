@@ -1,0 +1,23 @@
+# Table of contents
+# Learn more at https://jupyterbook.org/customize/toc.html
+
+format: jb-book
+root: intro
+parts:
+- caption: "Cadenas de Markov"
+  chapters:
+  - file: 01_Cadenas_de_Markov/cadenas_de_markov
+  - file: 02_Distribucion_estacionaria/distribucion_estacionaria
+  - file: 03_Primera_pasada/primera_pasada_y_ocupacion
+  - file: 04_Cadenas_absorbentes/cadenas_absorbentes
+- caption: "Procesos de decisión de Markov"
+  chapters:
+  - file: 05_MDP_horizonte_finito/mdp_horizonte_finito
+  - file: 06_MDP_horizonte_infinito/mdp_horizonte_infinito
+  - file: 07_Programacion_lineal/programacion_lineal_mdp
+  - file: 08_Horizonte_rodante_rollout/horizonte_rodante_rollout
+- caption: "Aprendizaje por refuerzo"
+  chapters:
+  - file: 09_Monte_Carlo_TD/monte_carlo_td
+  - file: 10_SARSA_Q_learning/sarsa_q_learning
+  - file: 11_Double_Q_shaping/double_q_shaping

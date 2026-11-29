@@ -17,7 +17,13 @@ El código usa las herramientas de la complementaria de fundamentos de Python, e
 
 ## Cómo usar los cuadernos
 
-Los cuadernos están guardados con sus resultados, de modo que se pueden leer sin ejecutar nada. Para ejecutarlos, cada página tiene un botón que la abre en Google Colab. Para trabajar en un computador propio, las bibliotecas necesarias están en `requirements-curso.txt` del repositorio:
+Los cuadernos están guardados con sus resultados, de modo que se pueden leer sin ejecutar nada. Para ejecutarlos, cada página tiene un botón (el cohete de la barra superior) que la abre en Google Colab. Colab ya trae `numpy`, `scipy` y `matplotlib`, pero no `jmarkov` ni `pulp`; antes de ejecutar un cuaderno allí, agregue al comienzo una celda con
+
+```
+!pip install jmarkov "pulp<4"
+```
+
+Para trabajar en un computador propio, las bibliotecas necesarias están en `requirements-curso.txt` del repositorio:
 
 ```bash
 pip install -r requirements-curso.txt

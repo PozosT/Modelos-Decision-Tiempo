@@ -47,7 +47,11 @@ sphinx:
   config:
     html_theme_options:
       repository_url: https://github.com/PozosT/Modelos-Decision-Tiempo
+      repository_branch: main
+      path_to_docs: ""
       use_repository_button: true
+      launch_buttons:
+        colab_url: "https://colab.research.google.com"
       use_download_button: true
       show_toc_level: 2
       navigation_with_keys: true

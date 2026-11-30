@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horizonte rodante, hora por hora</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Horizonte rodante, hora por hora</h1>
+<p class="subtitulo">La batería del ejemplo 2. En cada hora se resuelve una ventana de H horas con valor terminal ĝ(c, p) = κ·c, se aplica solo la primera decisión, se sortea el precio de la hora siguiente con un número U y la ventana rueda. La política óptima recorre los mismos precios, para comparar. <span class="abrir" id="abrir">(<a href="hr_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="H">Ventana H (horas)</label>
+    <select id="H"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+  <div class="control"><label for="kappa">Valor terminal κ por unidad guardada</label><input type="number" id="kappa" value="0" step="5"></div>
+  <div class="botones"><span class="nota">κ:</span><button data-kappa="0">0</button><button data-kappa="20">20</button><button data-kappa="30">30</button><button data-kappa="40">40</button></div>
+  <div class="control"><label for="inicial">Estado inicial</label><select id="inicial"></select></div>
+  <div class="control"><label for="horas">Horas simuladas</label><input type="number" id="horas" value="24" min="2" max="200" step="1"></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+  <div class="botones"><button id="otra">Otra semilla</button></div>
+  <div class="nota" id="nota-param" style="flex-basis:100%"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-fase" aria-pressed="true">Por paso</button>
+    <button id="por-hora" aria-pressed="false">Por hora</button>
+  </div>
+  <div class="botones-salto"><span class="nota">Saltar:</span><button id="mas6">+6 horas</button><button id="final">Al final</button></div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="6" step="1" value="2"></div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>La ventana: inducción hacia atrás desde ĝ</h2>
+    <div style="overflow-x:auto"><table class="tabla-traza compacta" id="tabla-ventana"></table></div>
+    <div class="nota" id="nota-ventana"></div>
+    <h2 style="margin-top:12px">La decisión en el estado actual</h2>
+    <div style="overflow-x:auto"><table class="tabla-traza" id="tabla-q"></table></div>
+  </div>
+  <div class="panel">
+    <h2>Algoritmo</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Hora</div><div class="cifra" id="i-hora"></div><div class="detalle" id="i-fase"></div></div>
+      <div class="indicador"><div class="nombre">Estado (carga, precio)</div><div class="cifra" id="i-estado"></div><div class="detalle" id="i-opt"></div></div>
+    </div>
+    <ol class="seudocodigo" id="seudocodigo">
+      <li>W_H ← ĝ</li>
+      <li>para k = H−1, …, 1: W_k ← T W_k+1</li>
+      <li>para cada hora t:</li>
+      <li>  observar s_t = (c_t, p_t)</li>
+      <li>  a_t ← argmax r(s_t,a) + γ·Σ P·W_1</li>
+      <li>  aplicar a_t; sortear el precio de t+1</li>
+      <li>  la ventana rueda una hora</li>
+    </ol>
+    <div class="narracion" id="narracion"></div>
+    <h2 style="margin-top:12px">El sorteo del precio</h2>
+    <div id="barra"></div>
+    <div class="nota" id="nota-barra"></div>
+  </div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>El camino aleatorio: precio y carga</h2>
+    <div id="g-camino"></div>
+    <div class="nota">El precio sale de los sorteos y es el mismo para las dos políticas, porque no depende de lo que se decida. La carga sí depende de la política.</div>
+  </div>
+  <div class="panel">
+    <h2>Ganancia descontada acumulada</h2>
+    <div id="g-ganancia"></div>
+    <div class="nota" id="nota-ganancia"></div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>La política de esta ventana frente a la óptima</h2>
+  <div style="overflow-x:auto"><table class="tabla-config" id="tabla-politica"></table></div>
+  <div class="nota" id="nota-politica"></div>
+</div>
+
+<script type="module" src="hr_pasada.js"></script>
+</body>
+</html>

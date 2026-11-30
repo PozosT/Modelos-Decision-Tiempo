@@ -173,7 +173,7 @@ export function graficoPuntos(contenedor, {grupos, formato = String, etiquetaX =
   contenedor.replaceChildren();
   contenedor.classList.add("grafico");
   const ancho = Math.max(260, contenedor.clientWidth || 600), filaAlto = 30;
-  const m = {izq: 150, der: 16, arr: 8, aba: 34};
+  const m = {izq: 150, der: 16, arr: 8 + (referencias.length ? 26 : 0), aba: 34};
   const alto = m.arr + m.aba + filaAlto * grupos.length;
   const vals = grupos.flatMap((g) => g.valores.map((v) => v.valor)).concat(referencias.map((r) => r.x));
   let [x0, x1] = [Math.min(...vals), Math.max(...vals)];
@@ -185,11 +185,12 @@ export function graficoPuntos(contenedor, {grupos, formato = String, etiquetaX =
     el("text", {x: X(v), y: alto - m.aba + 16, "text-anchor": "middle", class: "marca"}, svg).textContent = formato(v);
   }
   el("text", {x: ancho - m.der, y: alto - 3, "text-anchor": "end", class: "etiqueta-eje"}, svg).textContent = etiquetaX;
-  for (const r of referencias) {
-    el("line", {x1: X(r.x), x2: X(r.x), y1: m.arr, y2: alto - m.aba, class: "referencia"}, svg);
-    el("line", {x1: X(r.x), x2: X(r.x), y1: alto - m.aba, y2: alto - m.aba + 4, class: "eje"}, svg);
-    el("text", {x: X(r.x), y: alto - 3, "text-anchor": "middle", class: "texto-referencia"}, svg).textContent = r.texto;
-  }
+  // Las etiquetas de las referencias van arriba, en dos renglones alternos, para que no se monten
+  [...referencias].sort((p, q) => p.x - q.x).forEach((r, k) => {
+    const yTexto = 10 + 12 * (k % 2);
+    el("line", {x1: X(r.x), x2: X(r.x), y1: yTexto + 3, y2: alto - m.aba, class: "referencia"}, svg);
+    el("text", {x: X(r.x), y: yTexto, "text-anchor": "middle", class: "texto-referencia"}, svg).textContent = r.texto;
+  });
   const info = document.createElement("div");
   info.className = "info-cursor";
   contenedor.appendChild(info);

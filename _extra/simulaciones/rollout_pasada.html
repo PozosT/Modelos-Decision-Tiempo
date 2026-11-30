@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rollout por simulación, trayectoria por trayectoria</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Rollout por simulación, trayectoria por trayectoria</h1>
+<p class="subtitulo">Los dos productos con flete común del ejemplo 3. Para escoger la decisión de hoy, cada decisión factible se prueba en M trayectorias de H días: el primer día con esa decisión y después con la política base. Las demandas de cada día salen de dos números U, uno por producto. <span class="abrir" id="abrir">(<a href="rollout_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="estado">Estado (taladros, pulidoras)</label><select id="estado"></select></div>
+  <div class="control"><label for="M">Trayectorias M</label><input type="number" id="M" value="2" min="1" max="500" step="1"></div>
+  <div class="control"><label for="H">Días por trayectoria H</label><input type="number" id="H" value="2" min="1" max="60" step="1"></div>
+  <div class="control"><label>Números aleatorios</label>
+    <div class="segmentado" role="group" aria-label="Comunes o independientes">
+      <button id="comunes" aria-pressed="true">Comunes</button>
+      <button id="independientes" aria-pressed="false">Independientes</button>
+    </div></div>
+  <div class="control"><label>Origen</label>
+    <div class="segmentado" role="group" aria-label="Origen de los números">
+      <button id="libro" aria-pressed="true">Los del libro</button>
+      <button id="semilla-modo" aria-pressed="false">Con semilla</button>
+    </div></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+  <div class="botones"><button id="otra">Otra semilla</button></div>
+  <div class="nota" id="nota-fuente" style="flex-basis:100%"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-fase" aria-pressed="true">Por paso</button>
+    <button id="por-tray" aria-pressed="false">Por trayectoria</button>
+  </div>
+  <div class="botones-salto"><span class="nota">Saltar:</span><button id="mas10">+10 trayectorias</button><button id="final">Al final</button></div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="6" step="1" value="2"></div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>El sorteo de las demandas</h2>
+    <div id="barra1"></div>
+    <div id="barra2" style="margin-top:4px"></div>
+    <div class="nota" id="nota-barra"></div>
+    <h2 style="margin-top:12px">Una trayectoria simulada</h2>
+    <div class="control" style="margin-bottom:6px"><label for="detalle">Decisión que se detalla</label><select id="detalle"></select></div>
+    <div style="overflow-x:auto">
+      <table class="tabla-traza compacta">
+        <thead><tr><th>Día</th><th>Inventario</th><th>Pedido</th><th>Demanda</th><th>Costo</th><th>G</th></tr></thead>
+        <tbody id="tabla-tray"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Algoritmo</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Trayectoria</div><div class="cifra" id="i-m"></div><div class="detalle" id="i-fase"></div></div>
+      <div class="indicador"><div class="nombre">Decisión con mayor Q̂</div><div class="cifra" id="i-mejor"></div><div class="detalle" id="i-exacta"></div></div>
+    </div>
+    <ol class="seudocodigo" id="seudocodigo">
+      <li>para m = 1, …, M:</li>
+      <li>  sortear las demandas de H días</li>
+      <li>  para cada decisión factible a:</li>
+      <li>    día 1 con a; días 2 a H con la base</li>
+      <li>    G_m(a) ← −Σ γ^k · costo del día k</li>
+      <li>  Q̂(a) ← promedio de G_1(a), …, G_m(a)</li>
+      <li>decidir argmax_a Q̂(a)</li>
+    </ol>
+    <div class="narracion" id="narracion"></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Las decisiones</h2>
+  <div style="overflow-x:auto">
+    <table class="tabla-traza">
+      <thead><tr><th>Decisión</th><th>G de esta trayectoria</th><th>Q̂ promedio</th><th>± IC 95 %</th><th>Diferencia con la base ± IC 95 %</th><th>Valor exacto de la ventana</th><th>Q<sup>π<sub>b</sub></sup> exacto</th></tr></thead>
+      <tbody id="tabla-dec"></tbody>
+    </table>
+  </div>
+  <div class="nota" id="nota-dec"></div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Promedios trayectoria a trayectoria</h2>
+    <div id="g-promedios"></div>
+    <div class="nota">Las bandas son intervalos de confianza del 95 % para Q̂; las líneas punteadas, los valores exactos de la ventana, que el rollout por simulación intenta estimar.</div>
+  </div>
+  <div class="panel">
+    <h2>Demandas de la trayectoria actual</h2>
+    <div id="g-demandas"></div>
+    <div class="nota" id="nota-demandas"></div>
+  </div>
+</div>
+
+<script type="module" src="rollout_pasada.js"></script>
+</body>
+</html>

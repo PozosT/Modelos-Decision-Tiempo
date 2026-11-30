@@ -8,7 +8,7 @@ import {num, numCorto, intervalos} from "./comun.js";
  * Barra del sorteo. El intervalo [0, 1) se parte en un tramo por resultado, de largo igual a su
  * probabilidad; U cae en uno de ellos y ese es el resultado. `elegido` resalta el tramo.
  */
-export function barraSorteo(contenedor, {etiquetas, probabilidades, colores, u = null, elegido = null, alto = 96}) {
+export function barraSorteo(contenedor, {etiquetas, probabilidades, colores, u = null, elegido = null, alto = 96, marcas = []}) {
   contenedor.replaceChildren();
   contenedor.classList.add("grafico");
   const ancho = Math.max(260, contenedor.clientWidth || 520);
@@ -31,6 +31,12 @@ export function barraSorteo(contenedor, {etiquetas, probabilidades, colores, u =
     el("line", {x1: X(v), x2: X(v), y1: yBarra + hBarra, y2: yBarra + hBarra + 5, class: "eje"}, svg);
     el("text", {x: X(v), y: yBarra + hBarra + 17, "text-anchor": "middle", class: "marca"}, svg).textContent = numCorto(v, 3);
   }
+  // Varias marcas pequeñas (por ejemplo, un U por día de una trayectoria)
+  marcas.forEach(({u: um, texto}, k) => {
+    const x = X(um), fila = k % 2;
+    el("line", {x1: x, x2: x, y1: yBarra - 3, y2: yBarra + hBarra, stroke: "#1a1a2e", "stroke-width": 1.5}, svg);
+    el("text", {x, y: yBarra - 6 - 11 * fila, "text-anchor": "middle", class: "marca", style: "font-weight:650;fill:#1a1a2e"}, svg).textContent = texto;
+  });
   if (u !== null && u !== undefined) {
     const x = X(u);
     el("line", {x1: x, x2: x, y1: yBarra - 6, y2: yBarra + hBarra, stroke: "#1a1a2e", "stroke-width": 2}, svg);
@@ -97,4 +103,45 @@ export function cadenaEpisodio(contenedor, pasos, nombres, {hasta = pasos.length
     partes.push(`<span class="estado-caja${resaltarUltimo ? " ultimo" : ""}${ult === terminal ? " terminal" : ""}">${nombres[ult]}</span>`);
   } else if (pasos.length) partes.push(`<span class="estado-caja ultimo">${nombres[pasos[0].estado]}</span>`);
   contenedor.innerHTML = partes.join("");
+}
+
+/**
+ * Mapa de calor: una celda por (fila, columna) con su valor escrito. Escala secuencial de un solo
+ * tono (azul claro a azul oscuro); `mayorEsMejor` decide si lo oscuro es el valor alto o el bajo.
+ */
+export function mapaCalor(contenedor, {filas, columnas, valores, formato = (v) => num(v, 2), etiquetaFilas = "", etiquetaColumnas = "", dominio = null, mayorEsMejor = true}) {
+  contenedor.replaceChildren();
+  contenedor.classList.add("grafico");
+  const ancho = Math.max(260, contenedor.clientWidth || 360);
+  const m = {izq: 58, der: 8, arr: 30, aba: 8};
+  const celdaAlto = 30, alto = m.arr + m.aba + celdaAlto * filas.length;
+  const celdaAncho = (ancho - m.izq - m.der) / columnas.length;
+  const todos = valores.flat().filter((v) => v !== null && Number.isFinite(v));
+  const [v0, v1] = dominio || [Math.min(...todos), Math.max(...todos)];
+  const claro = [238, 243, 251], oscuro = [28, 79, 160];
+  const color = (v) => {
+    let f = v1 > v0 ? (v - v0) / (v1 - v0) : 0.5;
+    if (!mayorEsMejor) f = 1 - f;
+    f = Math.min(Math.max(f, 0), 1);
+    return {fondo: `rgb(${claro.map((c, i) => Math.round(c + f * (oscuro[i] - c))).join(",")})`, oscuro: f > 0.55};
+  };
+  const svg = el("svg", {viewBox: `0 0 ${ancho} ${alto}`, width: ancho, height: alto, role: "img", "aria-label": "Mapa de calor"}, contenedor);
+  el("text", {x: m.izq + (ancho - m.izq - m.der) / 2, y: 11, "text-anchor": "middle", class: "etiqueta-eje"}, svg).textContent = etiquetaColumnas;
+  columnas.forEach((c, j) => { el("text", {x: m.izq + celdaAncho * (j + 0.5), y: m.arr - 5, "text-anchor": "middle", class: "marca"}, svg).textContent = c; });
+  el("text", {x: 4, y: 11, class: "etiqueta-eje"}, svg).textContent = etiquetaFilas;
+  filas.forEach((f, i) => {
+    el("text", {x: m.izq - 6, y: m.arr + celdaAlto * (i + 0.5) + 4, "text-anchor": "end", class: "marca"}, svg).textContent = f;
+    columnas.forEach((_, j) => {
+      const v = valores[i][j];
+      const x = m.izq + celdaAncho * j, y = m.arr + celdaAlto * i;
+      if (v === null || !Number.isFinite(v)) {
+        el("rect", {x: x + 1, y: y + 1, width: celdaAncho - 2, height: celdaAlto - 2, fill: "#f6f7f9"}, svg);
+        return;
+      }
+      const c = color(v);
+      el("rect", {x: x + 1, y: y + 1, width: celdaAncho - 2, height: celdaAlto - 2, fill: c.fondo, rx: 3}, svg);
+      el("text", {x: x + celdaAncho / 2, y: y + celdaAlto / 2 + 4, "text-anchor": "middle", class: "marca", style: `fill:${c.oscuro ? "#ffffff" : "#1a1a2e"};font-weight:600`}, svg).textContent = formato(v);
+    });
+  });
+  return svg;
 }

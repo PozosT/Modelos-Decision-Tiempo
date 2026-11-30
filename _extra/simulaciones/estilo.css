@@ -151,3 +151,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .tabla-traza tr.cambio td { background: #e8f4ee; }
 .tabla-traza td.gris { color: var(--tinta-3); }
 .botones-salto { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tabla-traza th.col-actual, .tabla-traza td.col-actual, .tabla-config th.col-actual, .tabla-config td.col-actual { background: #eef3fb; }
+.tabla-traza tr.actual td.col-actual { background: var(--resaltado); }
+.tabla-traza.compacta { font-size: 0.76rem; }
+.tabla-traza.compacta th, .tabla-traza.compacta td { padding: 2px 4px; }

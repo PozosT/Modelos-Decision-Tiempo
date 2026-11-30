@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rollout por simulación: laboratorio</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Rollout por simulación: laboratorio</h1>
+<p class="subtitulo">Los dos productos con flete común. Se construye la política de rollout por simulación completa, decidiendo en los 16 estados, y se evalúa de forma exacta con el modelo. Cada repetición usa una semilla distinta. <span class="abrir" id="abrir">(<a href="rollout_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="M">Trayectorias M</label><input type="number" id="M" value="20" min="1" max="500" step="1"></div>
+  <div class="control"><label for="H">Días por trayectoria H</label><input type="number" id="H" value="30" min="1" max="100" step="1"></div>
+  <div class="control"><label>Números aleatorios</label>
+    <div class="segmentado" role="group" aria-label="Comunes o independientes">
+      <button id="comunes" aria-pressed="true">Comunes</button>
+      <button id="independientes" aria-pressed="false">Independientes</button>
+    </div></div>
+  <div class="control"><label for="reps">Repeticiones</label><input type="number" id="reps" value="10" min="1" max="100" step="1"></div>
+  <div class="control"><label for="semilla">Primera semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+  <div class="botones"><button id="correr" class="principal">Correr y fijar</button><button id="borrar">Borrar</button></div>
+  <div class="nota" id="nota" style="flex-basis:100%"></div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Valor de las políticas fijadas</h2>
+    <div id="g-valores"></div>
+    <div class="nota">Valor medio sobre los 16 estados de la política construida en cada repetición (un punto por semilla) y su mediana (raya negra). Las líneas verticales son la política base, el rollout exacto y la óptima.</div>
+  </div>
+  <div class="panel">
+    <h2>Resumen</h2>
+    <table class="tabla-config">
+      <thead><tr><th>Configuración</th><th>Valor medio</th><th>Peor</th><th>Estados como el rollout exacto</th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+    <div class="nota" id="nota-tabla"></div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>¿Cómo se combinan M, H y los números comunes?</h2>
+  <div class="controles" style="margin-bottom:8px">
+    <div class="control"><label for="metrica">Qué se muestra</label>
+      <select id="metrica"><option value="valor">Valor medio de la política</option><option value="aciertos">Estados como el rollout exacto (%)</option></select></div>
+    <div class="control"><label for="reps-barrido">Repeticiones por celda</label><input type="number" id="reps-barrido" value="10" min="1" max="30" step="1"></div>
+    <div class="botones"><button id="barrer" class="principal">Calcular el barrido</button></div>
+    <div class="nota" id="nota-barrido" style="flex-basis:100%">El barrido corre la política para 36 combinaciones de M y H, con y sin números comunes. Tarda unos segundos.</div>
+  </div>
+  <div class="fila" style="margin-bottom:0">
+    <div><div class="titulo-eje-y">Con números comunes</div><div id="g-calor-c"></div></div>
+    <div><div class="titulo-eje-y">Con números independientes</div><div id="g-calor-i"></div></div>
+  </div>
+  <div class="nota">Más oscuro es mejor. Cada celda es el promedio de las repeticiones.</div>
+</div>
+
+<script type="module" src="rollout_laboratorio.js"></script>
+</body>
+</html>

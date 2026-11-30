@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SARSA y Q-learning, hora por hora</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>SARSA y <i>Q-learning</i>, hora por hora</h1>
+<p class="subtitulo">La línea de empaque del ejemplo 2. Dos controladores aprenden al mismo tiempo, cada uno con su línea y su tabla, y usan los mismos números U para sortear sus decisiones ε-voraces. Sus objetivos solo difieren cuando la decisión siguiente es una exploración. <span class="abrir" id="abrir">(<a href="linea_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="epsilon">Exploración ε</label><input type="number" id="epsilon" value="0.3" min="0" max="1" step="0.05"></div>
+  <div class="control"><label for="alfa">Paso α</label><input type="number" id="alfa" value="0.1" min="0.001" max="1" step="0.01"></div>
+  <div class="control"><label for="horas">Horas</label><input type="number" id="horas" value="3000" min="10" max="20000" step="100"></div>
+  <div class="control"><label>Números aleatorios</label>
+    <div class="segmentado" role="group" aria-label="Origen de los números">
+      <button id="libro" aria-pressed="true">Los del libro</button>
+      <button id="semilla-modo" aria-pressed="false">Con semilla</button>
+    </div></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+  <div class="botones"><button id="otra">Otra semilla</button></div>
+  <div class="nota" id="nota-fuente" style="flex-basis:100%"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-fase" aria-pressed="true">Por paso</button>
+    <button id="por-hora" aria-pressed="false">Por hora</button>
+  </div>
+  <div class="botones-salto"><span class="nota">Saltar:</span><button id="mas10">+10 horas</button><button id="mas100">+100</button><button id="mas1000">+1000</button></div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="6" step="1" value="2"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <div class="indicadores" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+    <div class="indicador"><div class="nombre">Hora</div><div class="cifra" id="i-hora"></div><div class="detalle" id="i-fase"></div></div>
+    <div class="indicador"><div class="nombre">Uniforme de la decisión</div><div class="cifra" id="i-u"></div><div class="detalle" id="i-u-det"></div></div>
+    <div class="indicador"><div class="nombre">¿Difieren los objetivos?</div><div class="cifra" id="i-difieren"></div><div class="detalle" id="i-dif-det"></div></div>
+  </div>
+  <div class="narracion" id="narracion" style="margin-top:0"></div>
+</div>
+
+<div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)">
+  <div class="panel" id="panel-sarsa">
+    <h2>SARSA</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Ritmo y decisión</div><div class="cifra" id="s-estado"></div><div class="detalle" id="s-dec"></div></div>
+      <div class="indicador"><div class="nombre">Utilidad media por hora</div><div class="cifra" id="s-media"></div><div class="detalle" id="s-atascos"></div></div>
+    </div>
+    <div id="s-barra"></div>
+    <div class="formula" id="s-formula" style="margin:6px 0; min-height:3.2em"></div>
+    <table class="tabla-traza compacta" id="s-tabla"></table>
+  </div>
+  <div class="panel" id="panel-q">
+    <h2><i>Q-learning</i></h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Ritmo y decisión</div><div class="cifra" id="q-estado"></div><div class="detalle" id="q-dec"></div></div>
+      <div class="indicador"><div class="nombre">Utilidad media por hora</div><div class="cifra" id="q-media"></div><div class="detalle" id="q-atascos"></div></div>
+    </div>
+    <div id="q-barra"></div>
+    <div class="formula" id="q-formula" style="margin:6px 0; min-height:3.2em"></div>
+    <table class="tabla-traza compacta" id="q-tabla"></table>
+  </div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Los ritmos de las dos líneas</h2>
+    <div id="g-ritmos"></div>
+    <div class="nota">Las últimas 60 horas. Los dos controladores ven los mismos números U, pero como sus tablas son distintas, sus decisiones se separan.</div>
+  </div>
+  <div class="panel">
+    <h2>Lo que vale mantener y bajar en el ritmo alto</h2>
+    <div id="g-q"></div>
+    <div class="nota" id="nota-q"></div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Utilidad media por hora mientras aprenden</h2>
+  <div id="g-utilidad"></div>
+  <div class="nota" id="nota-utilidad"></div>
+</div>
+
+<script type="module" src="linea_pasada.js"></script>
+</body>
+</html>

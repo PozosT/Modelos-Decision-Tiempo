@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SARSA y Q-learning: laboratorio de ε y α</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>SARSA y <i>Q-learning</i>: laboratorio de ε y α</h1>
+<p class="subtitulo">La línea de empaque del ejemplo 2. Cada repetición usa una semilla distinta, y en cada repetición los dos algoritmos ven los mismos números U. Se mide qué política aprende cada uno, cuánto gana la planta mientras aprende y cuánto ganaría su política voraz sin explorar. <span class="abrir" id="abrir">(<a href="linea_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="epsilon">Exploración ε</label><input type="number" id="epsilon" value="0.3" min="0" max="1" step="0.05"></div>
+  <div class="control"><label for="modo-eps">ε a lo largo del tiempo</label>
+    <select id="modo-eps"><option value="fijo">Fijo</option><option value="decreciente">Baja de 1 a ε en la primera mitad</option></select></div>
+  <div class="control"><label for="alfa">Paso α</label><input type="number" id="alfa" value="0.02" min="0.001" max="1" step="0.01"></div>
+  <div class="control"><label for="horas">Horas por repetición</label><input type="number" id="horas" value="50000" min="1000" max="200000" step="1000"></div>
+  <div class="control"><label for="reps">Repeticiones</label><input type="number" id="reps" value="20" min="1" max="100" step="1"></div>
+  <div class="control"><label for="semilla">Primera semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+  <div class="botones"><button id="correr" class="principal">Correr</button></div>
+  <div class="nota" id="nota" style="flex-basis:100%"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Resultados</h2>
+  <div style="overflow-x:auto">
+    <table class="tabla-config">
+      <thead><tr><th>Algoritmo</th><th>Semillas que operan en 3</th><th>En 2</th><th>Otra política</th><th>Utilidad por hora mientras aprende</th><th>Horas con atasco</th><th>Utilidad por hora de la parte voraz, sin explorar</th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+  </div>
+  <div class="nota" id="nota-tabla"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Utilidad por hora mientras aprenden</h2>
+  <div id="g-utilidad"></div>
+  <div class="nota">Promedio de las repeticiones, en bloques de horas, con la banda que contiene la mitad central de las semillas.</div>
+</div>
+
+<div class="panel">
+  <h2>¿Cómo se combinan ε y α?</h2>
+  <div class="controles" style="margin-bottom:8px">
+    <div class="control"><label for="metrica">Qué se muestra</label>
+      <select id="metrica">
+        <option value="opera2">Semillas que terminan operando en 2 (%)</option>
+        <option value="online">Utilidad por hora mientras aprende</option>
+        <option value="final">Utilidad por hora de la parte voraz, sin explorar</option>
+      </select></div>
+    <div class="control"><label for="reps-barrido">Repeticiones por celda</label><input type="number" id="reps-barrido" value="8" min="1" max="30" step="1"></div>
+    <div class="control"><label for="horas-barrido">Horas por repetición</label><input type="number" id="horas-barrido" value="50000" min="1000" max="200000" step="1000"></div>
+    <div class="botones"><button id="barrer" class="principal">Calcular el barrido</button></div>
+    <div class="nota" id="nota-barrido" style="flex-basis:100%">El barrido corre los dos algoritmos con ε fijo para 36 combinaciones de ε y α. Tarda unos segundos.</div>
+  </div>
+  <div class="fila" style="margin-bottom:0">
+    <div><div class="titulo-eje-y">SARSA</div><div id="g-calor-s"></div></div>
+    <div><div class="titulo-eje-y"><i>Q-learning</i></div><div id="g-calor-q"></div></div>
+  </div>
+  <div class="nota" id="nota-calor"></div>
+</div>
+
+<script type="module" src="linea_laboratorio.js"></script>
+</body>
+</html>

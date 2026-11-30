@@ -155,3 +155,4 @@ button:disabled { opacity: 0.4; cursor: default; }
 .tabla-traza tr.actual td.col-actual { background: var(--resaltado); }
 .tabla-traza.compacta { font-size: 0.76rem; }
 .tabla-traza.compacta th, .tabla-traza.compacta td { padding: 2px 4px; }
+.tabla-traza td.celda-cambio { background: #e8f4ee; box-shadow: inset 0 0 0 2px #1baf7a; }

@@ -132,7 +132,7 @@ export function mapaCalor(contenedor, {filas, columnas, valores, formato = (v) =
   filas.forEach((f, i) => {
     el("text", {x: m.izq - 6, y: m.arr + celdaAlto * (i + 0.5) + 4, "text-anchor": "end", class: "marca"}, svg).textContent = f;
     columnas.forEach((_, j) => {
-      const v = valores[i][j];
+      const v = valores[i] ? valores[i][j] : null;
       const x = m.izq + celdaAncho * j, y = m.arr + celdaAlto * i;
       if (v === null || !Number.isFinite(v)) {
         el("rect", {x: x + 1, y: y + 1, width: celdaAncho - 2, height: celdaAlto - 2, fill: "#f6f7f9"}, svg);

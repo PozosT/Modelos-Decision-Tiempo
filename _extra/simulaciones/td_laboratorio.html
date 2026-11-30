@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TD(0) frente a Monte Carlo: laboratorio</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>TD(0) frente a Monte Carlo: laboratorio</h1>
+<p class="subtitulo">La ferretería con la política (3, 0, 0, 0). Cada repetición sortea su propia secuencia de demandas, con una semilla distinta; dentro de una repetición, todos los métodos usan la misma secuencia, para que las diferencias vengan del método y no de la suerte. <span class="abrir" id="abrir">(<a href="td_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label><input type="checkbox" id="usa1" checked> TD(0) con α</label><input type="number" id="alfa1" value="0.02" min="0.001" max="1" step="0.01"></div>
+  <div class="control"><label><input type="checkbox" id="usa2" checked> TD(0) con α</label><input type="number" id="alfa2" value="0.1" min="0.001" max="1" step="0.01"></div>
+  <div class="control"><label><input type="checkbox" id="usa3" checked> TD(0) con α</label><input type="number" id="alfa3" value="0.3" min="0.001" max="1" step="0.01"></div>
+  <div class="control"><label><input type="checkbox" id="usaMC" checked> Monte Carlo con H</label><input type="number" id="H" value="40" min="2" max="400" step="5"></div>
+  <div class="control"><label for="V0">V̂ inicial de TD</label><input type="number" id="V0" value="-20" step="1"></div>
+  <div class="control"><label for="dias">Días por repetición</label><input type="number" id="dias" value="20000" min="500" max="100000" step="500"></div>
+  <div class="control"><label for="reps">Repeticiones</label><input type="number" id="reps" value="30" min="2" max="200" step="1"></div>
+  <div class="control"><label for="semilla">Primera semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+  <div class="botones"><button id="correr" class="principal">Correr</button><button id="fijar">Fijar estos resultados</button><button id="borrar">Borrar fijados</button></div>
+  <div class="nota" id="nota" style="flex-basis:100%"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Error de las estimaciones</h2>
+  <div id="g-error"></div>
+  <div class="nota">Raíz del error cuadrático medio entre las estimaciones de los cuatro estados y los valores exactos. La línea es el promedio de las repeticiones y la banda contiene la mitad central (del percentil 25 al 75).</div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Una trayectoria por semilla</h2>
+    <div class="control" style="margin-bottom:6px"><label for="metodo">Método</label><select id="metodo"></select></div>
+    <div id="g-abanico"></div>
+    <div class="nota">Cada línea es la estimación de V(0) en una repetición, es decir, con una secuencia de demandas distinta. La línea punteada es el valor exacto.</div>
+  </div>
+  <div class="panel">
+    <h2>Resultados al final</h2>
+    <table class="tabla-config">
+      <thead><tr><th>Método</th><th>V̂(0) promedio</th><th>Desviación entre semillas</th><th>Error final promedio</th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+    <div class="nota" id="nota-tabla"></div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Comparación de configuraciones fijadas</h2>
+  <div id="g-fijados"></div>
+  <div class="nota">Error final de cada repetición (un punto por semilla) y su mediana (raya negra). Fije los resultados de una corrida, cambie los parámetros, corra de nuevo y fije otra vez.</div>
+</div>
+
+<script type="module" src="td_laboratorio.js"></script>
+</body>
+</html>

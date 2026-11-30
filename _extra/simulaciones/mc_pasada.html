@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monte Carlo, episodio por episodio</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Monte Carlo, episodio por episodio</h1>
+<p class="subtitulo">La herramienta de corte del ejemplo 1: cada episodio es la vida de una herramienta, desde nueva hasta que se rompe o se retira. Cada día se sortea un número U entre 0 y 1 y la fila de la matriz de transición dice en qué estado amanece. <span class="abrir" id="abrir">(<a href="mc_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="politica">Política que se evalúa</label>
+    <select id="politica">
+      <option value="0">Usar hasta que se rompa</option>
+      <option value="1">Retirar al llegar a gastada</option>
+      <option value="2">Retirar al llegar a usada</option>
+    </select></div>
+  <div class="control"><label>Método</label>
+    <div class="segmentado" role="group" aria-label="Método">
+      <button id="primera" aria-pressed="true">Primera visita</button>
+      <button id="cada" aria-pressed="false">Cada visita</button>
+    </div></div>
+  <div class="control"><label>Números aleatorios</label>
+    <div class="segmentado" role="group" aria-label="Números aleatorios">
+      <button id="libro" aria-pressed="true">Los del libro</button>
+      <button id="semilla-modo" aria-pressed="false">Con semilla</button>
+    </div></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+  <div class="botones"><button id="otra">Otra semilla</button></div>
+  <div class="nota" id="nota-fuente" style="flex-basis:100%"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-fase" aria-pressed="true">Por paso</button>
+    <button id="por-episodio" aria-pressed="false">Por episodio</button>
+  </div>
+  <div class="botones-salto"><span class="nota">Saltar:</span>
+    <button id="mas10">+10 episodios</button><button id="mas100">+100</button><button id="mas1000">+1000</button></div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="6" step="1" value="2"></div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>El sorteo del día</h2>
+    <div id="barra"></div>
+    <div class="nota" id="nota-barra"></div>
+    <h2 style="margin-top:12px">El episodio</h2>
+    <div class="cadena" id="cadena"></div>
+    <div style="overflow-x:auto">
+      <table class="tabla-traza">
+        <thead><tr><th>t</th><th>s<sub>t</sub></th><th>a<sub>t</sub></th><th>U<sub>t</sub></th><th>s<sub>t+1</sub></th><th>r<sub>t+1</sub></th><th>G<sub>t</sub></th><th>¿Se usa?</th></tr></thead>
+        <tbody id="tabla-episodio"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Algoritmo</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Episodio</div><div class="cifra" id="i-ep"></div><div class="detalle" id="i-fase"></div></div>
+      <div class="indicador"><div class="nombre">Retorno desde N del episodio</div><div class="cifra" id="i-G"></div><div class="detalle">G<sub>0</sub>, cuando el episodio termina</div></div>
+    </div>
+    <ol class="seudocodigo" id="seudocodigo">
+      <li>V̂(s) ← 0, N(s) ← 0 para todo s</li>
+      <li>para cada episodio:</li>
+      <li>  s₀ ← N (herramienta nueva)</li>
+      <li>  mientras s_t ≠ R:</li>
+      <li>    a_t ← π(s_t); sortear U_t</li>
+      <li>    s_t+1 ← tramo que contiene U_t</li>
+      <li>  G_T ← 0; G_t ← r_t+1 + γ·G_t+1</li>
+      <li>  para cada visita t que se usa:</li>
+      <li>    N(s_t) ← N(s_t) + 1</li>
+      <li>    V̂(s_t) += (G_t − V̂(s_t))/N(s_t)</li>
+    </ol>
+    <div class="narracion" id="narracion"></div>
+    <h2 style="margin-top:12px">Estimaciones</h2>
+    <table class="tabla-traza">
+      <thead><tr><th>Estado</th><th>V̂(s)</th><th>Retornos usados N(s)</th><th>Valor exacto V<sup>π</sup>(s)</th></tr></thead>
+      <tbody id="tabla-v"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Caminos aleatorios: los últimos episodios</h2>
+    <div id="g-caminos"></div>
+    <div class="nota">Cada línea es la vida de una herramienta, día por día. La del episodio actual va en naranja; las anteriores, en gris. Con la misma semilla, los caminos se repiten; con otra, cambian.</div>
+  </div>
+  <div class="panel">
+    <h2>Retornos desde una herramienta nueva</h2>
+    <div id="g-histograma"></div>
+    <div class="nota" id="nota-histograma"></div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Estimaciones episodio a episodio</h2>
+  <div id="g-estimaciones"></div>
+  <div class="nota">Las líneas punteadas son los valores exactos, calculados con el modelo, que el jefe de taller no conoce.</div>
+</div>
+
+<script type="module" src="mc_pasada.js"></script>
+</body>
+</html>

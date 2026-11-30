@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TD(0), día a día</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>TD(0), día a día</h1>
+<p class="subtitulo">La ferretería del ejemplo 2 con la política (3, 0, 0, 0): si la bodega amanece vacía, se pide hasta llenarla. Cada día se sortea la demanda con un número U entre 0 y 1, se calcula el error de diferencia temporal δ y se corrige solo el estado de ese día. Al lado, Monte Carlo usa las mismas demandas con episodios de H días. <span class="abrir" id="abrir">(<a href="td_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="alfa">Paso α de TD(0)</label><input type="number" id="alfa" value="0.2" min="0.001" max="1" step="0.01"></div>
+  <div class="control"><label for="V0">V̂ inicial</label><input type="number" id="V0" value="-20" step="1"></div>
+  <div class="control"><label for="H">Días por episodio de Monte Carlo, H</label><input type="number" id="H" value="40" min="5" max="200" step="5"></div>
+  <div class="control"><label>Números aleatorios</label>
+    <div class="segmentado" role="group" aria-label="Números aleatorios">
+      <button id="libro" aria-pressed="true">Los del libro</button>
+      <button id="semilla-modo" aria-pressed="false">Con semilla</button>
+    </div></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+  <div class="botones"><button id="otra">Otra semilla</button></div>
+  <div class="nota" id="nota-fuente" style="flex-basis:100%"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-fase" aria-pressed="true">Por paso</button>
+    <button id="por-dia" aria-pressed="false">Por día</button>
+  </div>
+  <div class="botones-salto"><span class="nota">Saltar:</span>
+    <button id="mas10">+10 días</button><button id="mas100">+100</button><button id="mas1000">+1000</button></div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="6" step="1" value="2"></div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>El sorteo de la demanda</h2>
+    <div id="barra"></div>
+    <div class="nota" id="nota-barra"></div>
+    <h2 style="margin-top:12px">Traza de los últimos días</h2>
+    <div style="overflow-x:auto">
+      <table class="tabla-traza">
+        <thead><tr><th>t</th><th>s<sub>t</sub></th><th>a<sub>t</sub></th><th>U<sub>t</sub></th><th>D<sub>t</sub></th><th>r<sub>t+1</sub></th><th>s<sub>t+1</sub></th><th>δ<sub>t</sub></th><th>V̂(s<sub>t</sub>) nuevo</th></tr></thead>
+        <tbody id="traza"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>TD(0)</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Día</div><div class="cifra" id="i-dia"></div><div class="detalle" id="i-fase"></div></div>
+      <div class="indicador"><div class="nombre">Unidades al abrir</div><div class="cifra" id="i-s"></div><div class="detalle" id="i-pedido"></div></div>
+    </div>
+    <ol class="seudocodigo" id="seudocodigo">
+      <li>V̂(s) ← V₀ para todo s; s₀ ← 0</li>
+      <li>para t = 0, 1, 2, …:</li>
+      <li>  a_t ← π(s_t): si s_t = 0, pedir 3</li>
+      <li>  sortear U_t; D_t ← tramo de U_t</li>
+      <li>  r_t+1 ← −(pedido + sobra + 4·falta)</li>
+      <li>  s_t+1 ← unidades que sobran</li>
+      <li>  δ_t ← r_t+1 + γ·V̂(s_t+1) − V̂(s_t)</li>
+      <li>  V̂(s_t) ← V̂(s_t) + α·δ_t</li>
+    </ol>
+    <div class="narracion" id="narracion"></div>
+    <h2 style="margin-top:12px">Estimaciones</h2>
+    <table class="tabla-traza">
+      <thead><tr><th>Estado</th><th>V̂ TD(0)</th><th>V̂ Monte Carlo</th><th>Episodios MC</th><th>Valor exacto</th></tr></thead>
+      <tbody id="tabla-v"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>El camino aleatorio: inventario y demanda</h2>
+    <div id="g-camino"></div>
+    <div class="nota">Los últimos 60 días. La demanda es el camino aleatorio que sale de los sorteos; el inventario de TD(0) lo sigue con la política. Monte Carlo usa las mismas demandas, pero reinicia el inventario al empezar cada episodio.</div>
+  </div>
+  <div class="panel">
+    <h2>Monte Carlo con las mismas demandas</h2>
+    <div id="mc-estado"></div>
+    <div id="g-mc" style="margin-top:6px"></div>
+  </div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Estimaciones de TD(0) día a día</h2>
+    <div id="g-v"></div>
+    <div class="nota">Las líneas punteadas son los valores exactos, calculados con el modelo.</div>
+  </div>
+  <div class="panel">
+    <h2>Error de las dos estimaciones</h2>
+    <div id="g-error"></div>
+    <div class="nota">Raíz del error cuadrático medio entre las estimaciones y los valores exactos de los cuatro estados. Monte Carlo empieza en 0 y no corrige un estado hasta terminar un episodio que empiece en él.</div>
+  </div>
+</div>
+
+<script type="module" src="td_pasada.js"></script>
+</body>
+</html>

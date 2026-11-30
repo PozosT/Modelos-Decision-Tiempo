@@ -84,7 +84,7 @@ export function graficoLineas(contenedor, opciones) {
   // Referencias horizontales
   for (const r of referencias) {
     el("line", {x1: m.izq, x2: ancho - m.der, y1: Y(r.y), y2: Y(r.y), class: "referencia"}, svg);
-    el("text", {x: ancho - m.der - 4, y: Y(r.y) - 4, "text-anchor": "end", class: "texto-referencia"}, svg).textContent = r.texto;
+    el("text", {x: r.izquierda ? m.izq + 4 : ancho - m.der - 4, y: Y(r.y) + (r.abajo ? 12 : -4), "text-anchor": r.izquierda ? "start" : "end", class: "texto-referencia"}, svg).textContent = r.texto;
   }
 
   // Bandas y líneas, recortadas al área del gráfico si el dominio de y es fijo

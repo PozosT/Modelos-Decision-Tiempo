@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q-learning y Double Q-learning, entrega por entrega</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1><i>Q-learning</i> y <i>Double Q-learning</i>, entrega por entrega</h1>
+<p class="subtitulo">La ruta de reparto del ejemplo 2. Los dos algoritmos aprenden del mismo registro de entregas, en las que los conductores escogían al azar. <i>Q-learning</i> usa el máximo de su tabla; <i>Double Q-learning</i> lanza una moneda para decidir qué tabla actualiza, y esa tabla escoge la calle que la otra califica. <span class="abrir" id="abrir">(<a href="ruta_doble.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label>Registro</label>
+    <div class="segmentado" role="group" aria-label="Origen">
+      <button id="libro" aria-pressed="true">Desde el libro</button>
+      <button id="semilla-modo" aria-pressed="false">Desde cero, con semilla</button>
+    </div></div>
+  <div class="control"><label for="alfa">Paso α</label><input type="number" id="alfa" value="0.1" min="0.001" max="1" step="0.01"></div>
+  <div class="control"><label for="calles">Calles por cruce</label><input type="number" id="calles" value="4" min="1" max="8" step="1"></div>
+  <div class="control"><label for="entregas">Entregas</label><input type="number" id="entregas" value="2000" min="10" max="20000" step="100"></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+  <div class="botones"><button id="otra">Otra semilla</button></div>
+  <div class="nota" id="nota-fuente" style="flex-basis:100%"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-fase" aria-pressed="true">Por tramo</button>
+    <button id="por-entrega" aria-pressed="false">Por entrega</button>
+  </div>
+  <div class="botones-salto"><span class="nota">Saltar:</span><button id="mas10">+10 entregas</button><button id="mas100">+100</button><button id="mas1000">+1000</button></div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="6" step="1" value="2"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <div class="indicadores" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+    <div class="indicador"><div class="nombre">Entrega</div><div class="cifra" id="i-entrega"></div><div class="detalle" id="i-fase"></div></div>
+    <div class="indicador"><div class="nombre">Q-learning escogería</div><div class="cifra" id="i-q"></div><div class="detalle" id="i-q-det"></div></div>
+    <div class="indicador"><div class="nombre">Double Q-learning escogería</div><div class="cifra" id="i-d"></div><div class="detalle" id="i-d-det"></div></div>
+  </div>
+  <div class="cadena" id="cadena"></div>
+  <div class="narracion" id="narracion" style="margin-top:0"></div>
+</div>
+
+<div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)">
+  <div class="panel">
+    <h2><i>Q-learning</i></h2>
+    <div class="formula" id="q-formula" style="min-height:3.2em; margin-bottom:6px"></div>
+    <table class="tabla-traza compacta" id="q-tabla"></table>
+  </div>
+  <div class="panel">
+    <h2><i>Double Q-learning</i></h2>
+    <div id="moneda"></div>
+    <div class="formula" id="d-formula" style="min-height:3.2em; margin:6px 0"></div>
+    <div class="nota">Tabla Q<sub>A</sub>:</div>
+    <table class="tabla-traza compacta" id="a-tabla"></table>
+    <div class="nota" style="margin-top:6px">Tabla Q<sub>B</sub>:</div>
+    <table class="tabla-traza compacta" id="b-tabla"></table>
+  </div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Lo que vale ir por la ciudad</h2>
+    <div id="g-ciudad"></div>
+    <div class="nota">Para Double Q-learning se muestra el promedio de las dos tablas.</div>
+  </div>
+  <div class="panel">
+    <h2>Lo que vale el segundo cruce en el objetivo</h2>
+    <div id="g-c2"></div>
+    <div class="nota">Q-learning usa el máximo de su fila de C2. Double Q-learning usa una tabla para escoger la calle y la otra para calificarla; aquí, Q<sub>B</sub> en la calle que escoge Q<sub>A</sub>. El valor verdadero es −11.</div>
+  </div>
+</div>
+
+<script type="module" src="ruta_doble.js"></script>
+</body>
+</html>

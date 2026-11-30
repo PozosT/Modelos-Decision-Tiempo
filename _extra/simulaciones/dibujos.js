@@ -113,7 +113,7 @@ export function mapaCalor(contenedor, {filas, columnas, valores, formato = (v) =
   contenedor.replaceChildren();
   contenedor.classList.add("grafico");
   const ancho = Math.max(260, contenedor.clientWidth || 360);
-  const m = {izq: 58, der: 8, arr: 30, aba: 8};
+  const m = {izq: Math.max(58, 12 + 6.6 * Math.max(0, ...filas.map((f) => String(f).length))), der: 8, arr: 30, aba: 8};
   const celdaAlto = 30, alto = m.arr + m.aba + celdaAlto * filas.length;
   const celdaAncho = (ancho - m.izq - m.der) / columnas.length;
   const todos = valores.flat().filter((v) => v !== null && Number.isFinite(v));

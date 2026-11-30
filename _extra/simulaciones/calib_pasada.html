@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moldear el retorno, intento por intento</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Moldear el retorno, intento por intento</h1>
+<p class="subtitulo">La calibración del ejemplo 3. Tres técnicos aprenden con Q-learning, cada uno con su propia llenadora: uno sin moldeado, otro con el moldeado basado en el potencial Φ(s) = s y otro con el bono del supervisor por cada prueba que pasa. <span class="abrir" id="abrir">(<a href="calib_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label>Origen</label>
+    <div class="segmentado" role="group" aria-label="Origen">
+      <button id="libro" aria-pressed="true">Desde el libro</button>
+      <button id="semilla-modo" aria-pressed="false">Con semilla</button>
+    </div></div>
+  <div class="control"><label for="N">Parámetros</label><input type="number" id="N" value="4" min="2" max="8" step="1"></div>
+  <div class="control"><label for="k">Posiciones por parámetro</label><input type="number" id="k" value="3" min="2" max="5" step="1"></div>
+  <div class="control"><label for="bono">Bono del supervisor</label><input type="number" id="bono" value="2" min="0" max="10" step="0.5"></div>
+  <div class="control"><label for="epsilon">Exploración ε</label><input type="number" id="epsilon" value="0.1" min="0" max="1" step="0.05"></div>
+  <div class="control"><label for="alfa">Paso α</label><input type="number" id="alfa" value="0.5" min="0.01" max="1" step="0.05"></div>
+  <div class="control"><label for="intentos">Intentos</label><input type="number" id="intentos" value="3000" min="10" max="50000" step="100"></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+  <div class="botones"><button id="otra">Otra semilla</button></div>
+  <div class="nota" id="nota-fuente" style="flex-basis:100%"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-fase" aria-pressed="true">Por paso</button>
+    <button id="por-intento" aria-pressed="false">Por intento</button>
+  </div>
+  <div class="botones-salto"><span class="nota">Saltar:</span><button id="mas10">+10 intentos</button><button id="mas100">+100</button><button id="mas1000">+1000</button></div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="6" step="1" value="2"></div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Algoritmo</h2>
+    <ol class="seudocodigo" id="seudocodigo">
+      <li>Q̂ ← 0; s ← 0</li>
+      <li>para cada intento:</li>
+      <li>  a ← ε-voraz en Q̂(s, ·)</li>
+      <li>  prueba: s′ = s + 1 o s′ = 0</li>
+      <li>  r′ ← r + F (+ bono)</li>
+      <li>  objetivo ← r′ + γ·máx Q̂(s′, ·)</li>
+      <li>  Q̂(s,a) += α·(objetivo − Q̂(s,a))</li>
+    </ol>
+    <div class="nota">F = γ·Φ(s′) − Φ(s), con γ = 0,95. Al terminar la calibración, Φ(L) = 0 y no hay valor futuro.</div>
+  </div>
+  <div class="panel">
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Intento</div><div class="cifra" id="i-t"></div><div class="detalle" id="i-fase"></div></div>
+      <div class="indicador"><div class="nombre">Combinación correcta</div><div class="cifra" id="i-clave"></div><div class="detalle">el técnico no la conoce</div></div>
+    </div>
+    <div class="narracion" id="narracion" style="margin-top:0"></div>
+  </div>
+</div>
+
+<div class="fila" id="columnas" style="grid-template-columns: repeat(3, minmax(0, 1fr))"></div>
+
+<div class="panel">
+  <h2>Calibraciones terminadas</h2>
+  <div id="g-completas"></div>
+  <div class="nota" id="nota-completas"></div>
+</div>
+
+<script type="module" src="calib_pasada.js"></script>
+</body>
+</html>

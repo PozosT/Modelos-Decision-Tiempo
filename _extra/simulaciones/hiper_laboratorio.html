@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio: cómo se combinan los hiperparámetros</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .tabla-config input[type=number], .tabla-config select { width: 52px; padding: 2px 4px; border: 1px solid var(--borde); border-radius: 4px; font: inherit; font-size: 0.8rem; background: var(--superficie); }
+  .tabla-config select { width: auto; }
+  .tabla-config td, .tabla-config th { vertical-align: middle; padding: 3px 4px; }
+  #t-config th { white-space: nowrap; }
+</style>
+</head>
+<body>
+<h1>Laboratorio: cómo se combinan los hiperparámetros</h1>
+<p class="subtitulo">Los algoritmos del módulo 3 tienen perillas: cuánto explorar y cómo bajar la exploración, el tamaño del paso, el valor con que empieza la tabla, el moldeado y cuánto tiempo se entrena. Aquí se escogen hasta cuatro configuraciones, se entrenan con varias semillas y se juzga lo aprendido con el modelo completo, que el agente nunca ve. Después se barren dos perillas a la vez. <span class="abrir" id="abrir">(<a href="hiper_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label>Problema</label>
+    <div class="segmentado" role="group" aria-label="Problema">
+      <button id="p-dos" aria-pressed="true">Dos productos (cap. 10)</button>
+      <button id="p-cal" aria-pressed="false">Calibración (cap. 11)</button>
+    </div></div>
+  <div class="nota" id="nota-problema" style="flex-basis:100%"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Configuraciones</h2>
+  <div style="overflow-x:auto"><table class="tabla-config" id="t-config"></table></div>
+  <div class="controles" style="margin:10px 0 0 0; padding:8px 10px">
+    <div class="control" id="c-largo"></div>
+    <div class="control"><label for="semillas">Semillas</label><input type="number" id="semillas" value="8" min="1" max="50" step="1"></div>
+    <div class="control"><label for="semilla">Primera semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+    <div class="control" id="c-extra"></div>
+    <div class="botones"><button id="correr" class="principal">Entrenar</button></div>
+    <div class="nota" id="nota-correr" style="flex-basis:100%"></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2 id="titulo-curvas"></h2>
+  <div id="g-curvas"></div>
+  <div class="nota" id="nota-curvas"></div>
+  <div style="overflow-x:auto"><table class="tabla-config" id="t-resultados"></table></div>
+  <div class="nota" id="nota-resultados"></div>
+</div>
+
+<div class="panel">
+  <h2>Barrido de dos perillas</h2>
+  <div class="controles" style="margin-bottom:8px">
+    <div class="control"><label for="filas">Filas</label><select id="filas"></select></div>
+    <div class="control"><label for="columnas">Columnas</label><select id="columnas"></select></div>
+    <div class="control"><label for="metrica">Qué se muestra</label><select id="metrica"></select></div>
+    <div class="control"><label for="semillas-b">Semillas por celda</label><input type="number" id="semillas-b" value="5" min="1" max="30" step="1"></div>
+    <div class="botones"><button id="barrer" class="principal">Calcular el barrido</button></div>
+    <div class="nota" id="nota-barrido" style="flex-basis:100%"></div>
+  </div>
+  <div id="g-calor"></div>
+  <div class="nota" id="nota-calor"></div>
+</div>
+
+<script type="module" src="hiper_laboratorio.js"></script>
+</body>
+</html>

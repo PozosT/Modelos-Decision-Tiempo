@@ -7,6 +7,9 @@ Las páginas están en `_extra/simulaciones/`, que el libro publica en `simulaci
 - `mc_td.js`: los problemas del capítulo 9 (herramienta de corte y ferretería), sin dibujo.
 - `hr_rollout.js`: los problemas del capítulo 8 (batería con horizonte rodante y dos productos con rollout por simulación), sin dibujo.
 - `rl_control.js`: los problemas del capítulo 10 (herramienta con Q-learning o SARSA y línea con los dos), sin dibujo. La decisión ε-voraz se sortea con un solo uniforme, la regla de los cálculos a mano: la voraz ocupa el primer tramo.
+- `dq_moldeado.js`: los problemas del capítulo 11 (piloto de ubicaciones, ruta con Q-learning y Double Q, calibración con moldeado), sin dibujo. Sortean como el cuaderno: `azar()` hace de `np.random.random()` y ⌊U·n⌋ de `np.random.randint(n)`.
+- `hiper_lab.js`: motor del laboratorio del módulo 3. Los dos productos del capítulo 10 con SARSA, SARSA esperado, Q-learning y Double Q (reproduce `aprender` del cuaderno), el modelo completo para la pérdida frente al óptimo, y la calibración con Φ = κ·s.
+- Capítulo 11: `optimizador_pasada` (la maldición del optimizador, piloto por piloto), `ruta_doble` (Q-learning y Double Q, entrega por entrega) y `calib_pasada` (tres técnicos, con y sin moldeado y con bono). Al final del capítulo, `hiper_laboratorio` (laboratorio del módulo 3: cómo se combinan los hiperparámetros).
 - Capítulo 10: `herramienta_q` (Q-learning, herramienta por herramienta), `linea_pasada` (SARSA y Q-learning lado a lado, hora por hora) y `linea_laboratorio` (ε y α, con mapas de calor).
 - Capítulo 8: `hr_pasada` (horizonte rodante, hora por hora), `rollout_pasada` (rollout por simulación, trayectoria por trayectoria) y `rollout_laboratorio` (trayectorias, ventana y números comunes, con mapa de calor).
 - Capítulo 9: `mc_pasada` (Monte Carlo, episodio por episodio), `td_pasada` (TD(0), día a día) y `td_laboratorio` (TD(0) frente a Monte Carlo).
@@ -17,7 +20,11 @@ Pruebas: `referencias_mc_td.py` toma del cuaderno del capítulo 9 las funciones 
 
 `referencias_rl_control.py` toma del cuaderno del capítulo 10 las funciones de la herramienta y de la línea y las corre con listas fijas de uniformes. Como el cuaderno sortea la decisión ε-voraz con dos números y las simulaciones con uno, reemplaza solo `elegir_herramienta` y `elegir_linea` por la regla de un número; el simulador, los objetivos y las actualizaciones son los del cuaderno. `prueba_rl_control.mjs` compara con `rl_control.js`.
 
+`referencias_dq_moldeado.py` corre, con listas fijas de uniformes, `q_learning_ruta`, `doble_q_ruta` y `q_learning_calibracion` del cuaderno del capítulo 11 y `aprender` del ejemplo 3 del capítulo 10, sin reemplazar nada, y guarda además el modelo y el óptimo de los dos productos; `prueba_dq_moldeado.mjs` compara con `dq_moldeado.js` y `hiper_lab.js` y comprueba las cifras a mano del capítulo 11, la equivalencia entre moldear y empezar con Q = Φ y varias invariantes.
+
 ```bash
+python referencias_dq_moldeado.py ../../10_SARSA_Q_learning/sarsa_q_learning.ipynb ../../11_Double_Q_shaping/double_q_shaping.ipynb referencias_dq_moldeado.json
+node prueba_dq_moldeado.mjs ../../_extra/simulaciones referencias_dq_moldeado.json
 python referencias_rl_control.py ../../10_SARSA_Q_learning/sarsa_q_learning.ipynb referencias_rl_control.json
 node prueba_rl_control.mjs ../../_extra/simulaciones referencias_rl_control.json
 python referencias_hr_rollout.py ../../08_Horizonte_rodante_rollout/horizonte_rodante_rollout.ipynb referencias_hr_rollout.json

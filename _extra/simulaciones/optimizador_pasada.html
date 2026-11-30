@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La maldición del optimizador, piloto por piloto</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>La maldición del optimizador, piloto por piloto</h1>
+<p class="subtitulo">Las ubicaciones del ejemplo 1. En cada repetición se abre un punto de venta piloto en cada ubicación, se escoge la de mayor ganancia y se pronostica con ella (estimador simple). El estimador doble escoge con esas semanas y pronostica con otras, independientes. Repitiendo muchas veces se ve qué tan optimista es cada pronóstico. <span class="abrir" id="abrir">(<a href="optimizador_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label>Repeticiones</label>
+    <div class="segmentado" role="group" aria-label="Origen">
+      <button id="libro" aria-pressed="true">Los 8 casos del libro</button>
+      <button id="semilla-modo" aria-pressed="false">Con semilla</button>
+    </div></div>
+  <div class="control"><label for="m">Ubicaciones</label><input type="number" id="m" value="3" min="1" max="20" step="1"></div>
+  <div class="control"><label for="medias">Ganancias esperadas</label>
+    <select id="medias"><option value="baja">10, 9, 8, … (bajan de a 1)</option><option value="iguales">Todas valen 10</option></select></div>
+  <div class="control"><label for="ruido">Ruido de una semana</label>
+    <select id="ruido"><option value="dos">± σ, con probabilidad 1/2</option><option value="normal">Normal con desviación σ</option></select></div>
+  <div class="control"><label for="sigma">σ</label><input type="number" id="sigma" value="4" min="0" max="20" step="0.5"></div>
+  <div class="control"><label for="semanas">Semanas por estimador</label><input type="number" id="semanas" value="1" min="1" max="50" step="1"></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+  <div class="botones"><button id="otra">Otra semilla</button></div>
+  <div class="nota" id="nota-fuente" style="flex-basis:100%"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-fase" aria-pressed="true">Por paso</button>
+    <button id="por-rep" aria-pressed="false">Por repetición</button>
+  </div>
+  <div class="botones-salto"><span class="nota">Saltar:</span><button id="mas10">+10</button><button id="mas100">+100</button><button id="mas1000">+1000</button></div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="6" step="1" value="2"></div>
+</div>
+
+<div class="fila">
+  <div class="panel">
+    <h2>Esta repetición</h2>
+    <div id="g-ubicaciones"></div>
+    <div class="leyenda-mapa">
+      <span><svg width="14" height="14"><rect x="5" y="1" width="3" height="12" fill="#52514e"/></svg>ganancia esperada (desconocida)</span>
+      <span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#2a78d6"/></svg>semanas para escoger</span>
+      <span><svg width="14" height="14"><rect x="2" y="2" width="10" height="10" fill="#eb6834"/></svg>semanas para evaluar (doble)</span>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Los pronósticos</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Repetición</div><div class="cifra" id="i-rep"></div><div class="detalle" id="i-fase"></div></div>
+      <div class="indicador"><div class="nombre">Mejor ubicación</div><div class="cifra" id="i-mejor"></div><div class="detalle">la de mayor ganancia esperada</div></div>
+    </div>
+    <div class="narracion" id="narracion" style="margin-top:0"></div>
+    <h2 style="margin-top:12px">Promedios de todas las repeticiones</h2>
+    <table class="tabla-config">
+      <thead><tr><th></th><th>Promedio</th><th>Menos la ganancia de la escogida</th></tr></thead>
+      <tbody id="tabla-prom"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>Promedios repetición a repetición</h2>
+  <div id="g-promedios"></div>
+  <div class="nota">La línea punteada es la ganancia esperada de la mejor ubicación.</div>
+</div>
+
+<div class="fila">
+  <div class="panel"><h2>Decepción con el estimador simple</h2><div id="g-hist-s"></div><div class="nota">Pronóstico menos la ganancia esperada de la escogida.</div></div>
+  <div class="panel"><h2>Decepción con el estimador doble</h2><div id="g-hist-d"></div><div class="nota">Pronóstico menos la ganancia esperada de la escogida.</div></div>
+</div>
+
+<script type="module" src="optimizador_pasada.js"></script>
+</body>
+</html>

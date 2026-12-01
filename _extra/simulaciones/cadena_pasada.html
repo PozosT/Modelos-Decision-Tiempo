@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una cadena, paso a paso</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Una cadena, paso a paso</h1>
+<p class="subtitulo">Escoja una cadena o escriba su propia matriz. La simulación recorre el código del cuaderno línea por línea: en una trayectoria, cada paso sortea el estado siguiente con un número U sobre la fila del estado actual; en la distribución, cada paso multiplica π(n − 1) por P. <span class="abrir" id="abrir">(<a href="cadena_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="caso">Cadena</label><select id="caso"></select></div>
+  <div class="control"><label>Qué se recorre</label>
+    <div class="segmentado" role="group" aria-label="Vista">
+      <button id="v-tray" aria-pressed="true">Una trayectoria</button>
+      <button id="v-dist" aria-pressed="false">La distribución π(n)</button>
+    </div></div>
+  <div class="control"><label for="inicial">Estado inicial</label><select id="inicial"></select></div>
+  <div class="control"><label for="pasos">Pasos</label><input type="number" id="pasos" value="10" min="1" max="60" step="1"></div>
+  <div class="control" id="c-semilla"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+  <div class="botones" id="c-otra"><button id="otra">Otra semilla</button></div>
+  <div class="nota" id="nota-caso" style="flex-basis:100%"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>La matriz de transición</h2>
+  <div id="parametros" class="controles" style="margin:0 0 8px 0; padding:6px 10px"></div>
+  <div style="overflow-x:auto"><div id="editor"></div></div>
+  <div class="botones" style="margin-top:6px"><button id="restaurar">Volver a la matriz del caso</button></div>
+  <div class="nota" id="nota-matriz"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="atras">Atrás</button>
+    <button id="adelante" class="principal">Adelante</button>
+    <button id="reproducir">Reproducir</button>
+  </div>
+  <div class="segmentado" role="group" aria-label="Tamaño del paso">
+    <button id="por-linea" aria-pressed="true">Por paso del flujograma</button>
+    <button id="por-periodo" aria-pressed="false">Por período</button>
+  </div>
+  <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="2"></div>
+</div>
+
+<div class="puente" id="puente"></div>
+
+<div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)">
+  <div class="panel">
+    <h2>El diagrama</h2>
+    <div id="grafo"></div>
+    <div id="detalle"></div>
+  </div>
+  <div class="panel">
+    <h2>El flujograma de la función</h2>
+    <div id="flujo"></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>El código del cuaderno</h2>
+  <div id="codigo"></div>
+</div>
+
+<div class="fila" style="grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr)">
+  <div class="panel">
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Período n</div><div class="cifra" id="i-n"></div><div class="detalle" id="i-n-det"></div></div>
+      <div class="indicador"><div class="nombre" id="i-x-nombre"></div><div class="cifra" id="i-x"></div><div class="detalle" id="i-x-det"></div></div>
+    </div>
+    <div class="narracion" id="narracion" style="margin-top:0"></div>
+  </div>
+  <div class="panel">
+    <h2 id="titulo-grafico"></h2>
+    <div id="grafico"></div>
+  </div>
+</div>
+
+<script type="module" src="cadena_pasada.js"></script>
+</body>
+</html>

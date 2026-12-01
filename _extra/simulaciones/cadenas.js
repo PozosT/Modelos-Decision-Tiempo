@@ -1,0 +1,212 @@
+// cadenas.js — cadenas de Markov finitas (módulo 1), sin dibujo, para las simulaciones y sus pruebas:
+// matrices de los ejemplos, validación, π(n) = π(n−1)P, trayectorias sorteadas con U, conteo de pares,
+// accesibilidad, clases de comunicación, clases cerradas, período y veredicto de ergodicidad.
+// El sorteo de un paso es el de comun.js: el primer j con U < p_i0 + … + p_ij, que es también lo que
+// hace np.random.choice(estados, p=P[i]) con el uniforme U.
+import {sortear} from "./comun.js";
+
+// ----------------------------------------------------------------------
+// Matrices de los ejemplos
+// ----------------------------------------------------------------------
+export const MARKOV = {vocales: 8638, consonantes: 11362, paresVV: 1104, paresCC: 3827};
+/** La matriz de Markov (orden V, C), como en el ejemplo 1 del capítulo 1. */
+export function matrizMarkov() {
+  const {vocales, consonantes, paresVV} = MARKOV;
+  const pVV = paresVV / vocales, pCV = (vocales - paresVV) / consonantes;
+  return [[pVV, 1 - pVV], [pCV, 1 - pCV]];
+}
+
+/** Ferretería del capítulo 1, ejemplo 2: «si al abrir quedan s o menos, pedir hasta 3». */
+export function matrizFerreteria(s, demanda = [0.3, 0.5, 0.2], capacidad = 3) {
+  const P = Array.from({length: capacidad + 1}, () => new Array(capacidad + 1).fill(0));
+  for (let i = 0; i <= capacidad; i++) {
+    const nivel = i <= s ? capacidad : i;
+    demanda.forEach((p, d) => { P[i][Math.max(nivel - d, 0)] += p; });
+  }
+  return P;
+}
+
+/** Urna de los Ehrenfest con N bolas (capítulo 3, ejemplo 1). */
+export function matrizEhrenfest(N) {
+  const P = Array.from({length: N + 1}, () => new Array(N + 1).fill(0));
+  for (let i = 0; i <= N; i++) { if (i > 0) P[i][i - 1] = i / N; if (i < N) P[i][i + 1] = (N - i) / N; }
+  return P;
+}
+
+/** Ruina del jugador con capital entre 0 y la meta (capítulo 4, ejemplo 1). */
+export function matrizRuina(meta, p) {
+  const P = Array.from({length: meta + 1}, () => new Array(meta + 1).fill(0));
+  P[0][0] = 1; P[meta][meta] = 1;
+  for (let i = 1; i < meta; i++) { P[i][i + 1] = p; P[i][i - 1] = 1 - p; }
+  return P;
+}
+
+/** Red de cuatro páginas del capítulo 2, ejemplo 1, con el salto aleatorio de PageRank (α = 1 es sin salto). */
+export function matrizNavegante(alfa = 1) {
+  const P = [[0, 1 / 2, 1 / 2, 0], [0, 0, 1, 0], [1, 0, 0, 0], [1 / 3, 1 / 3, 1 / 3, 0]];
+  return P.map((f) => f.map((v) => alfa * v + (1 - alfa) / 4));
+}
+
+/** Los casos para probar: matriz, nombres de los estados y de dónde salen. */
+export const CASOS = {
+  markov: {titulo: "Vocales y consonantes (cap. 1, ej. 1)", estados: ["V", "C"], matriz: () => matrizMarkov(), inicial: 0,
+    nota: "Estimada con los pares de letras que contó Markov en Eugenio Oneguin."},
+  ferreteria: {titulo: "Ferretería, s = 0 (cap. 1, ej. 2)", estados: ["0", "1", "2", "3"], matriz: () => matrizFerreteria(0), inicial: 3,
+    nota: "Inventario al abrir. Si no queda nada, se piden 3; la demanda vale 0, 1 o 2 con probabilidades 0,3, 0,5 y 0,2."},
+  ferreteria1: {titulo: "Ferretería, s = 1 (cap. 1, ej. 2)", estados: ["0", "1", "2", "3"], matriz: () => matrizFerreteria(1), inicial: 3,
+    nota: "La otra política: se pide hasta 3 si al abrir queda una unidad o ninguna."},
+  navegante: {titulo: "Navegante en cuatro páginas (cap. 2, ej. 1)", estados: ["A", "B", "C", "D"], matriz: () => matrizNavegante(1), inicial: 3,
+    nota: "A enlaza a B y C; B a C; C a A; D a A, B y C. Ninguna página enlaza a D."},
+  ciclo: {titulo: "Red periódica A → B → C → A (cap. 2)", estados: ["A", "B", "C"], matriz: () => [[0, 1, 0], [0, 0, 1], [1, 0, 0]], inicial: 0,
+    nota: "El navegante recorre las páginas siempre en el mismo orden."},
+  ehrenfest: {titulo: "Urna de los Ehrenfest, N = 4 (cap. 3, ej. 1)", estados: ["0", "1", "2", "3", "4"], matriz: () => matrizEhrenfest(4), inicial: 0,
+    nota: "Bolas en la urna A. En cada paso una bola sorteada cambia de urna, así que el número sube o baja en uno."},
+  ruina: {titulo: "Ruina del jugador, meta 4, p = 0,5 (cap. 4, ej. 1)", estados: ["0", "1", "2", "3", "4"], matriz: () => matrizRuina(4, 0.5), inicial: 2,
+    nota: "Capital del jugador. Con 0 o con 4 deja de jugar."},
+  dosClases: {titulo: "Dos clases cerradas y una de paso", estados: ["1", "2", "3", "4", "5"],
+    matriz: () => [[0.5, 0.5, 0, 0, 0], [0.3, 0.7, 0, 0, 0], [0.2, 0, 0.3, 0.3, 0.2], [0, 0, 0, 0.4, 0.6], [0, 0, 0, 0.8, 0.2]], inicial: 2,
+    nota: "Un caso para clasificar: desde 3 se puede caer en {1, 2} o en {4, 5}, y de ninguna de las dos se sale."},
+};
+
+// ----------------------------------------------------------------------
+// Validación y operaciones
+// ----------------------------------------------------------------------
+/** Revisa que cada fila sume 1 y no tenga negativos. Devuelve la lista de problemas por fila. */
+export function validar(P, tol = 1e-9) {
+  return P.map((fila, i) => {
+    const suma = fila.reduce((a, b) => a + b, 0), negativos = fila.some((v) => v < 0 || !Number.isFinite(v));
+    return {fila: i, suma, ok: !negativos && Math.abs(suma - 1) <= tol, negativos};
+  });
+}
+export const esValida = (P) => validar(P).every((f) => f.ok);
+
+/** π(n) = π(n−1) P, con cada término π_i(n−1) p_ij por si se quiere mostrar la suma. */
+export function pasoDistribucion(pi, P) {
+  const m = P.length, nuevo = new Array(m).fill(0), terminos = Array.from({length: m}, () => []);
+  for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const t = pi[i] * P[i][j]; terminos[j].push(t); nuevo[j] += t; }
+  return {pi: nuevo, terminos};
+}
+/** Como distribuciones del cuaderno: fila n = π(0) Pⁿ, para n = 0, …, nPasos. */
+export function distribuciones(P, pi0, nPasos) {
+  const r = [[...pi0]];
+  for (let n = 1; n <= nPasos; n++) r.push(pasoDistribucion(r[n - 1], P).pi);
+  return r;
+}
+export function multiplicar(A, B) {
+  return A.map((f) => B[0].map((_, j) => f.reduce((s, v, k) => s + v * B[k][j], 0)));
+}
+export const identidad = (m) => Array.from({length: m}, (_, i) => Array.from({length: m}, (_, j) => (i === j ? 1 : 0)));
+
+/** Como simular_cadena: devuelve la trayectoria y, para cada paso, el uniforme usado. */
+export function simularCadena(P, inicial, nPasos, azar) {
+  const trayectoria = [inicial], us = [];
+  for (let n = 0; n < nPasos; n++) {
+    const actual = trayectoria[trayectoria.length - 1], u = azar();
+    us.push(u);
+    trayectoria.push(sortear(P[actual], u));
+  }
+  return {trayectoria, us};
+}
+/** Como contar_pares: conteo[i][j] = veces que aparece el par (i, j) consecutivo. */
+export function contarPares(trayectoria, m) {
+  const c = Array.from({length: m}, () => new Array(m).fill(0));
+  for (let n = 0; n + 1 < trayectoria.length; n++) c[trayectoria[n]][trayectoria[n + 1]]++;
+  return c;
+}
+/** Matriz estimada: cada fila del conteo dividida entre su suma (null si el estado no aparece). */
+export const estimarMatriz = (conteo) => conteo.map((f) => { const s = f.reduce((a, b) => a + b, 0); return s > 0 ? f.map((v) => v / s) : null; });
+
+// ----------------------------------------------------------------------
+// Clasificación
+// ----------------------------------------------------------------------
+const positivo = (v) => v > 1e-12;
+/**
+ * Accesibilidad desde i por capas: capas[n] son los estados que se alcanzan por primera vez en n pasos
+ * (capas[0] = [i], porque todo estado es accesible desde sí mismo con n = 0), y llegada[j] = [estado
+ * desde el que se llegó, n].
+ */
+export function accesiblesDesde(P, i) {
+  const m = P.length, n = new Array(m).fill(-1), llegada = new Array(m).fill(null), capas = [[i]];
+  n[i] = 0;
+  while (true) {
+    const nueva = [];
+    for (const a of capas[capas.length - 1]) for (let b = 0; b < m; b++)
+      if (positivo(P[a][b]) && n[b] < 0) { n[b] = capas.length; llegada[b] = [a, capas.length]; nueva.push(b); }
+    if (!nueva.length) break;
+    capas.push(nueva);
+  }
+  return {capas, pasos: n, llegada, alcanzables: n.map((v) => v >= 0)};
+}
+/** Matriz de accesibilidad: A[i][j] = true si j es accesible desde i. */
+export const matrizAccesibilidad = (P) => P.map((_, i) => accesiblesDesde(P, i).alcanzables);
+
+/** Clases de comunicación, ordenadas por su primer estado, con su tipo y período. */
+export function clasificar(P) {
+  const m = P.length, A = matrizAccesibilidad(P), clase = new Array(m).fill(-1), clases = [];
+  for (let i = 0; i < m; i++) {
+    if (clase[i] >= 0) continue;
+    const miembros = [];
+    for (let j = 0; j < m; j++) if (A[i][j] && A[j][i]) { miembros.push(j); clase[j] = clases.length; }
+    clases.push({miembros});
+  }
+  for (const c of clases) {
+    c.salidas = [];
+    for (const a of c.miembros) for (let b = 0; b < m; b++) if (positivo(P[a][b]) && !c.miembros.includes(b)) c.salidas.push([a, b]);
+    c.cerrada = c.salidas.length === 0;
+    c.recurrente = c.cerrada;                      // en una cadena finita
+    c.absorbente = c.cerrada && c.miembros.length === 1;
+    c.periodo = periodoClase(P, c.miembros);
+  }
+  const irreducible = clases.length === 1, aperiodica = irreducible && clases[0].periodo === 1;
+  return {clases, claseDe: clase, accesibilidad: A, irreducible, aperiodica, ergodica: irreducible && aperiodica};
+}
+
+const mcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+export {mcd};
+/**
+ * Período de una clase con el recorrido por niveles: si nivel(b) es el número de pasos con que se llega a b
+ * desde el primer estado de la clase, el período es el mcd de nivel(a) + 1 − nivel(b) en todos los arcos a → b
+ * dentro de la clase. Una clase sin ningún arco interno (un estado de paso sin regreso) no tiene período: null.
+ */
+export function periodoClase(P, miembros) {
+  const nivel = new Map([[miembros[0], 0]]), cola = [miembros[0]];
+  let d = 0, arcos = 0;
+  while (cola.length) {
+    const a = cola.shift();
+    for (const b of miembros) {
+      if (!positivo(P[a][b])) continue;
+      arcos++;
+      if (!nivel.has(b)) { nivel.set(b, nivel.get(a) + 1); cola.push(b); }
+      else d = mcd(d, nivel.get(a) + 1 - nivel.get(b));
+    }
+  }
+  return arcos === 0 ? null : d;
+}
+
+/**
+ * Como periodo del cuaderno: recorre n = 1, …, |S|, calcula Pⁿ y, si alguna entrada de la diagonal es positiva,
+ * actualiza el mcd. Devuelve también la traza de cada n para dibujarla.
+ */
+export function periodoCuaderno(P) {
+  const m = P.length, traza = [];
+  let potencia = identidad(m), d = 0;
+  for (let n = 1; n <= m; n++) {
+    potencia = multiplicar(potencia, P);
+    const diagonal = potencia.map((f, i) => f[i]), hay = diagonal.some(positivo), antes = d;
+    if (hay) d = mcd(d, n);
+    traza.push({n, diagonal, hay, mcdAntes: antes, mcd: d});
+  }
+  return {periodo: d, traza};
+}
+/** Para un estado i, los n ≤ nMax con p_ii^(n) > 0 y el mcd acumulado (la definición del período). */
+export function regresos(P, i, nMax) {
+  let potencia = identidad(P.length), d = 0;
+  const lista = [];
+  for (let n = 1; n <= nMax; n++) {
+    potencia = multiplicar(potencia, P);
+    const p = potencia[i][i];
+    if (positivo(p)) d = mcd(d, n);
+    lista.push({n, p, positivo: positivo(p), mcd: d});
+  }
+  return lista;
+}

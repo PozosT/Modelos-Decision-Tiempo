@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camino a la ergodicidad</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Camino a la ergodicidad</h1>
+<p class="subtitulo">Seis pasos, cada uno sobre el diagrama: a qué estados se llega, cuáles se comunican, qué clases son cerradas, qué estados son recurrentes, qué período tienen y si la cadena es ergódica. Escoja una cadena o cambie sus probabilidades y vea qué cambia en cada paso. <span class="abrir" id="abrir">(<a href="ergodicidad.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="caso">Cadena</label><select id="caso"></select></div>
+  <div class="nota" id="nota-caso" style="flex-basis:100%"></div>
+</div>
+
+<details class="panel" style="margin-bottom:12px" id="caja-matriz">
+  <summary><b>La matriz de transición</b> <span class="nota">(ábrala para cambiar probabilidades; un 0 quita el arco)</span></summary>
+  <div style="overflow-x:auto; margin-top:8px"><div id="editor"></div></div>
+  <div class="botones" style="margin-top:6px"><button id="restaurar">Volver a la matriz del caso</button></div>
+</details>
+
+<div class="pestanas" role="group" aria-label="Paso" id="pestanas"></div>
+
+<div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)">
+  <div class="panel">
+    <h2>El diagrama</h2>
+    <div id="grafo"></div>
+    <div class="nota" id="nota-grafo"></div>
+  </div>
+  <div class="panel">
+    <h2 id="titulo-paso"></h2>
+    <div id="definicion" class="narracion" style="margin-top:0"></div>
+    <div id="controles-paso" class="botones" style="margin:8px 0"></div>
+    <div id="contenido-paso"></div>
+  </div>
+</div>
+
+<div id="abajo"></div>
+
+<script type="module" src="ergodicidad.js"></script>
+</body>
+</html>

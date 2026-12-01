@@ -4,6 +4,10 @@ Las páginas están en `_extra/simulaciones/`, que el libro publica en `simulaci
 
 - `comun.js`: generador con semilla (mulberry32), la fuente «números del libro», el sorteo por intervalos (el primer resultado j con U < p₀ + … + p_j) y el formato numérico.
 - `dibujos.js`: la barra del sorteo con el uniforme U (o varias marcas, una por día), el histograma, la cadena de estados de un episodio y el mapa de calor.
+- `cadenas.js`: las cadenas del módulo 1 (matrices de los ejemplos, validación, π(n), trayectorias con U, conteo de pares, accesibilidad, clases, clases cerradas y período), sin dibujo.
+- `grafo.js`: el diagrama de transición en SVG (hasta 8 estados; en línea si solo hay transiciones entre vecinos) y el editor de la matriz, con la suma de cada fila y el botón para normalizarla.
+- `flujograma.js`: dibuja una función del cuaderno como flujograma (inicio, procesos, ciclos con su regreso, condiciones y fin), resalta el paso activo y la línea de código que le corresponde, y llena la franja que une fórmula, flujograma y código.
+- Capítulo 1: `cadena_pasada` (una trayectoria o π(n), paso a paso, con `simular_cadena` y `distribuciones` como flujogramas), `ergodicidad` (accesibilidad, clases, clases cerradas, recurrencia, período con la función `periodo` y veredicto) y `estimar_laboratorio` (estimar P contando pares, con `contar_pares`).
 - `mc_td.js`: los problemas del capítulo 9 (herramienta de corte y ferretería), sin dibujo.
 - `hr_rollout.js`: los problemas del capítulo 8 (batería con horizonte rodante y dos productos con rollout por simulación), sin dibujo.
 - `rl_control.js`: los problemas del capítulo 10 (herramienta con Q-learning o SARSA y línea con los dos), sin dibujo. La decisión ε-voraz se sortea con un solo uniforme, la regla de los cálculos a mano: la voraz ocupa el primer tramo.
@@ -22,7 +26,11 @@ Pruebas: `referencias_mc_td.py` toma del cuaderno del capítulo 9 las funciones 
 
 `referencias_dq_moldeado.py` corre, con listas fijas de uniformes, `q_learning_ruta`, `doble_q_ruta` y `q_learning_calibracion` del cuaderno del capítulo 11 y `aprender` del ejemplo 3 del capítulo 10, sin reemplazar nada, y guarda además el modelo y el óptimo de los dos productos; `prueba_dq_moldeado.mjs` compara con `dq_moldeado.js` y `hiper_lab.js` y comprueba las cifras a mano del capítulo 11, la equivalencia entre moldear y empezar con Q = Φ y varias invariantes.
 
+`referencias_cadenas.py` corre `distribuciones`, `simular_cadena`, `contar_pares`, `periodo` y `matriz_ferreteria` del cuaderno del capítulo 1 con uniformes fijos (reemplaza `np.random.choice` por lo que hace numpy por dentro, `searchsorted` sobre la fila acumulada) y clasifica 300 matrices al azar por fuerza bruta; `prueba_cadenas.mjs` compara con `cadenas.js`.
+
 ```bash
+python referencias_cadenas.py ../../01_Cadenas_de_Markov/cadenas_de_markov.ipynb referencias_cadenas.json
+node prueba_cadenas.mjs ../../_extra/simulaciones referencias_cadenas.json
 python referencias_dq_moldeado.py ../../10_SARSA_Q_learning/sarsa_q_learning.ipynb ../../11_Double_Q_shaping/double_q_shaping.ipynb referencias_dq_moldeado.json
 node prueba_dq_moldeado.mjs ../../_extra/simulaciones referencias_dq_moldeado.json
 python referencias_rl_control.py ../../10_SARSA_Q_learning/sarsa_q_learning.ipynb referencias_rl_control.json

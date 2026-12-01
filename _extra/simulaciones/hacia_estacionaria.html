@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hacia la distribución estacionaria</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Hacia la distribución estacionaria</h1>
+<p class="subtitulo">Escoja una cadena o cambie sus probabilidades. La página muestra tres maneras de llegar a π*: la distribución π(n) desde cada estado inicial, la fracción del tiempo que una trayectoria pasa en cada estado y el sistema de ecuaciones que resuelve la función <code>estacionaria</code> del cuaderno. <span class="abrir" id="abrir">(<a href="hacia_estacionaria.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="caso">Cadena</label><select id="caso"></select></div>
+  <div class="nota" id="nota-caso" style="flex-basis:100%"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>La cadena</h2>
+  <div class="fila" style="grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); margin-bottom:6px">
+    <div><div id="grafo"></div><div class="nota" id="nota-grafo"></div></div>
+    <div class="narracion" id="veredicto" style="margin-top:0"></div>
+  </div>
+  <div style="overflow-x:auto"><div id="editor"></div></div>
+  <div class="botones" style="margin-top:6px"><button id="restaurar">Volver a la matriz del caso</button></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>1. <span class="griega">π(n)</span> desde cada estado inicial</h2>
+  <div class="controles" style="margin-bottom:8px">
+    <div class="control"><label for="estado-j">Probabilidad de estar en</label><select id="estado-j"></select></div>
+    <div class="control"><label for="pasos">Períodos</label><input type="number" id="pasos" value="30" min="5" max="300" step="5"></div>
+    <div class="control"><label><input type="checkbox" id="promedio"> Mostrar el promedio de π(0), …, π(n)</label></div>
+  </div>
+  <div id="g-dist"></div>
+  <div class="nota" id="nota-dist"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>2. La fracción del tiempo en una trayectoria</h2>
+  <div class="controles" style="margin-bottom:8px">
+    <div class="control"><label for="inicial">Estado inicial</label><select id="inicial"></select></div>
+    <div class="control"><label for="largo">Períodos simulados</label><input type="number" id="largo" value="5000" min="10" max="200000" step="1000"></div>
+    <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+    <div class="botones"><button id="otra">Otra semilla</button></div>
+  </div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr); margin-bottom:0">
+    <div id="g-fraccion"></div>
+    <div id="tabla-fraccion"></div>
+  </div>
+  <div class="nota" id="nota-fraccion"></div>
+</div>
+
+<div class="panel">
+  <h2>3. Cómo calcula <span class="griega">π*</span> la función <code>estacionaria</code></h2>
+  <div class="botones" style="margin-bottom:8px">
+    <button id="reiniciar">Reiniciar</button><button id="atras">Atrás</button><button id="adelante" class="principal">Adelante</button><button id="reproducir">Reproducir</button>
+  </div>
+  <div class="puente" id="puente"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); margin-bottom:8px">
+    <div><div id="flujo"></div></div>
+    <div><div style="overflow-x:auto"><div id="sistema"></div></div><div class="narracion" id="narracion"></div></div>
+  </div>
+  <div id="codigo"></div>
+</div>
+
+<script type="module" src="hacia_estacionaria.js"></script>
+</body>
+</html>

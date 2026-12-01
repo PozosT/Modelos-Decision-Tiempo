@@ -47,6 +47,27 @@ export function matrizNavegante(alfa = 1) {
   return P.map((f) => f.map((v) => alfa * v + (1 - alfa) / 4));
 }
 
+/** Taller del capítulo 2, ejemplo 3: número de máquinas dañadas, con a lo sumo un evento por hora. */
+export function matrizTaller(nTecnicos = 1, {maquinas = 5, falla = 0.02, reparacion = 0.15} = {}) {
+  const P = Array.from({length: maquinas + 1}, () => new Array(maquinas + 1).fill(0));
+  for (let i = 0; i <= maquinas; i++) {
+    if (i < maquinas) P[i][i + 1] = (maquinas - i) * falla;
+    if (i > 0) P[i][i - 1] = reparacion * Math.min(i, nTecnicos);
+    P[i][i] = 1 - P[i].reduce((a, b) => a + b, 0);
+  }
+  return P;
+}
+
+/** Como matriz_pagerank del capítulo 2: G = αP + (1 − α)/N en cada entrada. */
+export function matrizPagerank(P, alfa) {
+  const N = P.length;
+  return P.map((f) => f.map((v) => alfa * v + (1 - alfa) / N));
+}
+/** Matriz del navegante a partir de los enlaces: cada página reparte la probabilidad por igual entre sus enlaces. */
+export function matrizEnlaces(enlaces) {
+  return enlaces.map((f) => { const k = f.filter(Boolean).length; return f.map((e) => (e && k ? 1 / k : 0)); });
+}
+
 /** Los casos para probar: matriz, nombres de los estados y de dónde salen. */
 export const CASOS = {
   markov: {titulo: "Vocales y consonantes (cap. 1, ej. 1)", estados: ["V", "C"], matriz: () => matrizMarkov(), inicial: 0,
@@ -63,6 +84,8 @@ export const CASOS = {
     nota: "Bolas en la urna A. En cada paso una bola sorteada cambia de urna, así que el número sube o baja en uno."},
   ruina: {titulo: "Ruina del jugador, meta 4, p = 0,5 (cap. 4, ej. 1)", estados: ["0", "1", "2", "3", "4"], matriz: () => matrizRuina(4, 0.5), inicial: 2,
     nota: "Capital del jugador. Con 0 o con 4 deja de jugar."},
+  taller: {titulo: "Taller con cinco máquinas y un técnico (cap. 2, ej. 3)", estados: ["0", "1", "2", "3", "4", "5"], matriz: () => matrizTaller(1), inicial: 0,
+    nota: "Máquinas dañadas al comenzar la hora. Cada una que funciona falla con 0,02 y el técnico repara una con 0,15."},
   dosClases: {titulo: "Dos clases cerradas y una de paso", estados: ["1", "2", "3", "4", "5"],
     matriz: () => [[0.5, 0.5, 0, 0, 0], [0.3, 0.7, 0, 0, 0], [0.2, 0, 0.3, 0.3, 0.2], [0, 0, 0, 0.4, 0.6], [0, 0, 0, 0.8, 0.2]], inicial: 2,
     nota: "Un caso para clasificar: desde 3 se puede caer en {1, 2} o en {4, 5}, y de ninguna de las dos se sale."},
@@ -96,6 +119,52 @@ export function multiplicar(A, B) {
   return A.map((f) => B[0].map((_, j) => f.reduce((s, v, k) => s + v * B[k][j], 0)));
 }
 export const identidad = (m) => Array.from({length: m}, (_, i) => Array.from({length: m}, (_, j) => (i === j ? 1 : 0)));
+
+/** Distancia Σ_j |a_j − b_j| entre dos distribuciones. */
+export const distancia = (a, b) => a.reduce((s, v, j) => s + Math.abs(v - b[j]), 0);
+
+// ----------------------------------------------------------------------
+// Distribución estacionaria, como estacionaria del capítulo 2
+// ----------------------------------------------------------------------
+/** El sistema de estacionaria: A = Pᵀ − I con la última fila cambiada por unos, y b = (0, …, 0, 1). */
+export function sistemaEstacionaria(P) {
+  const n = P.length;
+  const A = Array.from({length: n}, (_, j) => Array.from({length: n}, (_, i) => P[i][j] - (i === j ? 1 : 0)));
+  A[n - 1] = new Array(n).fill(1);
+  const b = new Array(n).fill(0);
+  b[n - 1] = 1;
+  return {A, b};
+}
+/**
+ * Resuelve A x = b con eliminación gaussiana y pivoteo parcial, como np.linalg.solve. Si un pivote se anula
+ * (relativo al tamaño de A), la matriz es singular: np.linalg.solve lanza LinAlgError y aquí se devuelve singular = true.
+ */
+export function resolver(A, b) {
+  const n = A.length, M = A.map((f, i) => [...f, b[i]]);
+  const escala = Math.max(1, ...A.flat().map(Math.abs));
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (Math.abs(M[p][c]) < 1e-11 * escala) return {x: null, singular: true};
+    [M[c], M[p]] = [M[p], M[c]];
+    for (let r = c + 1; r < n; r++) {
+      const f = M[r][c] / M[c][c];
+      if (f !== 0) for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k];
+    }
+  }
+  const x = new Array(n).fill(0);
+  for (let r = n - 1; r >= 0; r--) {
+    let s = M[r][n];
+    for (let k = r + 1; k < n; k++) s -= M[r][k] * x[k];
+    x[r] = s / M[r][r];
+  }
+  return {x, singular: false};
+}
+/** π* de una cadena: {pi, singular, A, b}; pi es null si el sistema no tiene solución única. */
+export function estacionaria(P) {
+  const {A, b} = sistemaEstacionaria(P), r = resolver(A, b);
+  return {pi: r.x, singular: r.singular, A, b};
+}
 
 /** Como simular_cadena: devuelve la trayectoria y, para cada paso, el uniforme usado. */
 export function simularCadena(P, inicial, nPasos, azar) {

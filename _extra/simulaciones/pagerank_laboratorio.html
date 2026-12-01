@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio: PageRank con los enlaces que usted escoja</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Laboratorio: PageRank con los enlaces que usted escoja</h1>
+<p class="subtitulo">Arme una red de hasta ocho páginas, ponga o quite enlaces y mueva α, la probabilidad de seguir un enlace. Con probabilidad 1 − α el navegante salta a cualquier página. La página calcula el PageRank π* con las funciones <code>matriz_pagerank</code> y <code>estacionaria</code> del cuaderno y muestra cómo converge π(n). <span class="abrir" id="abrir">(<a href="pagerank_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="red">Red de partida</label><select id="red"></select></div>
+  <div class="control" style="min-width:220px"><label for="alfa">α, probabilidad de seguir un enlace: <span class="valor" id="alfa-valor"></span></label><input type="range" id="alfa" min="0.5" max="1" step="0.01" value="0.85"></div>
+  <div class="botones"><button id="a085">α = 0,85</button><button id="a1">Sin salto (α = 1)</button></div>
+  <div class="nota" id="nota-red" style="flex-basis:100%"></div>
+</div>
+
+<div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)">
+  <div class="panel">
+    <h2>La red</h2>
+    <div class="nota" id="instruccion" style="margin-bottom:4px"></div>
+    <div id="grafo"></div>
+    <div class="botones" style="margin-top:6px"><button id="mas">Agregar una página</button><button id="menos">Quitar la última</button><button id="restaurar">Volver a la red de partida</button></div>
+    <details style="margin-top:8px"><summary class="nota">Los enlaces como tabla (marque o desmarque)</summary><div style="overflow-x:auto"><div id="tabla-enlaces"></div></div></details>
+  </div>
+  <div class="panel">
+    <h2>El PageRank</h2>
+    <div style="overflow-x:auto"><div id="ranking"></div></div>
+    <div class="narracion" id="veredicto"></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>¿Cómo llega <span class="griega">π(n)</span> a <span class="griega">π*</span>?</h2>
+  <div class="controles" style="margin-bottom:8px">
+    <div class="control"><label for="partida">El navegante empieza en</label><select id="partida"></select></div>
+    <div class="control"><label for="pasos">Clics</label><input type="number" id="pasos" value="40" min="5" max="200" step="5"></div>
+  </div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:0">
+    <div><div id="g-dist"></div></div>
+    <div><div id="g-error"></div></div>
+  </div>
+  <div class="nota" id="nota-conv"></div>
+</div>
+
+<div class="panel">
+  <h2>La matriz G = <span class="griega">α</span>P + (1 − <span class="griega">α</span>)/N</h2>
+  <div class="nota" style="margin-bottom:6px">Haga clic en una casilla de G para ver de dónde sale.</div>
+  <div class="puente" id="puente"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:0">
+    <div style="overflow-x:auto"><div id="tabla-g"></div></div>
+    <div id="codigo"></div>
+  </div>
+</div>
+
+<script type="module" src="pagerank_laboratorio.js"></script>
+</body>
+</html>

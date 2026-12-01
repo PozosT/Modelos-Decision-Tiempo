@@ -247,7 +247,7 @@ function pintarDistribucion(paso) {
     producto: enc(`Período ${paso.n}`) + "Para llegar a j en este período hay que estar en algún i en el anterior y pasar de i a j. Por eso cada probabilidad nueva suma, sobre los i, la probabilidad de i por la del arco de i a j. La tabla muestra esas sumas.",
     fin: enc("Fin") + "La función devuelve la tabla completa. Cada fila suma 1.",
   }[paso.id];
-  $("titulo-grafico").textContent = "π(n), período a período";
+  $("titulo-grafico").innerHTML = `<span class="griega">π(n)</span>, período a período`;
   const series = P.map((_, j) => ({nombre: nombreDe(j), color: COLORES_CLASE[j % 8], puntos: paso.filas.map((f, n) => [n, f[j]])}));
   graficoLineas($("grafico"), {series, alto: 210, x: {etiqueta: "período n", dominio: [0, leerPasos()]}, y: {etiqueta: "P(Xₙ = j)", dominio: [0, 1]},
     formatoX: (v) => num(v, 0), formatoY: (v, info) => (info ? num(v, 4) : numCorto(v, 2))});

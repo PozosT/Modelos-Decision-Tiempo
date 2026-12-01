@@ -56,7 +56,7 @@ export function graficoLineas(contenedor, opciones) {
   const [x0, x1] = x.dominio || [Math.min(...xs), Math.max(...xs)];
   let [y0, y1] = y.dominio || [Math.min(...ys), Math.max(...ys)];
   if (!y.dominio && !y.log) { const h = (y1 - y0) * 0.06 || 1; y0 -= h; y1 += h; if (y.desdeCero) y0 = 0; }
-  if (y.log) { y0 = Math.max(y0, 1e-6); if (y1 <= y0) y1 = y0 * 10; }
+  if (y.log) { y0 = Math.max(y0, 1e-12); if (y1 <= y0) y1 = y0 * 10; }
 
   const X = x.log
     ? (v) => m.izq + ((Math.log10(Math.max(v, x0)) - Math.log10(x0)) / (Math.log10(x1) - Math.log10(x0))) * (ancho - m.izq - m.der)
@@ -112,10 +112,10 @@ export function graficoLineas(contenedor, opciones) {
   const marca = el("line", {y1: m.arr, y2: alto - m.aba, class: "marca-x", visibility: "hidden"}, svg);
 
   // Leyenda en HTML, encima del gráfico
-  if (leyenda && visibles.length > 1) {
+  if (leyenda && visibles.filter((s) => !s.sinLeyenda).length > 1) {
     const ley = document.createElement("div");
     ley.className = "leyenda";
-    for (const s of visibles) {
+    for (const s of visibles.filter((q) => !q.sinLeyenda)) {
       const item = document.createElement("span");
       item.innerHTML = `<svg width="22" height="10"><line x1="1" x2="21" y1="5" y2="5" stroke="${s.color}" stroke-width="${Math.max(2, s.ancho || 2)}" ${s.guion ? `stroke-dasharray="${s.guion}"` : ""} stroke-linecap="round"/></svg>${s.nombre}`;
       ley.appendChild(item);
@@ -144,7 +144,7 @@ export function graficoLineas(contenedor, opciones) {
     let cercano = todosX[0];
     for (const v of todosX) if (Math.abs(v - xv) < Math.abs(cercano - xv)) cercano = v;
     cruz.setAttribute("x1", X(cercano)); cruz.setAttribute("x2", X(cercano)); cruz.setAttribute("visibility", "visible");
-    const filas = visibles.map((s) => {
+    const filas = visibles.filter((s) => !s.sinCursor).map((s) => {
       const p = s.puntos.find((q) => q[0] === cercano);
       return p && p[1] !== null ? `<div><span class="muestra" style="background:${s.color}"></span>${s.nombre}: <b>${formatoY(p[1], true)}</b></div>` : "";
     }).join("");

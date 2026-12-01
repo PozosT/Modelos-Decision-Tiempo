@@ -53,6 +53,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 @media (max-width: 640px) { .fila { grid-template-columns: minmax(0, 1fr); } }
 .panel { border: 1px solid var(--borde); border-radius: 6px; padding: 10px 12px; min-width: 0; }
 .panel h2 { font-size: 0.82rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; color: var(--tinta-2); margin: 0 0 6px; }
+.panel h2 .griega { text-transform: none; }
 
 /* Indicadores */
 .indicadores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin-bottom: 10px; }
@@ -176,7 +177,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 .rotulo-flujo { font-size: 10.5px; fill: var(--tinta-2); font-style: italic; }
 .codigo-py { font-size: 0.72rem; }
 .puente { display: grid; gap: 3px; font-size: 0.82rem; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 5px; margin-bottom: 10px; background: #fbfbfc; }
-.puente .puente-nombre { display: inline-block; min-width: 7.6em; font-size: 0.72rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; color: var(--tinta-2); }
+.puente .puente-nombre { display: inline-block; min-width: 8.4em; margin-right: 6px; font-size: 0.72rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; color: var(--tinta-2); }
 .puente code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 0.78rem; }
 .pestanas { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
 .pestanas button[aria-pressed="true"] { background: var(--tinta); color: #ffffff; border-color: var(--tinta); }
+.tabla-traza .muestra { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }

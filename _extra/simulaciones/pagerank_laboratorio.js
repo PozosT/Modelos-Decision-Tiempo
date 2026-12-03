@@ -166,10 +166,10 @@ function pintarG(P, G) {
   for (const td of $("tabla-g").querySelectorAll("td[data-i]")) td.addEventListener("click", () => { celda = [Number(td.dataset.i), Number(td.dataset.j)]; pintarG(P, G); });
   const [i, j] = celda, k = enlaces[i].filter(Boolean).length, p = P[i][j];
   const deEnlace = p > 0 ? `${LETRAS[i]} tiene ${k} ${k === 1 ? "enlace" : "enlaces"} y uno va a ${LETRAS[j]}, así que p${sub(i)}${sub(j)} = 1/${k}` : `${LETRAS[i]} no enlaza a ${LETRAS[j]}, así que p${sub(i)}${sub(j)} = 0`;
-  $("puente").innerHTML = `<div><span class="puente-nombre">Fórmula</span>G${sub(i)}${sub(j)} = α p${sub(i)}${sub(j)} + (1 − α)/N</div>` +
+  $("puente").innerHTML = `<div><span class="puente-nombre">Fórmula</span><span>G${sub(i)}${sub(j)} = α p${sub(i)}${sub(j)} + (1 − α)/N</span></div>` +
     `<div><span class="puente-nombre">Código</span><code>return alfa * P + (1 - alfa) / N * np.ones((N, N))</code></div>` +
-    `<div><span class="puente-nombre">Valores</span>${num(alfa, 2)} · ${numCorto(p, 4)} + ${num(1 - alfa, 2)}/${N} = ${numCorto(G[i][j], 4)}</div>` +
-    `<div><span class="puente-nombre">Por qué</span>${deEnlace}. Con probabilidad α el navegante sigue un enlace y con 1 − α salta a una de las ${N} páginas, incluida la misma ${LETRAS[i]}.</div>`;
+    `<div><span class="puente-nombre">Valores</span><span>${num(alfa, 2)} · ${numCorto(p, 4)} + ${num(1 - alfa, 2)}/${N} = ${numCorto(G[i][j], 4)}</span></div>` +
+    `<div><span class="puente-nombre">Por qué</span><span>${deEnlace}. Con probabilidad α el navegante sigue un enlace y con 1 − α salta a una de las ${N} páginas, incluida la misma ${LETRAS[i]}.</span></div>`;
   $("codigo").innerHTML = `<ol class="seudocodigo codigo-py">${CODIGO.map((l, q) => `<li class="${q === 3 ? "activa" : ""}">${l.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</li>`).join("")}</ol>`;
 }
 

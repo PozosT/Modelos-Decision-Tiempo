@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hasta la absorción, partida por partida</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Hasta la absorción, partida por partida</h1>
+<p class="subtitulo">Escoja una cadena del capítulo o escriba una propia. La página la pone en forma canónica, simula partidas hasta la absorción con las funciones <code>jugar</code> y <code>simular_pieza</code> del cuaderno, compara las frecuencias con la matriz fundamental N y las probabilidades de absorción B, y muestra cómo las calcula <code>analisis_absorbente</code>. <span class="abrir" id="abrir">(<a href="absorcion.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="caso">Cadena</label><select id="caso"></select></div>
+  <div class="control"><label for="inicio" id="inicio-rotulo">Estado de partida i</label><select id="inicio"></select></div>
+  <div class="control" id="c-p" style="min-width:170px"><label for="p">Probabilidad de ganar una ronda, p: <span class="valor" id="p-valor"></span></label><input type="range" id="p" min="0" max="1" step="0.01" value="0.4"></div>
+  <div class="control" id="c-meta" style="min-width:150px"><label for="meta">Meta: <span class="valor" id="meta-valor"></span></label><input type="range" id="meta" min="2" max="7" step="1" value="4"></div>
+  <div class="nota" id="nota-caso" style="flex-basis:100%"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>La cadena y su forma canónica</h2>
+  <div class="fila" id="fila-cadena" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:6px">
+    <div><div class="nota" style="margin-bottom:2px">Los estados absorbentes (p<sub>aa</sub> = 1) son los naranjas.</div><div id="grafo"></div></div>
+    <div>
+      <div class="segmentado" role="group" aria-label="Orden de los estados" style="margin-bottom:6px">
+        <button id="ver-caso" aria-pressed="false">Orden del caso</button>
+        <button id="ver-canonica" aria-pressed="true">Forma canónica</button>
+      </div>
+      <div style="overflow-x:auto"><div id="matriz"></div></div>
+      <div class="narracion" id="veredicto"></div>
+    </div>
+  </div>
+  <div id="bloque-editor">
+    <div class="nota" style="margin-bottom:2px">Cambie las probabilidades en el orden del caso. Si una fila queda con un 1 en la diagonal, ese estado pasa a ser absorbente.</div>
+    <div style="overflow-x:auto"><div id="editor"></div></div>
+    <div class="botones" style="margin-top:6px"><button id="restaurar">Volver a la matriz del caso</button></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2 id="titulo-1">1. Una partida, paso a paso</h2>
+  <div class="controles" style="margin-bottom:8px; align-items:center">
+    <div class="botones">
+      <button id="reiniciar">Reiniciar</button><button id="atras">Atrás</button><button id="adelante" class="principal">Adelante</button><button id="reproducir">Reproducir</button>
+    </div>
+    <div class="segmentado" role="group" aria-label="Tamaño del paso">
+      <button id="por-linea" aria-pressed="true">Por paso del flujograma</button>
+      <button id="por-periodo" aria-pressed="false">Por ronda</button>
+    </div>
+    <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="2"></div>
+    <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+    <div class="botones"><button id="otra">Otra partida</button></div>
+  </div>
+  <div class="puente" id="puente"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:8px">
+    <div>
+      <div class="indicadores">
+        <div class="indicador"><div class="nombre" id="i-n-nombre">Rondas</div><div class="cifra" id="i-n"></div><div class="detalle" id="i-n-det"></div></div>
+        <div class="indicador"><div class="nombre">Estado actual</div><div class="cifra" id="i-x"></div><div class="detalle" id="i-x-det"></div></div>
+      </div>
+      <div id="grafo-partida"></div>
+      <div id="detalle"></div>
+      <div style="overflow-x:auto"><div id="visitas-partida"></div></div>
+      <div class="narracion" id="narracion"></div>
+    </div>
+    <div><div id="flujo"></div></div>
+  </div>
+  <div id="codigo"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>2. Muchas partidas: las visitas contra N y el final contra B</h2>
+  <div class="controles" style="margin-bottom:8px">
+    <div class="control"><label for="partidas">Partidas</label><select id="partidas"><option value="100">100</option><option value="1000">1 000</option><option value="20000" selected>20 000</option><option value="100000">100 000</option></select></div>
+    <div class="control"><label for="semilla-partidas">Semilla</label><input type="number" id="semilla-partidas" value="2026" min="1" step="1"></div>
+    <div class="botones"><button id="otra-partidas">Otra semilla</button></div>
+  </div>
+  <div class="codigo-corto" id="codigo-partidas"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:6px">
+    <div><div id="g-visitas"></div></div>
+    <div><div id="g-final"></div></div>
+  </div>
+  <div id="g-duracion" style="margin-bottom:6px"></div>
+  <div style="overflow-x:auto"><div id="tabla-partidas"></div></div>
+  <div class="nota" id="nota-partidas"></div>
+</div>
+
+<div class="panel">
+  <h2>3. Cómo calcula todo la función <code>analisis_absorbente</code></h2>
+  <div class="botones" style="margin-bottom:8px">
+    <button id="reiniciar-a">Reiniciar</button><button id="atras-a">Atrás</button><button id="adelante-a" class="principal">Adelante</button><button id="reproducir-a">Reproducir</button>
+  </div>
+  <div class="puente" id="puente-a"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); margin-bottom:8px">
+    <div><div id="flujo-a"></div></div>
+    <div><div style="overflow-x:auto"><div id="calculos"></div></div><div class="narracion" id="narracion-a"></div></div>
+  </div>
+  <div id="bloque-serie" style="margin-bottom:8px">
+    <div class="nota" style="margin-bottom:2px" id="nota-serie"></div>
+    <div id="g-serie"></div>
+  </div>
+  <div id="codigo-a"></div>
+</div>
+
+<script type="module" src="absorcion.js"></script>
+</body>
+</html>

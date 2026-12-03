@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio: apostar de a poco o de una vez</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Laboratorio: apostar de a poco o de una vez</h1>
+<p class="subtitulo">Una jugadora tiene un capital y quiere llegar a una meta apostando siempre la misma cantidad por ronda. Si apuesta b fichas, la cadena es la ruina del jugador con capital y meta medidos en apuestas, así que cada tamaño de apuesta da una cadena absorbente distinta. Escoja la probabilidad de ganar una ronda y compare los tamaños de apuesta, con la matriz fundamental y con miles de partidas simuladas. <span class="abrir" id="abrir">(<a href="apuestas_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="caso">Juego</label><select id="caso"></select></div>
+  <div class="control" style="min-width:190px"><label for="p">Probabilidad de ganar una ronda, p: <span class="valor" id="p-valor"></span></label><input type="range" id="p" min="0.3" max="0.7" step="0.001" value="0.473684"></div>
+  <div class="control"><label for="capital">Capital inicial</label><input type="number" id="capital" value="50" min="1" max="199" step="1"></div>
+  <div class="control"><label for="meta">Meta</label><input type="number" id="meta" value="100" min="2" max="200" step="1"></div>
+  <div class="nota" id="nota-caso" style="flex-basis:100%"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>1. Unas cuantas partidas, ronda por ronda</h2>
+  <div class="controles" style="margin-bottom:8px">
+    <div class="control"><label for="apuesta">Apuesta por ronda, b</label><select id="apuesta"></select></div>
+    <div class="control"><label for="cuantas">Partidas en la gráfica</label><select id="cuantas"><option value="10">10</option><option value="30" selected>30</option><option value="100">100</option></select></div>
+    <div class="control"><label for="semilla-tray">Semilla</label><input type="number" id="semilla-tray" value="1" min="1" step="1"></div>
+    <div class="botones"><button id="otra-tray">Otras partidas</button></div>
+  </div>
+  <div class="codigo-corto" id="codigo-tray"></div>
+  <div id="g-tray"></div>
+  <div class="nota" id="nota-tray"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>2. ¿Cuánto conviene apostar?</h2>
+  <div class="controles" style="margin-bottom:8px">
+    <div class="control"><label for="partidas">Partidas por tamaño de apuesta</label><select id="partidas"><option value="1000">1 000</option><option value="10000" selected>10 000</option><option value="50000">50 000</option></select></div>
+    <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="2026" min="1" step="1"></div>
+    <div class="botones"><button id="otra">Otra semilla</button></div>
+  </div>
+  <div class="codigo-corto" id="codigo-tabla"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:6px">
+    <div><div id="g-prob"></div></div>
+    <div><div id="g-rondas"></div></div>
+  </div>
+  <div style="overflow-x:auto"><div id="tabla"></div></div>
+  <div class="narracion" id="veredicto"></div>
+</div>
+
+<div class="panel">
+  <h2>3. La probabilidad de llegar a la meta, según el capital</h2>
+  <div id="g-curvas"></div>
+  <div class="nota" id="nota-curvas"></div>
+</div>
+
+<script type="module" src="apuestas_laboratorio.js"></script>
+</body>
+</html>

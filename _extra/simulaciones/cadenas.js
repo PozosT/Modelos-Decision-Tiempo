@@ -401,3 +401,205 @@ export function tiemposEhrenfest(N) {
   for (let k = 1; k <= h; k++) comb = (comb * (N - h + k)) / k;
   return {N, vacia: 2 ** N, mitad: 2 ** N / comb, mitadHastaVacia: suma(b0, h), mitadHastaUna: suma(b1, h), desdeHastaVacia: (i) => suma(b0, i)};
 }
+
+// ----------------------------------------------------------------------
+// Cadenas absorbentes (capítulo 4)
+// ----------------------------------------------------------------------
+/** Inversa por Gauss-Jordan con pivoteo parcial, como np.linalg.inv. Devuelve null si un pivote se anula. */
+export function invertir(A, tolerancia = 1e-13) {
+  const n = A.length, M = A.map((f, i) => [...f, ...identidad(n)[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c;
+    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (Math.abs(M[p][c]) <= tolerancia) return null;
+    [M[c], M[p]] = [M[p], M[c]];
+    const piv = M[c][c];
+    for (let k = 0; k < 2 * n; k++) M[c][k] /= piv;
+    for (let r = 0; r < n; r++) {
+      if (r === c) continue;
+      const f = M[r][c];
+      if (f !== 0) for (let k = 0; k < 2 * n; k++) M[r][k] -= f * M[c][k];
+    }
+  }
+  return M.map((f) => f.slice(n));
+}
+const porVector = (A, v) => A.map((f) => f.reduce((s, a, j) => s + a * v[j], 0));
+
+/** Estados absorbentes de P: los a con p_aa = 1. */
+export const absorbentesDe = (P) => P.map((f, a) => a).filter((a) => Math.abs(P[a][a] - 1) < 1e-12);
+
+/**
+ * Forma canónica: los transitorios primero (en el orden del caso) y los absorbentes después.
+ * `orden[q]` es el estado original que queda en la posición q. `absorbente` dice si la cadena es absorbente
+ * (hay algún estado absorbente y desde todos se llega a uno con probabilidad 1); si no, I − Q es singular.
+ */
+export function formaCanonica(P) {
+  const absorbentes = absorbentesDe(P), transitorios = P.map((f, i) => i).filter((i) => !absorbentes.includes(i));
+  const orden = [...transitorios, ...absorbentes];
+  const Pc = orden.map((a) => orden.map((b) => P[a][b]));
+  const Q = transitorios.map((a) => transitorios.map((b) => P[a][b]));
+  const R = transitorios.map((a) => absorbentes.map((b) => P[a][b]));
+  const llegada = absorbentes.length ? llegadaA(P, absorbentes) : null;
+  const absorbente = absorbentes.length > 0 && transitorios.every((k) => llegada.seguro[k]);
+  return {transitorios, absorbentes, orden, Pc, Q, R, llegada, absorbente};
+}
+
+/** Une Q y R en la matriz canónica [[Q, R], [0, I]]. */
+export function matrizCanonica(Q, R) {
+  const k = Q.length, r = R[0] ? R[0].length : 0;
+  return [...Q.map((f, i) => [...f, ...R[i]]), ...Array.from({length: r}, (_, a) => [...new Array(k).fill(0), ...identidad(r)[a]])];
+}
+
+/**
+ * Como analisis_absorbente del cuaderno: N = (I − Q)⁻¹, B = N R, t = N 1, varianza = (2N − I) t − t² y, si hay
+ * costos, g = N c. Si la cadena no es absorbente (algún transitorio no llega a un absorbente con probabilidad 1),
+ * I − Q es singular, np.linalg.inv lanza LinAlgError y aquí se devuelve singular = true.
+ */
+export function analisisAbsorbente(Q, R, costos = null) {
+  const k = Q.length, r = R[0] ? R[0].length : 0;
+  const IQ = Q.map((f, i) => f.map((v, j) => (i === j ? 1 : 0) - v));
+  // La singularidad se decide por la estructura, como en primeraPasada
+  const P = matrizCanonica(Q, R), absorbentes = Array.from({length: r}, (_, a) => k + a);
+  const lleg = r ? llegadaA(P, absorbentes) : null;
+  const singular = !r || Array.from({length: k}, (_, i) => i).some((i) => !lleg.seguro[i]);
+  if (singular) return {IQ, singular: true, llegada: lleg};
+  const N = invertir(IQ, 0);
+  const B = N.map((f) => R[0].map((_, a) => f.reduce((s, v, j) => s + v * R[j][a], 0)));
+  const t = porVector(N, new Array(k).fill(1));
+  const dosN = N.map((f, i) => f.map((v, j) => 2 * v - (i === j ? 1 : 0)));
+  const varianza = porVector(dosN, t).map((v, i) => v - t[i] ** 2);
+  const res = {IQ, N, B, t, var: varianza, singular: false, llegada: lleg};
+  if (costos) res.g = porVector(N, costos);
+  return res;
+}
+
+/** P(T > n | X_0 = i) = (Qⁿ 1)_i para n = 0, …, nMax (i es la posición entre los transitorios). */
+export function sobrevivencia(Q, i, nMax) {
+  let v = new Array(Q.length).fill(1);
+  const r = [1];
+  for (let n = 1; n <= nMax; n++) { v = porVector(Q, v); r.push(v[i]); }
+  return r;
+}
+
+/** I + Q + … + Qⁿ, fila i, para n = 0, …, nMax: las sumas parciales que convergen a la fila i de N. */
+export function sumasParciales(Q, i, nMax) {
+  const k = Q.length;
+  let fila = identidad(k)[i];
+  const suma = [...fila], r = [[...suma]];
+  for (let n = 1; n <= nMax; n++) {
+    fila = Q[0].map((_, j) => fila.reduce((s, v, l) => s + v * Q[l][j], 0));
+    for (let j = 0; j < k; j++) suma[j] += fila[j];
+    r.push([...suma]);
+  }
+  return r;
+}
+
+/** Como ruina del cuaderno: Q y R de la ruina del jugador (transitorios 1, …, meta − 1; absorbentes 0 y meta). */
+export function ruina(meta, p) {
+  const k = meta - 1, Q = Array.from({length: k}, () => new Array(k).fill(0)), R = Array.from({length: k}, () => [0, 0]);
+  for (let i = 1; i < meta; i++) {
+    const fila = i - 1;
+    if (i + 1 < meta) Q[fila][fila + 1] = p; else R[fila][1] = p;
+    if (i - 1 > 0) Q[fila][fila - 1] = 1 - p; else R[fila][0] = 1 - p;
+  }
+  return {Q, R};
+}
+
+/**
+ * Probabilidad de llegar a la meta G antes que a 0 desde i y número esperado de rondas, con las fórmulas cerradas
+ * del ejemplo 1: h_i = (1 − ρ^i)/(1 − ρ^G) y t_i = i/(q − p) − (G/(q − p)) h_i, con ρ = q/p; si p = q, i/G e i(G − i).
+ */
+export function ruinaCerrada(i, G, p) {
+  if (p <= 0) return {h: 0, t: i};
+  if (p >= 1) return {h: 1, t: G - i};
+  const q = 1 - p;
+  if (Math.abs(p - q) < 1e-12) return {h: i / G, t: i * (G - i)};
+  const rho = q / p;
+  // Para ρ > 1 grande se divide por ρ^G para no desbordar
+  const h = rho > 1 ? (rho ** (i - G) - rho ** -G) / (rho ** (i - G) - rho ** -G + 1 - rho ** (i - G)) : (1 - rho ** i) / (1 - rho ** G);
+  return {h, t: i / (q - p) - (G / (q - p)) * h};
+}
+
+/**
+ * Como jugar del cuaderno: apuesta una unidad por ronda mientras 0 < capital < meta; si U < p gana la ronda.
+ * Devuelve {gano, rondas, camino, us}; con guardar = false no guarda el camino ni los uniformes. Con `visitas` (un arreglo
+ * indexado por el capital) suma las visitas a cada capital antes de cada ronda, las que cuenta N.
+ */
+export function jugar(capital, meta, p, azar, {guardar = true, maxRondas = Infinity, visitas = null} = {}) {
+  const camino = [capital], us = [];
+  let rondas = 0;
+  while (0 < capital && capital < meta) {
+    if (visitas) visitas[capital] += 1;
+    if (rondas >= maxRondas) return {gano: null, rondas, camino, us};
+    const u = azar();
+    if (u < p) capital += 1; else capital -= 1;
+    rondas += 1;
+    if (guardar) { camino.push(capital); us.push(u); }
+  }
+  return {gano: capital === meta, rondas, camino, us, capital};
+}
+
+/**
+ * Como simular_pieza del cuaderno: desde la posición `inicio` (entre los transitorios), sortea con la fila de [Q R]
+ * mientras el estado sea transitorio (estado < k). Devuelve {final (posición del absorbente), operaciones, camino, us}.
+ * Con `visitas` (un arreglo de largo k) suma las visitas a cada transitorio; con `sinSalida` se corta si entra a un
+ * estado desde el que no se llega a un absorbente (final = null).
+ */
+export function simularPieza(Q, R, inicio, azar, {guardar = true, maxPasos = Infinity, sinSalida = [], visitas = null} = {}) {
+  const k = Q.length, camino = [inicio], us = [];
+  let estado = inicio, operaciones = 0;
+  while (estado < k) {
+    if (visitas) visitas[estado] += 1;
+    if (operaciones >= maxPasos || sinSalida.includes(estado)) return {final: null, operaciones, camino, us};
+    const u = azar();
+    estado = sortear([...Q[estado], ...R[estado]], u);
+    operaciones += 1;
+    if (guardar) { camino.push(estado); us.push(u); }
+  }
+  return {final: estado - k, operaciones, camino, us};
+}
+
+/** La línea del ejemplo 3 del capítulo 4: estados M, I, R; absorbentes aprobada y desecho. */
+export const LINEA = {
+  Q: [[0, 0.95, 0], [0, 0, 0.15], [0, 0.9, 0]],
+  R: [[0, 0.05], [0.8, 0.05], [0, 0.1]],
+  costos: [20, 5, 12], material: 50, precio: 120, piezasDia: 200,
+};
+
+/**
+ * Como linea_con_limite del cuaderno: la línea con el estado ampliado (M, I0, R1, I1, …, I_max). Además de los
+ * argumentos del cuaderno se pueden cambiar la probabilidad de que el reproceso dañe la pieza (0,10 en el cuaderno)
+ * y el costo del reproceso (12).
+ */
+export function lineaConLimite(probReproceso = 0.15, maxReprocesos = 2, {dano = 0.1, costoReproceso = 12} = {}) {
+  const nombres = ["M"];
+  for (let r = 0; r <= maxReprocesos; r++) { nombres.push(`I${r}`); if (r < maxReprocesos) nombres.push(`R${r + 1}`); }
+  const k = nombres.length, Q = Array.from({length: k}, () => new Array(k).fill(0)), R = Array.from({length: k}, () => [0, 0]);
+  const costos = new Array(k).fill(0), pos = Object.fromEntries(nombres.map((n, i) => [n, i]));
+  Q[0][pos.I0] = 0.95; R[0][1] = 0.05; costos[0] = 20;
+  for (let r = 0; r <= maxReprocesos; r++) {
+    const i = pos[`I${r}`];
+    costos[i] = 5; R[i][0] = 0.8;
+    if (r < maxReprocesos) {
+      Q[i][pos[`R${r + 1}`]] = probReproceso;
+      R[i][1] = 1 - 0.8 - probReproceso;
+      const j = pos[`R${r + 1}`];
+      costos[j] = costoReproceso;
+      Q[j][pos[`I${r + 1}`]] = 1 - dano;
+      R[j][1] = dano;
+    } else R[i][1] = 1 - 0.8;
+  }
+  return {nombres, Q, R, costos};
+}
+
+/** La línea sin límite con los mismos datos que lineaConLimite. */
+export function lineaSinLimite(probReproceso = 0.15, {dano = 0.1, costoReproceso = 12} = {}) {
+  return {nombres: ["M", "I", "R"], Q: [[0, 0.95, 0], [0, 0, probReproceso], [0, 1 - dano, 0]],
+    R: [[0, 0.05], [0.8, 1 - 0.8 - probReproceso], [0, dano]], costos: [20, 5, costoReproceso]};
+}
+
+/** Como resumen_linea: P(aprobada), costo por pieza que entra y por pieza aprobada, desde M; y el margen diario. */
+export function resumenLinea(Q, R, costos) {
+  const r = analisisAbsorbente(Q, R, costos), p = r.B[0][0], costo = LINEA.material + r.g[0];
+  return {p, costo, costoAprobada: costo / p, margen: LINEA.piezasDia * (p * LINEA.precio - costo), N: r.N};
+}

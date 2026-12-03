@@ -119,9 +119,9 @@ export function crearFlujograma(contenedor, programa, {codigo = [], contenedorCo
       if (contenedorPuente) {
         if (!paso) { contenedorPuente.innerHTML = ""; return; }
         const cod = (paso.lineas || []).map((k) => (codigo[k] || "").trim().replace(/&/g, "&amp;").replace(/</g, "&lt;")).join("<br>");
-        contenedorPuente.innerHTML = `<div><span class="puente-nombre">Fórmula</span>${paso.formula || "—"}</div>` +
-          `<div><span class="puente-nombre">Flujograma</span>${paso.texto}</div><div><span class="puente-nombre">Código</span><code>${cod || "—"}</code></div>` +
-          (extra ? `<div><span class="puente-nombre">Valores</span>${extra}</div>` : "");
+        contenedorPuente.innerHTML = `<div><span class="puente-nombre">Fórmula</span><span>${paso.formula || "—"}</span></div>` +
+          `<div><span class="puente-nombre">Flujograma</span><span>${paso.texto}</span></div><div><span class="puente-nombre">Código</span><code>${cod || "—"}</code></div>` +
+          (extra ? `<div><span class="puente-nombre">Valores</span><span>${extra}</span></div>` : "");
       }
     },
   };

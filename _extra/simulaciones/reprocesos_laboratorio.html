@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio: un límite de reprocesos</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Laboratorio: un límite de reprocesos</h1>
+<p class="subtitulo">La planta del ejemplo 3 quiere desechar las piezas que, después de cierto número de reprocesos, todavía no se aprueban. La regla depende de la historia de la pieza, así que para modelarla hay que ampliar el estado. Escoja el límite y los datos del reproceso, recorra cómo arma la cadena ampliada la función <code>linea_con_limite</code> del cuaderno y compare el margen diario con el de la línea sin límite. <span class="abrir" id="abrir">(<a href="reprocesos_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control" style="min-width:170px"><label for="maximo">Máximo de reprocesos: <span class="valor" id="maximo-valor"></span></label><input type="range" id="maximo" min="0" max="5" step="1" value="2"></div>
+  <div class="control" style="min-width:200px"><label for="reproceso">Probabilidad de reproceso en inspección: <span class="valor" id="reproceso-valor"></span></label><input type="range" id="reproceso" min="0" max="0.2" step="0.01" value="0.15"></div>
+  <div class="control" style="min-width:200px"><label for="dano">Probabilidad de que el reproceso dañe la pieza: <span class="valor" id="dano-valor"></span></label><input type="range" id="dano" min="0" max="0.6" step="0.01" value="0.1"></div>
+  <div class="control" style="min-width:170px"><label for="costo">Costo de un reproceso: <span class="valor" id="costo-valor"></span></label><input type="range" id="costo" min="0" max="120" step="1" value="12"></div>
+  <div class="botones"><button id="restaurar">Volver a los datos del ejemplo</button></div>
+  <div class="nota" style="flex-basis:100%">En inspección la pieza se aprueba con probabilidad 0,80 y el resto se reparte entre reproceso y desecho; el mecanizado cuesta 20 y daña la pieza con probabilidad 0,05; la inspección cuesta 5; el material, 50; una pieza aprobada se vende en 120 y entran 200 piezas al día.</div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>1. Por qué hay que ampliar el estado</h2>
+  <div class="fila" style="grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); margin-bottom:0">
+    <div><div class="nota" style="margin-bottom:2px">La línea sin límite: M es mecanizado, I inspección, R reproceso, Apr aprobada y Des desecho.</div><div id="grafo-original"></div></div>
+    <div class="narracion" id="por-que" style="margin-top:0"></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>2. Cómo arma la cadena ampliada la función <code>linea_con_limite</code></h2>
+  <div class="botones" style="margin-bottom:8px">
+    <button id="reiniciar">Reiniciar</button><button id="atras">Atrás</button><button id="adelante" class="principal">Adelante</button><button id="reproducir">Reproducir</button><button id="final">Ir al final</button>
+  </div>
+  <div class="puente" id="puente"></div>
+  <div id="estados" class="cadena"></div>
+  <div id="grafo-ampliado" style="margin-bottom:6px"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); margin-bottom:8px">
+    <div><div id="flujo"></div></div>
+    <div>
+      <div style="overflow-x:auto"><div id="tabla-qr"></div></div>
+      <div class="narracion" id="narracion"></div>
+    </div>
+  </div>
+  <div id="codigo"></div>
+  <div class="nota" id="nota-codigo"></div>
+</div>
+
+<div class="panel">
+  <h2>3. ¿Conviene el límite?</h2>
+  <div class="codigo-corto" id="codigo-tabla"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:6px">
+    <div><div id="g-margen"></div></div>
+    <div><div id="g-aprobada"></div></div>
+  </div>
+  <div style="overflow-x:auto"><div id="tabla"></div></div>
+  <div class="narracion" id="veredicto"></div>
+</div>
+
+<script type="module" src="reprocesos_laboratorio.js"></script>
+</body>
+</html>

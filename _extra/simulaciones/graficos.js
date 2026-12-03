@@ -274,7 +274,7 @@ export function graficoBarras(contenedor, {categorias, series, alto = 210, x = {
   const salto = Math.max(1, Math.ceil(45 / anchoCat));
   const pasoRedondo = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((p) => p >= salto) || salto;
   categorias.forEach((c, k) => {
-    if (typeof c === "number" ? c % pasoRedondo !== 0 && K > 12 : k % pasoRedondo !== 0) return;
+    if (typeof c === "number" ? c % pasoRedondo !== 0 && K > 12 : K > 12 && k % pasoRedondo !== 0) return;
     el("line", {x1: X(k + 0.5), x2: X(k + 0.5), y1: alto - m.aba, y2: alto - m.aba + 4, class: "eje"}, gEjes);
     el("text", {x: X(k + 0.5), y: alto - m.aba + 16, "text-anchor": "middle", class: "marca"}, gEjes).textContent = formatoX(c);
   });

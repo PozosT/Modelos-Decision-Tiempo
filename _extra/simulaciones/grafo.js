@@ -22,15 +22,17 @@ function esDeVecinos(P) {
  * - nombres: etiquetas de los estados; colores: relleno de cada nodo; tamanos: π_j para escalar los nodos;
  * - activo: estado que se ilumina; arco: [i, j] que se resalta; arcosResaltados: lista de [i, j, color];
  * - atenuados: estados que se dibujan pálidos; etiquetas: mostrar p_ij sobre los arcos;
- * - alPulsar(i): función al hacer clic en un nodo.
+ * - alPulsar(i): función al hacer clic en un nodo;
+ * - posiciones: [[x, y], …] con x, y entre 0 y 1, para fijar dónde va cada nodo; proporcion: alto / ancho del dibujo;
+ * - maximo: número máximo de estados que se dibujan (por omisión, MAX_GRAFO).
  * Devuelve el SVG o null si hay demasiados estados.
  */
 export function dibujarGrafo(contenedor, P, opciones = {}) {
   const m = P.length, {nombres = P.map((_, i) => String(i)), colores = null, tamanos = null, activo = null, arco = null,
-    arcosResaltados = [], atenuados = [], etiquetas = true, alPulsar = null, marcas = {}} = opciones;
+    arcosResaltados = [], atenuados = [], etiquetas = true, alPulsar = null, marcas = {}, posiciones = null, proporcion = 0.62, maximo = MAX_GRAFO} = opciones;
   contenedor.replaceChildren();
   contenedor.classList.add("grafico");
-  if (m > MAX_GRAFO) {
+  if (m > maximo) {
     const p = document.createElement("p");
     p.className = "nota";
     p.textContent = `Con ${m} estados el diagrama no se lee bien; la matriz basta.`;
@@ -38,11 +40,13 @@ export function dibujarGrafo(contenedor, P, opciones = {}) {
     return null;
   }
   const ancho = Math.max(280, contenedor.clientWidth || 360);
-  const enLinea = m <= 2 || esDeVecinos(P);
-  const alto = enLinea ? 190 : Math.min(360, Math.max(260, ancho * 0.86));
+  const enLinea = !posiciones && (m <= 2 || esDeVecinos(P));
+  const alto = posiciones ? Math.round(Math.min(380, ancho * proporcion)) : enLinea ? 190 : Math.min(360, Math.max(260, ancho * 0.86));
   const radio = (i) => (tamanos ? 11 + 22 * Math.sqrt(Math.max(tamanos[i], 0)) : 19);
   const pos = [];
-  if (enLinea) {
+  if (posiciones) {
+    for (let i = 0; i < m; i++) pos.push([40 + posiciones[i][0] * (ancho - 80), 30 + posiciones[i][1] * (alto - 60)]);
+  } else if (enLinea) {
     const paso = (ancho - 90) / Math.max(m - 1, 1);
     for (let i = 0; i < m; i++) pos.push([m === 1 ? ancho / 2 : 45 + paso * i, alto / 2 + 6]);
   } else {

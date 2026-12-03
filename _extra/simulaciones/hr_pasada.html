@@ -46,25 +46,24 @@
     <div style="overflow-x:auto"><table class="tabla-traza" id="tabla-q"></table></div>
   </div>
   <div class="panel">
-    <h2>Algoritmo</h2>
+    <h2>El horizonte rodante como flujograma</h2>
     <div class="indicadores">
       <div class="indicador"><div class="nombre">Hora</div><div class="cifra" id="i-hora"></div><div class="detalle" id="i-fase"></div></div>
       <div class="indicador"><div class="nombre">Estado (carga, precio)</div><div class="cifra" id="i-estado"></div><div class="detalle" id="i-opt"></div></div>
     </div>
-    <ol class="seudocodigo" id="seudocodigo">
-      <li>W_H ← ĝ</li>
-      <li>para k = H−1, …, 1: W_k ← T W_k+1</li>
-      <li>para cada hora t:</li>
-      <li>  observar s_t = (c_t, p_t)</li>
-      <li>  a_t ← argmax r(s_t,a) + γ·Σ P·W_1</li>
-      <li>  aplicar a_t; sortear el precio de t+1</li>
-      <li>  la ventana rueda una hora</li>
-    </ol>
+    <div class="puente" id="puente"></div>
+    <div id="flujo"></div>
     <div class="narracion" id="narracion"></div>
     <h2 style="margin-top:12px">El sorteo del precio</h2>
     <div id="barra"></div>
     <div class="nota" id="nota-barra"></div>
   </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>El código del cuaderno: <code>valor_decision</code>, <code>codiciosa</code> y <code>horizonte_rodante</code></h2>
+  <div id="codigo"></div>
+  <div class="nota">Las líneas resaltadas son las del paso activo. <code>horizonte_rodante</code> resuelve la ventana y devuelve la decisión de la primera hora en cada estado. Aplicar esa decisión, sortear el precio y rodar la ventana pasa fuera de la función: es lo que la página simula hora por hora. Como el problema es estacionario, la ventana da lo mismo en todas las horas, así que el cuaderno la resuelve una sola vez y usa la política que devuelve.</div>
 </div>
 
 <div class="fila">

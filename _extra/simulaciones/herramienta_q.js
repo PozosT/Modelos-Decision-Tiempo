@@ -2,23 +2,78 @@
 import {generador, fuenteUniformes, intervalos, num, numCorto, numP, avisarAltura} from "./comun.js";
 import {ESTADOS_H, DECISIONES_H, TERMINAL_H, P_USO_H, U_LIBRO_H, Q_ESTRELLA_H, GAMMA_H, aprenderHerramienta} from "./rl_control.js";
 import {graficoLineas, el} from "./graficos.js";
+import {crearFlujograma} from "./flujograma.js";
 import {barraSorteo, cadenaEpisodio} from "./dibujos.js";
 
 const $ = (id) => document.getElementById(id);
 const FASES = ["decisión", "transición", "actualización"];
 const VELOCIDADES = [1, 2, 4, 8, 15, 30, 60];
+
+const CODIGO = [
+  "def aprender_herramienta(metodo, n_episodios, epsilon, w=1.0, alfa_fijo=None):",
+  "    '''metodo: \"q\" o \"sarsa\". Devuelve Q, N y la historia de Q[N, usar] por episodio.'''",
+  "    Q = np.zeros((4, 2))                   # la fila 3 (terminal) se queda en cero",
+  "    N = np.zeros((4, 2))",
+  "    historia = np.zeros(n_episodios)",
+  "    for e in range(n_episodios):",
+  "        estado = 0                         # cada herramienta empieza nueva",
+  "        decision = elegir_herramienta(Q, estado, epsilon)",
+  "        while estado != TERMINAL:",
+  "            retorno, siguiente = paso_herramienta(estado, decision)",
+  "            if metodo == \"sarsa\":",
+  "                decision_sig = elegir_herramienta(Q, siguiente, epsilon)",
+  "                objetivo = retorno + GAMMA * Q[siguiente, decision_sig]",
+  "            else:",
+  "                objetivo = retorno + GAMMA * Q[siguiente].max()",
+  "            N[estado, decision] = N[estado, decision] + 1",
+  "            if alfa_fijo is None:",
+  "                alfa = 1 / N[estado, decision] ** w",
+  "            else:",
+  "                alfa = alfa_fijo",
+  "            Q[estado, decision] = Q[estado, decision] + alfa * (objetivo - Q[estado, decision])",
+  "            if metodo == \"q\":",
+  "                decision_sig = elegir_herramienta(Q, siguiente, epsilon)",
+  "            estado = siguiente",
+  "            decision = decision_sig",
+  "        historia[e] = Q[0, 0]",
+  "    return Q, N, historia",
+];
+const FLUJO = [
+  {id: "inicio", tipo: "inicio", texto: "aprender_herramienta(metodo, n_episodios, epsilon, w, alfa_fijo)", lineas: [0], formula: "Entran el método (q o sarsa), cuántas herramientas, ε y el paso; sale Q̂"},
+  {id: "ceros", tipo: "proceso", texto: "Q ← 0; N ← 0", lineas: [2, 3, 4], formula: "Q̂(s, a) = 0 y N(s, a) = 0 para todo par"},
+  {id: "herramientas", tipo: "ciclo", texto: "¿queda alguna herramienta e?", lineas: [5], formula: "cada herramienta es un episodio",
+    cuerpo: [
+      {id: "nueva", tipo: "proceso", texto: "estado ← N (nueva)", lineas: [6], formula: "s<sub>0</sub> = N"},
+      {id: "elige0", tipo: "proceso", texto: "decision ← elegir_herramienta(Q, estado, ε)", lineas: [7], formula: "a ε-voraz en Q̂(s, ·): la voraz con probabilidad 1 − ε/2, la otra con ε/2"},
+      {id: "dias", tipo: "ciclo", texto: "¿estado ≠ R?", lineas: [8], formula: "la herramienta sigue mientras no esté rota ni retirada",
+        cuerpo: [
+          {id: "paso", tipo: "proceso", texto: "retorno, siguiente ← paso_herramienta(estado, decision)", lineas: [9], formula: "usar: s′ = el tramo de la fila de P en el que cae U′, r = utilidad (− 20 si se rompe); retirar: r = 0, s′ = R"},
+          {id: "metodo", tipo: "si", texto: "¿metodo es sarsa?", lineas: [10, 13], formula: "SARSA usa la decisión que tomará mañana; Q-learning, la mejor",
+            entonces: [
+              {id: "eligeS", tipo: "proceso", texto: "decision_sig ← elegir_herramienta(Q, siguiente, ε)", lineas: [11], formula: "a′ ε-voraz en Q̂(s′, ·), sorteada ya"},
+              {id: "objS", tipo: "proceso", texto: "objetivo ← retorno + γ·Q[siguiente, decision_sig]", lineas: [12], formula: "r + γ·Q̂(s′, a′)"},
+            ],
+            sino: [{id: "objQ", tipo: "proceso", texto: "objetivo ← retorno + γ·máx Q[siguiente]", lineas: [14], formula: "r + γ·máx<sub>a′</sub> Q̂(s′, a′)"}]},
+          {id: "cuenta", tipo: "proceso", texto: "N[estado, decision] ← N[estado, decision] + 1", lineas: [15], formula: "N(s, a): cuántas veces se ha actualizado el par"},
+          {id: "alfa", tipo: "si", texto: "¿alfa_fijo es None?", lineas: [16, 18], formula: "paso que baja con las visitas o paso fijo",
+            entonces: [{id: "alfaN", tipo: "proceso", texto: "alfa ← 1 / N^w", lineas: [17], formula: "α = 1/N(s, a)<sup>w</sup>"}],
+            sino: [{id: "alfaF", tipo: "proceso", texto: "alfa ← alfa_fijo", lineas: [19], formula: "α fijo"}]},
+          {id: "actualiza", tipo: "proceso", texto: "Q[estado, decision] ← Q + alfa·(objetivo − Q)", lineas: [20], formula: "Q̂(s, a) ← Q̂(s, a) + α·(objetivo − Q̂(s, a))"},
+          {id: "metodoQ", tipo: "si", texto: "¿metodo es q?", lineas: [21], formula: "Q-learning escoge la decisión de mañana después de actualizar",
+            entonces: [{id: "eligeQ", tipo: "proceso", texto: "decision_sig ← elegir_herramienta(Q, siguiente, ε)", lineas: [22], formula: "a′ ε-voraz en Q̂(s′, ·), con la tabla ya actualizada"}], sino: []},
+          {id: "avanza", tipo: "proceso", texto: "estado ← siguiente; decision ← decision_sig", lineas: [23, 24], formula: "mañana empieza en s′ con la decisión a′"},
+        ]},
+      {id: "historia", tipo: "proceso", texto: "historia[e] ← Q[N, usar]", lineas: [25], formula: "una foto de Q̂(N, usar) por herramienta, para la gráfica"},
+    ]},
+  {id: "fin", tipo: "fin", texto: "devolver Q, N, historia", lineas: [26], formula: "Q̂ después de todas las herramientas"},
+];
+let flujo = null;
+const armarFlujo = () => { flujo = crearFlujograma($("flujo"), FLUJO, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")}); };
 const COLORES_E = ["#2a78d6", "#1baf7a", "#eda100", "#eb6834"];
 const COLOR_USAR = "#2a78d6", COLOR_RETIRAR = "#eb6834";
 
 let libro = true, metodo = "q", porFase = true, reloj = null;
 let par = null, res = null, dias = [], inicioEp = [], pos = -1;
-
-const SEUDO = {
-  q: ["Q̂(s, a) ← 0 para todo (s, a)", "para cada herramienta: s ← N", "  mientras s ≠ R:", "    a ← ε-voraz en Q̂(s, ·), con U", "    s′ ← tramo de U′; observar r",
-    "    objetivo ← r + γ·máx Q̂(s′, ·)", "    Q̂(s, a) += α·(objetivo − Q̂(s, a)); s ← s′"],
-  sarsa: ["Q̂(s, a) ← 0; a ← ε-voraz en Q̂(N, ·)", "para cada herramienta: s ← N", "  mientras s ≠ R:", "    (a ya está escogida)", "    s′ ← tramo de U′; observar r",
-    "    a′ ← ε-voraz en Q̂(s′, ·); objetivo ← r + γ·Q̂(s′, a′)", "    Q̂(s, a) += α·(objetivo − Q̂(s, a)); s ← s′; a ← a′"],
-};
 
 function leer() {
   const paso = $("paso").value;
@@ -40,7 +95,6 @@ function recalcular() {
   res = aprenderHerramienta({metodo, episodios: par.episodios, epsilon: par.epsilon, w: par.w, alfaFijo: par.alfaFijo, uniforme, trazar: par.episodios});
   dias = []; inicioEp = [];
   res.traza.forEach((ep, e) => { inicioEp.push(dias.length); ep.forEach((d, k) => dias.push({...d, e, k})); });
-  $("seudocodigo").innerHTML = SEUDO[metodo].map((l) => `<li>${l}</li>`).join("");
   pos = -1;
   $("nota-fuente").innerHTML = libro
     ? "Con «Los del libro», las dos primeras herramientas usan los números del cálculo a mano (Q-learning, ε = 0,2, α = 0,5 y la tabla en cero); desde la tercera, los números salen del generador con la semilla escogida. En el estado terminal no se sortea nada."
@@ -90,8 +144,7 @@ function pintar() {
   $("i-fase").textContent = d ? `día ${d.k}: ${FASES[fase]}` : "antes de empezar";
   $("i-alfa").textContent = d && fase === 2 ? numCorto(d.alfa, 4) : "—";
   $("i-n").textContent = d && fase === 2 ? `actualización número ${d.n} de Q̂(${ESTADOS_H[d.estado]}, ${DECISIONES_H[d.decision]})` : "";
-  const activas = !d ? [0] : [[3], [4], [5, 6]][fase];
-  [...$("seudocodigo").children].forEach((li, j) => li.classList.toggle("activa", activas.includes(j)));
+  pintarFlujo(d, fase);
   pintarBarras(d, fase);
   // Cadena del episodio actual
   if (d) {
@@ -105,6 +158,27 @@ function pintar() {
   pintarQ(completas);
   $("atras").disabled = pos < 0;
   $("adelante").disabled = pos >= total() - 1;
+}
+
+function pintarFlujo(d, fase) {
+  const paso = par.alfaFijo === null ? `α = 1/N${par.w === 1 ? "" : "^" + numCorto(par.w)}` : `α = ${numCorto(par.alfaFijo)}`;
+  if (!d) { flujo.activar(["inicio", "ceros"], `metodo = "${metodo}", ε = ${numCorto(par.epsilon)}, ${paso}; Q = 0, N = 0`); return; }
+  const est = ESTADOS_H[d.estado], dec = DECISIONES_H[d.decision], ultimo = d.siguiente === TERMINAL_H;
+  if (fase === 0) {
+    const sorteo = d.u !== null ? `U = ${numCorto(d.u, 3)} → decision = ${dec}${d.explora ? " (exploración)" : " (voraz)"}` : `decision = ${dec}`;
+    if (d.k === 0) flujo.activar(["nueva", "elige0"], `estado = ${est}; ${sorteo}`);
+    else if (metodo === "q") flujo.activar(["eligeQ", "avanza"], `estado = ${est}; ${sorteo}`);
+    else flujo.activar("avanza", `estado = ${est}; decision = ${dec}, la que se sorteó ayer como decision_sig`);
+    return;
+  }
+  if (fase === 1) {
+    flujo.activar("paso", d.decision === 1 ? "retirar: retorno = 0, siguiente = R" : `U′ = ${numCorto(d.uT, 3)} → siguiente = ${ESTADOS_H[d.siguiente]}, retorno = ${numCorto(d.retorno)}`);
+    return;
+  }
+  const ids = ["metodo", ...(metodo === "sarsa" ? ["eligeS", "objS"] : ["objQ"]), "cuenta", "alfa", par.alfaFijo === null ? "alfaN" : "alfaF", "actualiza"];
+  if (ultimo) ids.push(...(metodo === "q" ? ["metodoQ", "eligeQ"] : []), "avanza", "historia");
+  flujo.activar(ids, `objetivo = ${num(d.objetivo, 4)}; N = ${d.n}, alfa = ${numCorto(d.alfa, 4)}; Q[${est}, ${dec}] pasa de ${num(d.antes, 4)} a ${num(d.despues, 4)}` +
+    (ultimo ? "; la herramienta terminó" : ""), "", metodo === "sarsa" ? ["eligeS", "objS", "actualiza"] : ["objQ", "actualiza"]);
 }
 
 function pintarBarras(d, fase) {
@@ -214,10 +288,11 @@ document.addEventListener("keydown", (ev) => {
   else if (ev.key === " ") { reproducir(); ev.preventDefault(); }
 });
 let anchoPrevio = window.innerWidth;
-window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - anchoPrevio) > 20) { anchoPrevio = window.innerWidth; pintar(); } });
+window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - anchoPrevio) > 20) { anchoPrevio = window.innerWidth; armarFlujo(); pintar(); } });
 if (window.parent === window) $("abrir").style.display = "none";
 void GAMMA_H;
 
 mostrarVelocidad();
+armarFlujo();
 recalcular();
 avisarAltura();

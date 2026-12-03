@@ -1,5 +1,6 @@
 // calib_pasada.js — página «Moldear el retorno, intento por intento» (capítulo 11, ejemplo 3).
 import {generador, num, numCorto, numP, avisarAltura} from "./comun.js";
+import {crearFlujograma} from "./flujograma.js";
 import {CLAVE_LIBRO, REGISTRO_LIBRO, qLearningCalibracion} from "./dq_moldeado.js";
 import {graficoLineas} from "./graficos.js";
 
@@ -7,6 +8,68 @@ const $ = (id) => document.getElementById(id);
 const VELOCIDADES = [1, 2, 4, 8, 15, 30, 60];
 const COLORES = ["#52514e", "#2a78d6", "#eb6834"];
 const FASES = ["intento", "actualización"];
+
+const CODIGO = [
+  "def q_learning_calibracion(clave, k, phi, bono, pasos, semilla, Q0=None, alfa=0.5, epsilon=0.1, parar=True):",
+  "    '''Q-learning con retorno r + bono por avance + gamma*phi(s') - phi(s).",
+  "    Devuelve Q y el número de intentos hasta que la parte voraz calibra (o -1).",
+  "    Con parar=True se detiene en cuanto aprende.'''",
+  "    np.random.seed(semilla)",
+  "    N = len(clave)",
+  "    Q = np.zeros((N, k))",
+  "    if Q0 is not None:",
+  "        Q = Q0.copy()",
+  "    estado = 0",
+  "    aprendido = -1",
+  "    for t in range(pasos):",
+  "        posicion = elegir_calibracion(Q, estado, epsilon)",
+  "        retorno, siguiente, avanzo = paso_calibracion(estado, posicion, clave)",
+  "        if siguiente == N:                 # calibrada: estado terminal, phi = 0 y valor futuro 0",
+  "            phi_sig = 0.0",
+  "            futuro = 0.0",
+  "        else:",
+  "            phi_sig = phi[siguiente]",
+  "            futuro = GAMMA * Q[siguiente].max()",
+  "        r_moldeado = retorno + GAMMA * phi_sig - phi[estado]",
+  "        if avanzo:",
+  "            r_moldeado = r_moldeado + bono",
+  "        Q[estado, posicion] = Q[estado, posicion] + alfa * (r_moldeado + futuro - Q[estado, posicion])",
+  "        if siguiente == N:",
+  "            estado = 0                     # empieza la calibración del siguiente equipo",
+  "        else:",
+  "            estado = siguiente",
+  "        if aprendido < 0 and voraz_completa(Q, clave):",
+  "            aprendido = t + 1",
+  "            if parar:",
+  "                break",
+  "    return Q, aprendido",
+];
+const FLUJO = [
+  {id: "inicio", tipo: "inicio", texto: "q_learning_calibracion(clave, k, phi, bono, pasos, semilla, …)", lineas: [0], formula: "Entran la combinación (que el técnico no ve), el potencial Φ, el bono, α y ε; salen Q̂ y el intento en que aprendió"},
+  {id: "prepara", tipo: "proceso", texto: "fijar la semilla; N ← parámetros; Q ← 0 (o una copia de Q0)", lineas: [4, 5, 6, 7, 8], formula: "Q̂(s, a) = 0 para todo par"},
+  {id: "empieza", tipo: "proceso", texto: "estado ← 0; aprendido ← −1", lineas: [9, 10], formula: "s = 0: se empieza por el primer parámetro"},
+  {id: "intentos", tipo: "ciclo", texto: "¿queda algún intento t?", lineas: [11], formula: "t = 0, 1, …, pasos − 1",
+    cuerpo: [
+      {id: "elige", tipo: "proceso", texto: "posicion ← elegir_calibracion(Q, estado, ε)", lineas: [12], formula: "a ε-voraz en Q̂(s, ·), con los empates al azar"},
+      {id: "prueba", tipo: "proceso", texto: "retorno, siguiente, avanzo ← paso_calibracion(estado, posicion, clave)", lineas: [13], formula: "si a es la correcta, s′ = s + 1 (y r = 10 al calibrar el último); si no, s′ = 0 y r = 0"},
+      {id: "terminal", tipo: "si", texto: "¿siguiente es N (calibrada)?", lineas: [14, 17], formula: "el estado terminal no tiene potencial ni valor futuro",
+        entonces: [{id: "terminalSi", tipo: "proceso", texto: "phi_sig ← 0; futuro ← 0", lineas: [15, 16], formula: "Φ(terminal) = 0"}],
+        sino: [{id: "terminalNo", tipo: "proceso", texto: "phi_sig ← phi[siguiente]; futuro ← γ·máx Q[siguiente]", lineas: [18, 19], formula: "Φ(s′) y γ·máx<sub>a′</sub> Q̂(s′, a′)"}]},
+      {id: "moldea", tipo: "proceso", texto: "r_moldeado ← retorno + γ·phi_sig − phi[estado]", lineas: [20], formula: "r + F, con F = γ·Φ(s′) − Φ(s)"},
+      {id: "avanzo", tipo: "si", texto: "¿avanzó?", lineas: [21], formula: "el supervisor paga el bono por cada prueba aprobada",
+        entonces: [{id: "bono", tipo: "proceso", texto: "r_moldeado ← r_moldeado + bono", lineas: [22], formula: "r + F + bono"}], sino: []},
+      {id: "actualiza", tipo: "proceso", texto: "Q[estado, posicion] ← Q + α·(r_moldeado + futuro − Q)", lineas: [23], formula: "Q̂(s, a) ← Q̂(s, a) + α·(r + F (+ bono) + γ·máx<sub>a′</sub> Q̂(s′, a′) − Q̂(s, a))"},
+      {id: "reinicia", tipo: "si", texto: "¿siguiente es N?", lineas: [24, 26], formula: "al calibrar un equipo se empieza el siguiente",
+        entonces: [{id: "otroEquipo", tipo: "proceso", texto: "estado ← 0", lineas: [25], formula: "el siguiente equipo empieza en el parámetro 1"}],
+        sino: [{id: "sigue", tipo: "proceso", texto: "estado ← siguiente", lineas: [27], formula: "s ← s′"}]},
+      {id: "aprendio", tipo: "si", texto: "¿aún no aprendió y la parte voraz ya calibra?", lineas: [28], formula: "la parte voraz de Q̂ escoge la posición correcta en todos los parámetros",
+        entonces: [{id: "anota", tipo: "proceso", texto: "aprendido ← t + 1; si parar, salir del ciclo", lineas: [29, 30, 31], formula: "se guarda el intento en que aprendió"}], sino: []},
+    ]},
+  {id: "fin", tipo: "fin", texto: "devolver Q, aprendido", lineas: [32], formula: "Q̂ y el intento en que aprendió (−1 si no aprendió)"},
+];
+const CORTO = ["sin moldeado", "con potencial", "con bono"];
+let flujo = null;
+const armarFlujo = () => { flujo = crearFlujograma($("flujo"), FLUJO, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")}); };
 
 let libro = true, porFase = true, reloj = null;
 let par = null, clave = [], tecnicos = [], t = -1, fase = 1;
@@ -74,13 +137,33 @@ function reproducir() {
 function pintar() {
   $("i-t").textContent = t < 0 ? "—" : `${t + 1}`;
   $("i-fase").textContent = t < 0 ? "antes de empezar" : FASES[fase];
-  const activas = t < 0 ? [0] : fase === 0 ? [2, 3] : [4, 5, 6];
-  [...$("seudocodigo").children].forEach((li, j) => li.classList.toggle("activa", activas.includes(j)));
+  pintarFlujo();
   $("columnas").innerHTML = tecnicos.map((x, j) => columna(x, j)).join("");
   $("narracion").innerHTML = narrar();
   pintarCompletas();
   $("atras").disabled = t < 0;
   $("adelante").disabled = t >= N() - 1 && fase === 1;
+}
+
+function pintarFlujo() {
+  if (t < 0) { flujo.activar(["inicio", "prepara", "empieza"], `Q = 0, estado = 0, aprendido = −1; α = ${numCorto(par.alfa)}, ε = ${numCorto(par.epsilon)}`); return; }
+  const rs = tecnicos.map((x) => x.res.registro[t]);
+  if (fase === 0) {
+    flujo.activar(["elige", "prueba"], rs.map((r, j) => `${CORTO[j]}: estado = ${r.estado}, posicion = ${r.posicion}${r.forzado ? " (intento del libro)" : ""} → avanzo = ${r.avanzo ? "True" : "False"}`).join("<br>"));
+    return;
+  }
+  const ids = ["terminal"];
+  if (rs.some((r) => r.siguiente === clave.length)) ids.push("terminalSi");
+  if (rs.some((r) => r.siguiente !== clave.length)) ids.push("terminalNo");
+  ids.push("moldea", "avanzo");
+  if (rs.some((r, j) => r.avanzo && tecnicos[j].bono)) ids.push("bono");
+  ids.push("actualiza", "reinicia");
+  if (rs.some((r) => r.siguiente === clave.length)) ids.push("otroEquipo");
+  if (rs.some((r) => r.siguiente !== clave.length)) ids.push("sigue");
+  ids.push("aprendio");
+  if (tecnicos.some((x) => x.aprendido === t + 1)) ids.push("anota");
+  flujo.activar(ids, rs.map((r, j) => `${CORTO[j]}: r_moldeado = ${num(r.objetivo - r.futuro, 3)}, futuro = ${num(r.futuro, 3)}; Q[${r.estado}, ${r.posicion}] pasa de ${num(r.antes, 3)} a ${num(r.despues, 3)}` +
+    (tecnicos[j].aprendido === t + 1 ? "; aprendido = " + (t + 1) : "")).join("<br>"), "", ["moldea", "actualiza"]);
 }
 
 function columna(x, j) {
@@ -166,9 +249,10 @@ document.addEventListener("keydown", (ev) => {
   else if (ev.key === " ") { reproducir(); ev.preventDefault(); }
 });
 let anchoPrevio = window.innerWidth;
-window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - anchoPrevio) > 20) { anchoPrevio = window.innerWidth; pintar(); } });
+window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - anchoPrevio) > 20) { anchoPrevio = window.innerWidth; armarFlujo(); pintar(); } });
 if (window.parent === window) $("abrir").style.display = "none";
 
 mostrarVelocidad();
+armarFlujo();
 recalcular();
 avisarAltura();

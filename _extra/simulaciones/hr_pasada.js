@@ -3,11 +3,54 @@ import {generador, num, numCorto, numP, avisarAltura} from "./comun.js";
 import {GAMMA, PRECIOS, P_PRECIO, ESTADOS_B, NOMBRES_B, ACCIONES_B, RETORNOS_B, MATRICES_B, MOVIMIENTOS, indiceB,
   ventanaRodante, terminalKappa, iteracionValor, evaluarPolitica, caminoBateria} from "./hr_rollout.js";
 import {graficoLineas} from "./graficos.js";
+import {crearFlujograma} from "./flujograma.js";
 import {barraSorteo} from "./dibujos.js";
 
 const $ = (id) => document.getElementById(id);
 const FASES = ["ventana", "decisión", "sorteo", "resultado"];
 const VELOCIDADES = [1, 2, 4, 8, 15, 30, 60];
+
+const CODIGO = [
+  "def valor_decision(matrices, retornos, gamma, V, s, a):",
+  "    continuacion = 0.0",
+  "    for siguiente in range(len(V)):",
+  "        continuacion = continuacion + matrices[a][s, siguiente] * V[siguiente]",
+  "    return retornos[s, a] + gamma * continuacion",
+  "",
+  "def codiciosa(matrices, retornos, gamma, V):",
+  "    '''Política codiciosa respecto a V y tabla Q (np.nan en decisiones no factibles).'''",
+  "    n_estados, n_acciones = retornos.shape",
+  "    Q = np.full((n_estados, n_acciones), np.nan)",
+  "    politica = np.zeros(n_estados, dtype=int)",
+  "    for s in range(n_estados):",
+  "        for a in range(n_acciones):",
+  "            if not np.isnan(retornos[s, a]):",
+  "                Q[s, a] = valor_decision(matrices, retornos, gamma, V, s, a)",
+  "        politica[s] = np.nanargmax(Q[s])",
+  "    return politica, Q",
+  "",
+  "def horizonte_rodante(matrices, retornos, gamma, terminal, H):",
+  "    '''Política estacionaria del horizonte rodante: codiciosa respecto a T^{H-1} terminal.'''",
+  "    W = np.array(terminal, dtype=float)",
+  "    for k in range(H - 1):",
+  "        _, Q = codiciosa(matrices, retornos, gamma, W)",
+  "        W = np.nanmax(Q, axis=1)",
+  "    politica, _ = codiciosa(matrices, retornos, gamma, W)",
+  "    return politica",
+];
+const FLUJO = [
+  {id: "inicio", tipo: "inicio", texto: "horizonte_rodante(matrices, retornos, gamma, terminal, H)", lineas: [18], formula: "Entran el modelo de la batería, el valor terminal ĝ y la ventana H; sale la decisión de cada estado"},
+  {id: "terminal", tipo: "proceso", texto: "W ← terminal", lineas: [20], formula: "W<sub>H</sub> = ĝ: lo que vale la carga que queda al final de la ventana"},
+  {id: "ventana", tipo: "ciclo", texto: "¿faltan horas de la ventana? (k < H − 1)", lineas: [21], formula: "se baja de W<sub>H</sub> a W<sub>1</sub>, H − 1 veces",
+    cuerpo: [
+      {id: "q", tipo: "proceso", texto: "Q ← codiciosa(matrices, retornos, gamma, W)", lineas: [22, 14, 4], formula: "Q(s, a) = r(s, a) + γ·Σ<sub>s′</sub> P(s′|s, a)·W<sub>k+1</sub>(s′), en las decisiones factibles"},
+      {id: "w", tipo: "proceso", texto: "W ← el máximo de cada fila de Q", lineas: [23], formula: "W<sub>k</sub>(s) = máx<sub>a</sub> Q(s, a): la ecuación de Bellman"},
+    ]},
+  {id: "politica", tipo: "proceso", texto: "politica ← codiciosa(matrices, retornos, gamma, W)", lineas: [24, 15], formula: "π(s) = argmax<sub>a</sub> [r(s, a) + γ·Σ P(s′|s, a)·W<sub>1</sub>(s′)]"},
+  {id: "fin", tipo: "fin", texto: "devolver politica", lineas: [25], formula: "de toda la ventana solo se usa la primera decisión"},
+];
+let flujo = null;
+const armarFlujo = () => { flujo = crearFlujograma($("flujo"), FLUJO, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")}); };
 const OPT = iteracionValor(MATRICES_B, RETORNOS_B, GAMMA);
 
 let par = null, ventana = null, Vrh = null, camino = [], caminoOpt = [], porFase = true, reloj = null;
@@ -74,8 +117,7 @@ function pintar() {
   $("i-fase").textContent = h ? FASES[fase] : "antes de empezar";
   $("i-estado").textContent = NOMBRES_B[s];
   $("i-opt").textContent = h ? `la óptima está en ${NOMBRES_B[caminoOpt[t].estado]}` : "";
-  const activas = !h ? [0, 1] : [[0, 1], [3, 4], [5], [6]][fase];
-  [...$("seudocodigo").children].forEach((li, j) => li.classList.toggle("activa", activas.includes(j)));
+  pintarFlujo(h, s);
   pintarVentana(s, h);
   pintarQ(s, h);
   pintarSorteo(h);
@@ -85,6 +127,28 @@ function pintar() {
   pintarPolitica(s);
   $("atras").disabled = t < 0;
   $("adelante").disabled = t >= N() - 1 && fase === 3;
+}
+
+function pintarFlujo(h, s) {
+  const vec = (v) => `[${v.map((x) => num(x, 2)).join("; ")}]`;
+  if (!h) { flujo.activar(["inicio", "terminal", "ventana", "q", "w"], `H = ${par.H}; W = terminal = ${vec(ventana.W[par.H])}`, "", ["terminal", "q", "w"]); return; }
+  if (fase === 0) {
+    flujo.activar(["terminal", "ventana", "q", "w"], par.H === 1 ? `con H = 1 el ciclo no corre: W = terminal = ${vec(ventana.W[1])}`
+      : `${par.H - 1} ${par.H - 1 === 1 ? "vuelta" : "vueltas"} del ciclo; al final W = ${vec(ventana.W[1])}`, "", ["terminal", "q", "w"]);
+    return;
+  }
+  if (fase === 1) {
+    const qs = [0, 1, 2].filter((a) => RETORNOS_B[s][a] !== null).map((a) => `${ACCIONES_B[a]} ${num(ventana.Q[s][a], 2)}`).join(", ");
+    flujo.activar(["politica", "fin"], `en el estado ${s}, ${NOMBRES_B[s]}: Q = ${qs} → politica[${s}] = ${ACCIONES_B[h.accion]}`);
+    return;
+  }
+  if (fase === 2) {
+    flujo.activar(null, `U = ${numCorto(h.u, 3)} → precio de la hora siguiente = ${PRECIOS[h.precioSiguiente]}`,
+      `la página aplica la decisión que devolvió la función (${ACCIONES_B[h.accion]}) y sortea el precio de la hora siguiente con la fila de la matriz de precios.`);
+    return;
+  }
+  flujo.activar(null, `retorno = ${numCorto(h.retorno)}, estado siguiente = ${NOMBRES_B[h.siguiente]}`,
+    "la ventana rueda una hora. En la hora siguiente se resuelve otra vez desde el estado nuevo; como el problema es estacionario, la función devuelve la misma política.");
 }
 
 function pintarVentana(s, h) {
@@ -217,9 +281,10 @@ document.addEventListener("keydown", (ev) => {
   else if (ev.key === " ") { reproducir(); ev.preventDefault(); }
 });
 let anchoPrevio = window.innerWidth;
-window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - anchoPrevio) > 20) { anchoPrevio = window.innerWidth; pintar(); } });
+window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - anchoPrevio) > 20) { anchoPrevio = window.innerWidth; armarFlujo(); pintar(); } });
 if (window.parent === window) $("abrir").style.display = "none";
 
 mostrarVelocidad();
+armarFlujo();
 recalcular();
 avisarAltura();

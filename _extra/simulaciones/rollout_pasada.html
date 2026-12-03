@@ -60,22 +60,21 @@
     </div>
   </div>
   <div class="panel">
-    <h2>Algoritmo</h2>
+    <h2>El rollout como flujograma</h2>
     <div class="indicadores">
       <div class="indicador"><div class="nombre">Trayectoria</div><div class="cifra" id="i-m"></div><div class="detalle" id="i-fase"></div></div>
       <div class="indicador"><div class="nombre">Decisión con mayor Q̂</div><div class="cifra" id="i-mejor"></div><div class="detalle" id="i-exacta"></div></div>
     </div>
-    <ol class="seudocodigo" id="seudocodigo">
-      <li>para m = 1, …, M:</li>
-      <li>  sortear las demandas de H días</li>
-      <li>  para cada decisión factible a:</li>
-      <li>    día 1 con a; días 2 a H con la base</li>
-      <li>    G_m(a) ← −Σ γ^k · costo del día k</li>
-      <li>  Q̂(a) ← promedio de G_1(a), …, G_m(a)</li>
-      <li>decidir argmax_a Q̂(a)</li>
-    </ol>
+    <div class="puente" id="puente"></div>
+    <div id="flujo"></div>
     <div class="narracion" id="narracion"></div>
   </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>El código del cuaderno: <code>simular_retorno</code> y <code>rollout_simulado</code></h2>
+  <div id="codigo"></div>
+  <div class="nota">Las líneas resaltadas son las del paso activo. El cuaderno recorre las decisiones por fuera y simula las M trayectorias a la vez, como vectores de numpy: <code>s1</code>, <code>s2</code>, <code>a1</code>, <code>a2</code> y <code>retorno</code> tienen una entrada por trayectoria, y <code>retorno.mean()</code> es el promedio Q̂. La página va trayectoria por trayectoria para mostrar cada una; con números comunes todas las decisiones ven las mismas demandas, así que los promedios son los mismos en los dos órdenes. <code>costo_dia</code> suma pedido, flete, bodega y faltantes de los dos productos.</div>
 </div>
 
 <div class="panel" style="margin-bottom:12px">

@@ -2,6 +2,7 @@
 import {generador, fuenteUniformes, intervalos, num, numCorto, numP, avisarAltura} from "./comun.js";
 import {ESTADOS_H, TERMINAL, P_USO, UTILIDAD, POLITICAS_H, U_LIBRO_H, GAMMA, generarEpisodio, actualizarMC, valorExactoHerramienta} from "./mc_td.js";
 import {graficoLineas} from "./graficos.js";
+import {crearFlujograma} from "./flujograma.js";
 import {barraSorteo, histograma, cadenaEpisodio} from "./dibujos.js";
 
 const $ = (id) => document.getElementById(id);
@@ -10,6 +11,74 @@ const COLORES_ESTADO = ["#2a78d6", "#1baf7a", "#eda100", "#eb6834"];   // N, U, 
 const COLORES_V = ["#2a78d6", "#1baf7a", "#eda100"];
 const NOMBRE_DECISION = ["usar", "retirar"];
 const VELOCIDADES = [1, 2, 4, 8, 15, 30, 60];
+
+const CODIGO = [
+  "def generar_episodio(politica, estado_inicial):",
+  "    estados = []",
+  "    retornos = []",
+  "    estado = estado_inicial",
+  "    while estado != TERMINAL:",
+  "        retorno, siguiente = paso_herramienta(estado, politica[estado])",
+  "        estados.append(estado)",
+  "        retornos.append(retorno)",
+  "        estado = siguiente",
+  "    return estados, retornos",
+  "",
+  "def retornos_acumulados(retornos, gamma=GAMMA):",
+  "    '''G_t = r_{t+1} + gamma G_{t+1}, calculado desde el final.'''",
+  "    T = len(retornos)",
+  "    G = np.zeros(T + 1)",
+  "    for t in range(T - 1, -1, -1):",
+  "        G[t] = retornos[t] + gamma * G[t + 1]",
+  "    return G[:T]",
+  "",
+  "def evaluar_mc(lista_episodios, primera_visita=True, n_estados=3):",
+  "    V = np.zeros(n_estados)",
+  "    N = np.zeros(n_estados)",
+  "    historia = np.zeros((len(lista_episodios), n_estados))",
+  "    for k in range(len(lista_episodios)):",
+  "        estados, retornos = lista_episodios[k]",
+  "        G = retornos_acumulados(retornos)",
+  "        visitado = np.zeros(n_estados, dtype=bool)",
+  "        for t in range(len(estados)):",
+  "            s = estados[t]",
+  "            if primera_visita and visitado[s]:",
+  "                continue",
+  "            visitado[s] = True",
+  "            N[s] = N[s] + 1",
+  "            V[s] = V[s] + (G[t] - V[s]) / N[s]",
+  "        historia[k] = V",
+  "    return V, N, historia",
+];
+const FLUJO = [
+  {id: "inicio", tipo: "inicio", texto: "evaluar_mc(lista_episodios, primera_visita)", lineas: [19], formula: "Entran los episodios simulados con la política π; sale V̂<sup>π</sup>"},
+  {id: "ceros", tipo: "proceso", texto: "V ← 0; N ← 0 en los 3 estados", lineas: [20, 21, 22], formula: "V̂(s) = 0 y N(s) = 0: todavía no hay retornos"},
+  {id: "episodios", tipo: "ciclo", texto: "¿queda algún episodio k?", lineas: [23], formula: "k = 1, 2, …",
+    cuerpo: [
+      {id: "nuevo", tipo: "proceso", texto: "estado ← N (nueva); estados y retornos vacíos", lineas: [24, 1, 2, 3], formula: "s<sub>0</sub> = N: el episodio k lo genera generar_episodio(politica, N)"},
+      {id: "dias", tipo: "ciclo", texto: "¿estado ≠ R?", lineas: [4], formula: "el episodio sigue mientras la herramienta no esté rota ni retirada",
+        cuerpo: [
+          {id: "paso", tipo: "proceso", texto: "retorno, siguiente ← paso_herramienta(estado, politica[estado])", lineas: [5], formula: "a<sub>t</sub> = π(s<sub>t</sub>); s<sub>t+1</sub> = el tramo de la fila de P en el que cae U<sub>t</sub>"},
+          {id: "anota", tipo: "proceso", texto: "anotar estado y retorno; estado ← siguiente", lineas: [6, 7, 8], formula: "se guardan s<sub>t</sub> y r<sub>t+1</sub>, y el día t + 1 empieza en s<sub>t+1</sub>"},
+        ]},
+      {id: "retornos", tipo: "proceso", texto: "G ← retornos_acumulados(retornos)", lineas: [25, 13, 14, 15, 16, 17], formula: "G<sub>T</sub> = 0; G<sub>t</sub> = r<sub>t+1</sub> + γ·G<sub>t+1</sub>, desde el final"},
+      {id: "visitado", tipo: "proceso", texto: "visitado ← falso en los 3 estados", lineas: [26], formula: "ningún estado se ha visto en este episodio"},
+      {id: "visitas", tipo: "ciclo", texto: "¿queda algún día t del episodio?", lineas: [27], formula: "t = 0, 1, …, T − 1",
+        cuerpo: [
+          {id: "s", tipo: "proceso", texto: "s ← estados[t]", lineas: [28], formula: "s = s<sub>t</sub>"},
+          {id: "repetida", tipo: "si", texto: "¿primera visita y s ya visitado?", lineas: [29], formula: "con primera visita, un estado usa solo el retorno de su primera visita",
+            entonces: [{id: "salta", tipo: "proceso", texto: "pasar al siguiente t", lineas: [30], formula: "el retorno de una visita repetida no se usa"}],
+            sino: [
+              {id: "cuenta", tipo: "proceso", texto: "visitado[s] ← verdadero; N[s] ← N[s] + 1", lineas: [31, 32], formula: "N(s) cuenta los retornos de s usados hasta ahora"},
+              {id: "promedio", tipo: "proceso", texto: "V[s] ← V[s] + (G[t] − V[s]) / N[s]", lineas: [33], formula: "V̂(s) ← V̂(s) + (G<sub>t</sub> − V̂(s))/N(s): el promedio de los retornos, al día"},
+            ]},
+        ]},
+      {id: "historia", tipo: "proceso", texto: "historia[k] ← V", lineas: [34], formula: "una foto de V̂ por episodio, para la gráfica"},
+    ]},
+  {id: "fin", tipo: "fin", texto: "devolver V, N, historia", lineas: [35], formula: "V̂<sup>π</sup> estimado con todos los episodios"},
+];
+let flujo = null;
+const armarFlujo = () => { flujo = crearFlujograma($("flujo"), FLUJO, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")}); };
 const NIVEL = [3, 2, 1, 0];                                             // altura de N, U, G y R en el gráfico de caminos
 
 let libro = true, primeraVisita = true, porFase = true, reloj = null;
@@ -96,8 +165,7 @@ function pintar() {
   $("i-G").textContent = finalizado ? num(ep.G[0], 4) : "—";
 
   // Seudocódigo
-  const activas = !f ? [0] : f.tipo === "sorteo" ? [3, 4] : f.tipo === "dia" ? [5] : f.tipo === "retornos" ? [6] : [7, 8, 9];
-  [...$("seudocodigo").children].forEach((li, j) => li.classList.toggle("activa", activas.includes(j)));
+  pintarFlujo(f, ep);
 
   pintarSorteo(f, ep);
   cadenaEpisodio($("cadena"), ep.pasos, ESTADOS_H, {hasta: f ? dias : 0, terminal: TERMINAL});
@@ -110,6 +178,22 @@ function pintar() {
   pintarEstimaciones(completos);
   $("atras").disabled = pos < 0;
   $("adelante").disabled = pos >= fases.length - 1;
+}
+
+function pintarFlujo(f, ep) {
+  const vec = (v) => `[${v.map((x) => numCorto(x, 4)).join("; ")}]`;
+  if (!f) { flujo.activar(["inicio", "ceros"], "V = [0; 0; 0], N = [0; 0; 0]"); return; }
+  if (f.tipo === "sorteo" || f.tipo === "dia") {
+    const p = ep.pasos[f.t], dec = NOMBRE_DECISION[p.decision];
+    if (f.tipo === "sorteo") flujo.activar(f.t === 0 ? ["nuevo", "paso"] : "paso", `estado = ${ESTADOS_H[p.estado]}, decisión = ${dec}, U = ${numCorto(p.u, 3)} → siguiente = ${ESTADOS_H[p.siguiente]}`);
+    else flujo.activar(p.u === null ? (f.t === 0 ? ["nuevo", "paso", "anota"] : ["paso", "anota"]) : "anota",
+      `retorno = ${numCorto(p.retorno)}; estado = ${ESTADOS_H[p.siguiente]}${p.siguiente === TERMINAL ? ": el episodio termina" : ""}`);
+    return;
+  }
+  if (f.tipo === "retornos") { flujo.activar("retornos", `G = ${vec(ep.G.slice(0, 6))}${ep.G.length > 6 ? " …" : ""}`); return; }
+  const repetidas = ep.detalle.some((d) => !d.usada);
+  flujo.activar(["visitado", "s", "repetida", ...(repetidas ? ["salta"] : []), "cuenta", "promedio", "historia"],
+    `V = ${vec(ep.despuesV)}, N = [${ep.despuesN.join("; ")}]${repetidas ? "; las visitas repetidas se saltan" : ""}`, "", ["repetida", "promedio"]);
 }
 
 function pintarSorteo(f, ep) {
@@ -262,9 +346,10 @@ document.addEventListener("keydown", (ev) => {
   else if (ev.key === " ") { reproducir(); ev.preventDefault(); }
 });
 let anchoPrevio = window.innerWidth;
-window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - anchoPrevio) > 20) { anchoPrevio = window.innerWidth; pintar(); } });
+window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - anchoPrevio) > 20) { anchoPrevio = window.innerWidth; armarFlujo(); pintar(); } });
 if (window.parent === window) $("abrir").style.display = "none";
 
 mostrarVelocidad();
+armarFlujo();
 recalcular();
 avisarAltura();

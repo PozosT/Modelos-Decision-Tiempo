@@ -10,11 +10,18 @@ import {el} from "./graficos.js";
 const ALTO_LINEA = 13, ESPACIO = 16, ALTO_ROMBO = 50, CARACTER = 6.7;
 
 function partir(texto, ancho) {
-  const max = Math.max(8, Math.floor((ancho - 14) / CARACTER)), palabras = texto.split(" "), lineas = [];
+  const max = Math.max(8, Math.floor((ancho - 14) / CARACTER)), lineas = [];
+  // Las palabras más largas que la caja se cortan después de un paréntesis o un corchete que abre, sin espacio.
+  const piezas = [];
+  for (const p of texto.split(" ")) {
+    const partes = p.length > max ? p.split(/(?<=[(\[])/) : [p];
+    partes.forEach((q, k) => piezas.push({q, pegada: k > 0}));
+  }
   let actual = "";
-  for (const p of palabras) {
-    if (actual && (actual + " " + p).length > max) { lineas.push(actual); actual = p; }
-    else actual = actual ? actual + " " + p : p;
+  for (const {q, pegada} of piezas) {
+    const junto = actual + (pegada ? "" : " ") + q;
+    if (actual && junto.length > max) { lineas.push(actual); actual = q; }
+    else actual = actual ? junto : q;
   }
   if (actual) lineas.push(actual);
   return lineas;
@@ -86,7 +93,7 @@ export function crearFlujograma(contenedor, programa, {codigo = [], contenedorCo
         rotulo(cx + w / 2 + 4, medio - 5, "no");
         return {y: abajo, izq: c.izq, der: xd};
       }
-      const wb = Math.max(110, w * 0.62), dx = wb / 2 + 8;
+      const wb = Math.max(110, w * 0.7), dx = wb / 2 + 8;
       const ys = y + h + ESPACIO;
       linea([[cx - w / 2, medio], [cx - dx, medio], [cx - dx, ys - 1]]); rotulo(cx - w / 2 - 4, medio - 5, "sí", "end");
       linea([[cx + w / 2, medio], [cx + dx, medio], [cx + dx, ys - 1]]); rotulo(cx + w / 2 + 4, medio - 5, "no");
@@ -101,10 +108,12 @@ export function crearFlujograma(contenedor, programa, {codigo = [], contenedorCo
   }
 
   const r = secuencia(programa, 0, 6, W);
-  const desplazamiento = ancho / 2 - (r.izq + r.der) / 2;
+  // Si el dibujo sale más ancho que el contenedor, se reduce en lugar de cortarse.
+  const anchoDibujo = Math.max(ancho, r.der - r.izq + 24), escala = ancho / anchoDibujo;
+  const desplazamiento = anchoDibujo / 2 - (r.izq + r.der) / 2;
   g.setAttribute("transform", `translate(${desplazamiento},0)`);
-  svg.setAttribute("height", r.y + 8);
-  svg.setAttribute("viewBox", `0 0 ${ancho} ${r.y + 8}`);
+  svg.setAttribute("height", (r.y + 8) * escala);
+  svg.setAttribute("viewBox", `0 0 ${anchoDibujo} ${r.y + 8}`);
 
   let lineasCodigo = [];
   if (contenedorCodigo) {
@@ -112,17 +121,32 @@ export function crearFlujograma(contenedor, programa, {codigo = [], contenedorCo
     lineasCodigo = [...contenedorCodigo.querySelectorAll("li")];
   }
   return {
-    activar(id, extra = "") {
-      for (const [k, n] of nodos) n.classList.toggle("activo", k === id);
-      const paso = pasos.get(id);
-      lineasCodigo.forEach((li, k) => li.classList.toggle("activa", !!paso && (paso.lineas || []).includes(k)));
-      if (contenedorPuente) {
-        if (!paso) { contenedorPuente.innerHTML = ""; return; }
-        const cod = (paso.lineas || []).map((k) => (codigo[k] || "").trim().replace(/&/g, "&amp;").replace(/</g, "&lt;")).join("<br>");
-        contenedorPuente.innerHTML = `<div><span class="puente-nombre">Fórmula</span><span>${paso.formula || "—"}</span></div>` +
-          `<div><span class="puente-nombre">Flujograma</span><span>${paso.texto}</span></div><div><span class="puente-nombre">Código</span><code>${cod || "—"}</code></div>` +
-          (extra ? `<div><span class="puente-nombre">Valores</span><span>${extra}</span></div>` : "");
+    /**
+     * Resalta uno o varios pasos (`ids` es un id o una lista) y sus líneas de código. `extra` llena la fila «Valores»
+     * del puente; `fuera` describe lo que pasa cuando el paso activo no es parte de la función (por ejemplo, la página
+     * aplica la decisión que la función devolvió). Si se da `enPuente`, el puente explica solo esos pasos, aunque el
+     * flujograma resalte todos los de `ids` (sirve cuando un paso de la página recorre muchas cajas).
+     */
+    activar(ids, extra = "", fuera = "", enPuente = null) {
+      const lista = (Array.isArray(ids) ? ids : [ids]).filter((k) => pasos.has(k));
+      for (const [k, n] of nodos) n.classList.toggle("activo", lista.includes(k));
+      const elegidos = lista.map((k) => pasos.get(k)), todas = [...new Set(elegidos.flatMap((p) => p.lineas || []))].sort((a, b) => a - b);
+      lineasCodigo.forEach((li, k) => li.classList.toggle("activa", todas.includes(k)));
+      const explicados = enPuente ? (Array.isArray(enPuente) ? enPuente : [enPuente]).filter((k) => pasos.has(k)).map((k) => pasos.get(k)) : elegidos;
+      const lineasPuente = [...new Set(explicados.flatMap((p) => p.lineas || []))];   // en el orden de las cajas
+      if (!contenedorPuente) return;
+      const valores = extra ? `<div><span class="puente-nombre">Valores</span><span>${extra}</span></div>` : "";
+      if (!elegidos.length) {
+        contenedorPuente.innerHTML = fuera ? `<div><span class="puente-nombre">Fuera de la función</span><span>${fuera}</span></div>` + valores : "";
+        return;
       }
+      const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      const MAX_PUENTE = 6;   // el código completo está abajo, con las líneas resaltadas
+      const cod = lineasPuente.slice(0, MAX_PUENTE).map((k) => esc((codigo[k] || "").trim())).join("<br>") +
+        (lineasPuente.length > MAX_PUENTE ? `<br>… (${lineasPuente.length - MAX_PUENTE} líneas más, resaltadas abajo)` : "");
+      const formulas = explicados.map((p) => p.formula).filter(Boolean);
+      contenedorPuente.innerHTML = `<div><span class="puente-nombre">Fórmula</span><span>${formulas.length ? formulas.join("<br>") : "—"}</span></div>` +
+        `<div><span class="puente-nombre">Flujograma</span><span>${explicados.map((p) => p.texto).join("<br>")}</span></div><div><span class="puente-nombre">Código</span><code>${cod || "—"}</code></div>` + valores;
     },
   };
 }

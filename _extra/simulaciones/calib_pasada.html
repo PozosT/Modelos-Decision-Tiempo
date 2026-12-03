@@ -44,28 +44,29 @@
 
 <div class="fila">
   <div class="panel">
-    <h2>Algoritmo</h2>
-    <ol class="seudocodigo" id="seudocodigo">
-      <li>Q̂ ← 0; s ← 0</li>
-      <li>para cada intento:</li>
-      <li>  a ← ε-voraz en Q̂(s, ·)</li>
-      <li>  prueba: s′ = s + 1 o s′ = 0</li>
-      <li>  r′ ← r + F (+ bono)</li>
-      <li>  objetivo ← r′ + γ·máx Q̂(s′, ·)</li>
-      <li>  Q̂(s,a) += α·(objetivo − Q̂(s,a))</li>
-    </ol>
-    <div class="nota">F = γ·Φ(s′) − Φ(s), con γ = 0,95. Al terminar la calibración, Φ(L) = 0 y no hay valor futuro.</div>
+    <h2>El algoritmo como flujograma</h2>
+    <div class="puente" id="puente"></div>
+    <div id="flujo"></div>
+    <div class="nota">F = γ·Φ(s′) − Φ(s), con γ = 0,95. Al terminar la calibración, Φ = 0 y no hay valor futuro. En el código, <code>estado</code> y <code>posicion</code> cuentan desde 0: el estado 0 es el parámetro 1.</div>
   </div>
-  <div class="panel">
-    <div class="indicadores">
-      <div class="indicador"><div class="nombre">Intento</div><div class="cifra" id="i-t"></div><div class="detalle" id="i-fase"></div></div>
-      <div class="indicador"><div class="nombre">Combinación correcta</div><div class="cifra" id="i-clave"></div><div class="detalle">el técnico no la conoce</div></div>
+  <div>
+    <div class="panel" style="margin-bottom:12px">
+      <div class="indicadores">
+        <div class="indicador"><div class="nombre">Intento</div><div class="cifra" id="i-t"></div><div class="detalle" id="i-fase"></div></div>
+        <div class="indicador"><div class="nombre">Combinación correcta</div><div class="cifra" id="i-clave"></div><div class="detalle">el técnico no la conoce</div></div>
+      </div>
+      <div class="narracion" id="narracion" style="margin-top:0"></div>
     </div>
-    <div class="narracion" id="narracion" style="margin-top:0"></div>
+    <div id="columnas" style="display:grid; gap:12px; grid-template-columns:minmax(0, 1fr)"></div>
   </div>
 </div>
 
-<div class="fila" id="columnas" style="grid-template-columns: repeat(3, minmax(0, 1fr))"></div>
+<div class="panel" style="margin-bottom:12px">
+  <h2>El código del cuaderno: <code>q_learning_calibracion</code></h2>
+  <div id="codigo"></div>
+  <div class="nota">Las líneas resaltadas son las del paso activo. Los tres técnicos corren la misma función; solo cambian <code>phi</code> (cero o Φ(s) = s) y <code>bono</code>. <code>elegir_calibracion</code> es ε-voraz con los empates al azar, y <code>paso_calibracion</code> hace la prueba: si la posición es la correcta, pasa al parámetro siguiente; si no, la calibración vuelve a empezar. La página corre con <code>parar=False</code> para seguir contando calibraciones después de que el técnico aprende.</div>
+</div>
+
 
 <div class="panel">
   <h2>Calibraciones terminadas</h2>

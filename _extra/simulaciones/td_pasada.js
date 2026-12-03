@@ -2,6 +2,7 @@
 import {generador, fuenteUniformes, intervalos, num, numCorto, numP, avisarAltura} from "./comun.js";
 import {GAMMA, PROB_DEMANDA, U_LIBRO_F, demandaDe, pasoTD, trazaMCTruncado, valorExactoFerreteria, errorRMS} from "./mc_td.js";
 import {graficoLineas} from "./graficos.js";
+import {crearFlujograma} from "./flujograma.js";
 import {barraSorteo} from "./dibujos.js";
 
 const $ = (id) => document.getElementById(id);
@@ -10,6 +11,46 @@ const FASES = ["decisión", "sorteo", "resultado", "actualización"];
 const COLORES_S = ["#2a78d6", "#1baf7a", "#eda100", "#eb6834"];
 const COLORES_D = ["#d4dcf0", "#9fb6e6", "#5f86d6"];
 const VELOCIDADES = [1, 2, 4, 8, 15, 30, 60];
+
+const CODIGO = [
+  "def paso_ferreteria(estado, demanda):",
+  "    '''Simulador: con la demanda del día, devuelve (retorno realizado, estado siguiente).'''",
+  "    pedido = politica_f[estado]",
+  "    y = estado + pedido",
+  "    retorno = -(pedido + max(y - demanda, 0) + 4 * max(demanda - y, 0))",
+  "    return retorno, max(y - demanda, 0)",
+  "",
+  "def td0(demandas, alfa, V_inicial=-20.0, estado_inicial=0, cada=200):",
+  "    V = np.full(4, V_inicial)",
+  "    estado = estado_inicial",
+  "    historia = []",
+  "    for t in range(len(demandas)):",
+  "        retorno, siguiente = paso_ferreteria(estado, demandas[t])",
+  "        delta = retorno + GAMMA * V[siguiente] - V[estado]",
+  "        V[estado] = V[estado] + alfa * delta",
+  "        estado = siguiente",
+  "        if (t + 1) % cada == 0:",
+  "            historia.append(V.copy())",
+  "    return V, np.array(historia)",
+];
+const FLUJO = [
+  {id: "inicio", tipo: "inicio", texto: "td0(demandas, alfa, V_inicial, estado_inicial)", lineas: [7], formula: "Entran las demandas de cada día, el paso α y el valor inicial V<sub>0</sub>; sale V̂"},
+  {id: "inicial", tipo: "proceso", texto: "V ← V_inicial en los 4 estados; estado ← estado_inicial", lineas: [8, 9, 10], formula: "V̂(s) = V<sub>0</sub> para s = 0, 1, 2, 3; s<sub>0</sub> = 0"},
+  {id: "ciclo", tipo: "ciclo", texto: "¿queda algún día t?", lineas: [11], formula: "t = 0, 1, 2, …",
+    cuerpo: [
+      {id: "decision", tipo: "proceso", texto: "pedido ← politica_f[estado]; y ← estado + pedido", lineas: [12, 2, 3], formula: "a<sub>t</sub> = π(s<sub>t</sub>); y = s<sub>t</sub> + a<sub>t</sub> unidades para vender"},
+      {id: "sorteo", tipo: "proceso", texto: "demanda ← demandas[t]", lineas: [12], formula: "D<sub>t</sub>, el tramo de la barra en el que cae U<sub>t</sub>"},
+      {id: "resultado", tipo: "proceso", texto: "retorno ← −(pedido + sobra + 4·falta); siguiente ← sobra", lineas: [4, 5], formula: "r<sub>t+1</sub> = −(a<sub>t</sub> + (y − D<sub>t</sub>)<sup>+</sup> + 4·(D<sub>t</sub> − y)<sup>+</sup>); s<sub>t+1</sub> = (y − D<sub>t</sub>)<sup>+</sup>"},
+      {id: "delta", tipo: "proceso", texto: "delta ← retorno + γ·V[siguiente] − V[estado]", lineas: [13], formula: "δ<sub>t</sub> = r<sub>t+1</sub> + γ·V̂(s<sub>t+1</sub>) − V̂(s<sub>t</sub>)"},
+      {id: "actualiza", tipo: "proceso", texto: "V[estado] ← V[estado] + α·delta", lineas: [14], formula: "V̂(s<sub>t</sub>) ← V̂(s<sub>t</sub>) + α·δ<sub>t</sub>"},
+      {id: "avanza", tipo: "proceso", texto: "estado ← siguiente", lineas: [15], formula: "el día t + 1 empieza en s<sub>t+1</sub>"},
+      {id: "guardar", tipo: "si", texto: "¿t + 1 es múltiplo de cada?", lineas: [16], formula: "cada 200 días se guarda una foto de V̂ para una gráfica",
+        entonces: [{id: "foto", tipo: "proceso", texto: "guardar una copia de V", lineas: [17], formula: "historia"}], sino: []},
+    ]},
+  {id: "fin", tipo: "fin", texto: "devolver V e historia", lineas: [18], formula: "V̂ después de todos los días"},
+];
+let flujo = null;
+const armarFlujo = () => { flujo = crearFlujograma($("flujo"), FLUJO, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")}); };
 
 let libro = true, porFase = true, reloj = null;
 let par = null, dias = [], mc = [], exacto = [], errTD = [], errMC = [];
@@ -82,8 +123,7 @@ function pintar() {
   $("i-fase").textContent = d ? FASES[fase] : "antes de empezar";
   $("i-s").textContent = d ? `${d.estado}` : "0";
   $("i-pedido").textContent = d ? (d.pedido ? `pide ${d.pedido}, abre con ${d.disponible}` : "no pide") : "";
-  const activas = !d ? [0] : [[2], [3], [4, 5], [6, 7]][fase];
-  [...$("seudocodigo").children].forEach((li, j) => li.classList.toggle("activa", activas.includes(j)));
+  pintarFlujo(d);
   pintarSorteo(d);
   $("narracion").innerHTML = narrar(d);
   pintarTraza();
@@ -99,6 +139,14 @@ function pintar() {
   pintarError();
   $("atras").disabled = t < 0;
   $("adelante").disabled = t >= MAX_DIAS - 1 && fase === 3;
+}
+
+function pintarFlujo(d) {
+  if (!d) { flujo.activar(["inicio", "inicial"], `V = [${numCorto(par.V0)} en los 4 estados], estado = 0, alfa = ${numCorto(par.alfa, 4)}`); return; }
+  if (fase === 0) flujo.activar("decision", `estado = ${d.estado}, pedido = ${d.pedido}, y = ${d.disponible}`);
+  else if (fase === 1) flujo.activar("sorteo", `U = ${numCorto(d.u, 3)}, demanda = ${d.demanda}`);
+  else if (fase === 2) flujo.activar("resultado", `sobran ${d.sobrante} y faltan ${d.faltante}: retorno = ${numCorto(d.retorno)}, siguiente = ${d.siguiente}`);
+  else flujo.activar(["delta", "actualiza", "avanza"], `delta = ${num(d.delta, 4)}; V[${d.estado}] pasa de ${num(d.antes, 4)} a ${num(d.despues, 4)}; estado = ${d.siguiente}`, "", ["delta", "actualiza"]);
 }
 
 function pintarSorteo(d) {
@@ -233,9 +281,10 @@ document.addEventListener("keydown", (ev) => {
   else if (ev.key === " ") { reproducir(); ev.preventDefault(); }
 });
 let anchoPrevio = window.innerWidth;
-window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - anchoPrevio) > 20) { anchoPrevio = window.innerWidth; pintar(); } });
+window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - anchoPrevio) > 20) { anchoPrevio = window.innerWidth; armarFlujo(); pintar(); } });
 if (window.parent === window) $("abrir").style.display = "none";
 
 mostrarVelocidad();
+armarFlujo();
 recalcular();
 avisarAltura();

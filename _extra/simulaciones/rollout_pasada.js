@@ -3,11 +3,67 @@ import {generador, fuenteUniformes, num, numCorto, avisarAltura} from "./comun.j
 import {PROB_DEMANDA} from "./mc_td.js";
 import {ESTADOS_2, ACCIONES_2, texto2, factible2, POLITICA_BASE_2, rolloutSimulado, simularTrayectoria, referencias2, qVentana, indice2} from "./hr_rollout.js";
 import {graficoLineas} from "./graficos.js";
+import {crearFlujograma} from "./flujograma.js";
 import {barraSorteo} from "./dibujos.js";
 
 const $ = (id) => document.getElementById(id);
 const FASES = ["sorteo", "simulación", "promedios"];
 const VELOCIDADES = [1, 2, 4, 8, 15, 30, 60];
+
+const CODIGO = [
+  "def simular_retorno(estado, accion, demandas, gamma=GAMMA):",
+  "    '''Retorno descontado medio de M trayectorias: decisión `accion` hoy y política base después.'''",
+  "    M, H, _ = demandas.shape",
+  "    s1 = np.full(M, estado[0])",
+  "    s2 = np.full(M, estado[1])",
+  "    a1 = np.full(M, accion[0])",
+  "    a2 = np.full(M, accion[1])",
+  "    retorno = np.zeros(M)",
+  "    for k in range(H):",
+  "        if k > 0:                                    # desde el segundo día, política base",
+  "            a1 = np.where(s1 == 0, CAP2, 0)",
+  "            a2 = np.where(s2 == 0, CAP2, 0)",
+  "        y1, y2 = s1 + a1, s2 + a2",
+  "        d1, d2 = demandas[:, k, 0], demandas[:, k, 1]",
+  "        retorno -= gamma**k * costo_dia(y1, y2, a1 + a2, d1, d2)",
+  "        s1, s2 = np.maximum(y1 - d1, 0), np.maximum(y2 - d2, 0)",
+  "    return retorno.mean()",
+  "",
+  "def rollout_simulado(estado, M, H, comunes=True):",
+  "    '''Decisión del rollout por simulación en un estado.'''",
+  "    demandas = np.random.choice(3, size=(M, H, 2), p=prob_demanda)",
+  "    mejor, mejor_valor = None, -np.inf",
+  "    for accion in acciones_2:",
+  "        if estado[0] + accion[0] > CAP2 or estado[1] + accion[1] > CAP2:",
+  "            continue",
+  "        if not comunes:",
+  "            demandas = np.random.choice(3, size=(M, H, 2), p=prob_demanda)",
+  "        valor = simular_retorno(estado, accion, demandas)",
+  "        if valor > mejor_valor:",
+  "            mejor, mejor_valor = accion, valor",
+  "    return mejor",
+];
+const FLUJO = [
+  {id: "inicio", tipo: "inicio", texto: "rollout_simulado(estado, M, H, comunes)", lineas: [18], formula: "Entran el estado de hoy, M trayectorias y H días; sale la decisión de hoy"},
+  {id: "sorteo", tipo: "proceso", texto: "demandas ← sortear M × H × 2 demandas", lineas: [20], formula: "en cada trayectoria m y cada día, una demanda por producto: 0, 1 o 2 con probabilidades 0,3, 0,5 y 0,2"},
+  {id: "mejor0", tipo: "proceso", texto: "mejor ← ninguna; mejor_valor ← −∞", lineas: [21], formula: "todavía no se ha probado ninguna decisión"},
+  {id: "acciones", tipo: "ciclo", texto: "¿queda alguna decisión?", lineas: [22], formula: "cada pedido (a<sub>1</sub>, a<sub>2</sub>) posible",
+    cuerpo: [
+      {id: "factible", tipo: "si", texto: "¿se pasa de la capacidad?", lineas: [23], formula: "s<sub>i</sub> + a<sub>i</sub> ≤ 3 en los dos productos",
+        entonces: [{id: "salta", tipo: "proceso", texto: "saltarla (continue)", lineas: [24], formula: "la decisión no es factible"}],
+        sino: [
+          {id: "comunes", tipo: "si", texto: "¿números independientes?", lineas: [25], formula: "con números comunes, todas las decisiones usan las mismas demandas",
+            entonces: [{id: "otras", tipo: "proceso", texto: "demandas ← sortear otras", lineas: [26], formula: "cada decisión con sus propias demandas"}], sino: []},
+          {id: "simula", tipo: "proceso", texto: "G ← simular cada trayectoria: día 1 con la decisión, días 2 a H con la base", lineas: [27, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], formula: "G<sub>m</sub>(a) = −Σ<sub>k</sub> γ<sup>k</sup>·costo del día k + 1"},
+          {id: "promedio", tipo: "proceso", texto: "valor ← promedio de G en las M trayectorias", lineas: [16, 27], formula: "Q̂(a) = (G<sub>1</sub>(a) + … + G<sub>M</sub>(a))/M"},
+          {id: "compara", tipo: "si", texto: "¿valor > mejor_valor?", lineas: [28], formula: "se guarda la decisión con mayor Q̂",
+            entonces: [{id: "guarda", tipo: "proceso", texto: "mejor ← accion; mejor_valor ← valor", lineas: [29], formula: "la mejor hasta ahora"}], sino: []},
+        ]},
+    ]},
+  {id: "fin", tipo: "fin", texto: "devolver mejor", lineas: [30], formula: "la decisión de hoy: argmax<sub>a</sub> Q̂(a)"},
+];
+let flujo = null;
+const armarFlujo = () => { flujo = crearFlujograma($("flujo"), FLUJO, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")}); };
 const COLORES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"];
 const COLORES_D = ["#d4dcf0", "#9fb6e6", "#5f86d6"];
 /** Uniformes que dan las demandas del cálculo a mano: (1, 0) y (2, 1) en la trayectoria 1; (0, 1) y (1, 2) en la 2. */
@@ -125,8 +181,7 @@ function pintar() {
   $("i-mejor").textContent = mejor === null ? "—" : texto2(ACCIONES_2[mejor]);
   $("i-exacta").textContent = `con el valor exacto de la ventana: ${texto2(ACCIONES_2[mejorVentana])}`;
   const final = m === M() - 1 && fase === 2;
-  const activas = m < 0 ? [] : [[0, 1], [2, 3, 4], [5]][fase].concat(final ? [6] : []);
-  [...$("seudocodigo").children].forEach((li, j) => li.classList.toggle("activa", activas.includes(j)));
+  pintarFlujo(k, mejor, detalle, final);
   pintarSorteo(detalle);
   pintarTrayectoria(detalle);
   pintarDecisiones(k, mejor, detalle);
@@ -135,6 +190,25 @@ function pintar() {
   pintarDemandas(detalle);
   $("atras").disabled = m < 0;
   $("adelante").disabled = m >= M() - 1 && fase === 2;
+}
+
+function pintarFlujo(k, mejor, detalle, final) {
+  const dec = texto2(ACCIONES_2[detalle]);
+  if (m < 0) { flujo.activar(["inicio", "mejor0"], `estado = ${texto2(ESTADOS_2[par.estado])}, M = ${par.M}, H = ${par.H}; ${ro.decisiones.length} decisiones factibles`); return; }
+  if (fase === 0) {
+    const ds = sorteoDe(detalle).demandas, mostrar = Math.min(par.H, 4);
+    const lista = ds.slice(0, mostrar).map((d) => texto2(d)).join(", ") + (par.H > mostrar ? ", …" : "");
+    flujo.activar(comunes ? "sorteo" : ["sorteo", "comunes", "otras"], `trayectoria ${m + 1}: demandas por día ${lista}${comunes ? "" : ` (las de ${dec})`}`);
+    return;
+  }
+  if (fase === 1) {
+    flujo.activar(["acciones", "factible", ...(comunes ? [] : ["comunes", "otras"]), "simula"], `trayectoria ${m + 1}: G = ${num(ro.trayectorias[m].G[detalle], 3)} con ${dec}`, "", "simula");
+    return;
+  }
+  const st = stats[k - 1][detalle], ids = ["promedio", "compara"];
+  if (final) ids.push("guarda", "fin");
+  flujo.activar(ids, `con ${k} ${k === 1 ? "trayectoria" : "trayectorias"}: valor de ${dec} = ${num(st.media, 3)}; ` +
+    (final ? `la decisión con mayor valor es ${texto2(ACCIONES_2[mejor])} y la función la devuelve` : `mejor hasta ahora: ${texto2(ACCIONES_2[mejor])}`), "", final ? ["promedio", "fin"] : ["promedio"]);
 }
 
 function sorteoDe(a) {
@@ -264,9 +338,10 @@ document.addEventListener("keydown", (ev) => {
   else if (ev.key === " ") { reproducir(); ev.preventDefault(); }
 });
 let anchoPrevio = window.innerWidth;
-window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - anchoPrevio) > 20) { anchoPrevio = window.innerWidth; pintar(); } });
+window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - anchoPrevio) > 20) { anchoPrevio = window.innerWidth; armarFlujo(); pintar(); } });
 if (window.parent === window) $("abrir").style.display = "none";
 
 mostrarVelocidad();
+armarFlujo();
 recalcular();
 avisarAltura();

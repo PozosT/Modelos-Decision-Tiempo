@@ -53,20 +53,27 @@
     <div class="nota" style="margin-top:4px">Estado de mañana (U′):</div>
     <div id="barra-tr"></div>
     <div class="nota" id="nota-barras"></div>
+    <div class="narracion" id="narracion"></div>
     <h2 style="margin-top:12px">La herramienta actual</h2>
     <div class="cadena" id="cadena"></div>
+    <h2 style="margin-top:12px">La tabla Q̂</h2>
+    <table class="tabla-traza compacta" id="tabla-q"></table>
   </div>
   <div class="panel">
-    <h2>Algoritmo</h2>
+    <h2>El aprendizaje como flujograma</h2>
     <div class="indicadores">
       <div class="indicador"><div class="nombre">Herramienta</div><div class="cifra" id="i-ep"></div><div class="detalle" id="i-fase"></div></div>
       <div class="indicador"><div class="nombre">Paso α de esta actualización</div><div class="cifra" id="i-alfa"></div><div class="detalle" id="i-n"></div></div>
     </div>
-    <ol class="seudocodigo" id="seudocodigo"></ol>
-    <div class="narracion" id="narracion"></div>
-    <h2 style="margin-top:12px">La tabla Q̂</h2>
-    <table class="tabla-traza compacta" id="tabla-q"></table>
+    <div class="puente" id="puente"></div>
+    <div id="flujo"></div>
   </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>El código del cuaderno: <code>aprender_herramienta</code></h2>
+  <div id="codigo"></div>
+  <div class="nota">Las líneas resaltadas son las del paso activo. La misma función hace <i>Q-learning</i> y SARSA: la única diferencia está en el objetivo y en el momento en que se escoge la decisión de mañana. En el cuaderno, <code>elegir_herramienta</code> sortea con dos números: el primero decide si se explora (U &lt; ε) y el segundo escoge una de las dos decisiones al azar. La página usa un solo número, con la voraz en el primer tramo, de largo 1 − ε/2; las probabilidades son las mismas, pero los números no coinciden con los del cuaderno. <code>paso_herramienta</code> sortea el estado de mañana con la fila de la matriz y devuelve el retorno del día.</div>
 </div>
 
 <div class="panel" style="margin-bottom:12px">

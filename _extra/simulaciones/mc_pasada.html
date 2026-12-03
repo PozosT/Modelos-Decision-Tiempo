@@ -53,6 +53,7 @@
     <h2>El sorteo del día</h2>
     <div id="barra"></div>
     <div class="nota" id="nota-barra"></div>
+    <div class="narracion" id="narracion"></div>
     <h2 style="margin-top:12px">El episodio</h2>
     <div class="cadena" id="cadena"></div>
     <div style="overflow-x:auto">
@@ -61,32 +62,27 @@
         <tbody id="tabla-episodio"></tbody>
       </table>
     </div>
-  </div>
-  <div class="panel">
-    <h2>Algoritmo</h2>
-    <div class="indicadores">
-      <div class="indicador"><div class="nombre">Episodio</div><div class="cifra" id="i-ep"></div><div class="detalle" id="i-fase"></div></div>
-      <div class="indicador"><div class="nombre">Retorno desde N del episodio</div><div class="cifra" id="i-G"></div><div class="detalle">G<sub>0</sub>, cuando el episodio termina</div></div>
-    </div>
-    <ol class="seudocodigo" id="seudocodigo">
-      <li>V̂(s) ← 0, N(s) ← 0 para todo s</li>
-      <li>para cada episodio:</li>
-      <li>  s₀ ← N (herramienta nueva)</li>
-      <li>  mientras s_t ≠ R:</li>
-      <li>    a_t ← π(s_t); sortear U_t</li>
-      <li>    s_t+1 ← tramo que contiene U_t</li>
-      <li>  G_T ← 0; G_t ← r_t+1 + γ·G_t+1</li>
-      <li>  para cada visita t que se usa:</li>
-      <li>    N(s_t) ← N(s_t) + 1</li>
-      <li>    V̂(s_t) += (G_t − V̂(s_t))/N(s_t)</li>
-    </ol>
-    <div class="narracion" id="narracion"></div>
     <h2 style="margin-top:12px">Estimaciones</h2>
     <table class="tabla-traza">
       <thead><tr><th>Estado</th><th>V̂(s)</th><th>Retornos usados N(s)</th><th>Valor exacto V<sup>π</sup>(s)</th></tr></thead>
       <tbody id="tabla-v"></tbody>
     </table>
   </div>
+  <div class="panel">
+    <h2>Monte Carlo como flujograma</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Episodio</div><div class="cifra" id="i-ep"></div><div class="detalle" id="i-fase"></div></div>
+      <div class="indicador"><div class="nombre">Retorno desde N del episodio</div><div class="cifra" id="i-G"></div><div class="detalle">G<sub>0</sub>, cuando el episodio termina</div></div>
+    </div>
+    <div class="puente" id="puente"></div>
+    <div id="flujo"></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>El código del cuaderno: <code>generar_episodio</code>, <code>retornos_acumulados</code> y <code>evaluar_mc</code></h2>
+  <div id="codigo"></div>
+  <div class="nota">Las líneas resaltadas son las del paso activo. En el cuaderno primero se generan todos los episodios con <code>generar_episodio</code> y después <code>evaluar_mc</code> los recorre en orden; el flujograma dibuja la generación de cada episodio dentro del ciclo de episodios, donde se usa, y la página alterna los dos pasos para mostrar cada episodio con su actualización. Como cada episodio se usa una sola vez y en el mismo orden, el resultado es el mismo. <code>paso_herramienta</code> sortea el estado de mañana con la fila de la matriz y devuelve el retorno del día.</div>
 </div>
 
 <div class="fila">

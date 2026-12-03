@@ -45,6 +45,7 @@
     <h2>El sorteo de la demanda</h2>
     <div id="barra"></div>
     <div class="nota" id="nota-barra"></div>
+    <div class="narracion" id="narracion"></div>
     <h2 style="margin-top:12px">Traza de los últimos días</h2>
     <div style="overflow-x:auto">
       <table class="tabla-traza">
@@ -52,30 +53,27 @@
         <tbody id="traza"></tbody>
       </table>
     </div>
-  </div>
-  <div class="panel">
-    <h2>TD(0)</h2>
-    <div class="indicadores">
-      <div class="indicador"><div class="nombre">Día</div><div class="cifra" id="i-dia"></div><div class="detalle" id="i-fase"></div></div>
-      <div class="indicador"><div class="nombre">Unidades al abrir</div><div class="cifra" id="i-s"></div><div class="detalle" id="i-pedido"></div></div>
-    </div>
-    <ol class="seudocodigo" id="seudocodigo">
-      <li>V̂(s) ← V₀ para todo s; s₀ ← 0</li>
-      <li>para t = 0, 1, 2, …:</li>
-      <li>  a_t ← π(s_t): si s_t = 0, pedir 3</li>
-      <li>  sortear U_t; D_t ← tramo de U_t</li>
-      <li>  r_t+1 ← −(pedido + sobra + 4·falta)</li>
-      <li>  s_t+1 ← unidades que sobran</li>
-      <li>  δ_t ← r_t+1 + γ·V̂(s_t+1) − V̂(s_t)</li>
-      <li>  V̂(s_t) ← V̂(s_t) + α·δ_t</li>
-    </ol>
-    <div class="narracion" id="narracion"></div>
     <h2 style="margin-top:12px">Estimaciones</h2>
     <table class="tabla-traza">
       <thead><tr><th>Estado</th><th>V̂ TD(0)</th><th>V̂ Monte Carlo</th><th>Episodios MC</th><th>Valor exacto</th></tr></thead>
       <tbody id="tabla-v"></tbody>
     </table>
   </div>
+  <div class="panel">
+    <h2>TD(0) como flujograma</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Día</div><div class="cifra" id="i-dia"></div><div class="detalle" id="i-fase"></div></div>
+      <div class="indicador"><div class="nombre">Unidades al abrir</div><div class="cifra" id="i-s"></div><div class="detalle" id="i-pedido"></div></div>
+    </div>
+    <div class="puente" id="puente"></div>
+    <div id="flujo"></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>El código del cuaderno: <code>paso_ferreteria</code> y <code>td0</code></h2>
+  <div id="codigo"></div>
+  <div class="nota">Las líneas resaltadas son las del paso activo. En el cuaderno las demandas se sortean antes, todas juntas, y <code>td0</code> las recibe en la lista <code>demandas</code>; la página sortea la de cada día cuando llega, con los tramos de la barra, que es lo mismo. <code>politica_f</code> es la política del libro: pedir 3 si la bodega abre vacía y nada en otro caso.</div>
 </div>
 
 <div class="fila">

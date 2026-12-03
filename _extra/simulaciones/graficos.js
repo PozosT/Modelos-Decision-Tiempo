@@ -19,9 +19,12 @@ export function marcasLineales(min, max, cuantas = 5) {
   for (let v = Math.ceil(min / paso) * paso; v <= max + paso * 1e-9; v += paso) marcas.push(Number(v.toFixed(10)));
   return marcas;
 }
-function marcasLog(min, max) {
+function marcasLog(min, max, maximo = 7) {
+  const e0 = Math.floor(Math.log10(min)), e1 = Math.ceil(Math.log10(max));
+  // Con muchas décadas, una marca cada `salto` décadas (múltiplo de 1, 2, 5, 10…) para que no se amontonen
+  const salto = [1, 2, 3, 5, 10, 20, 50].find((k) => (e1 - e0) / k <= maximo) || 100;
   const marcas = [];
-  for (let e = Math.floor(Math.log10(min)); e <= Math.ceil(Math.log10(max)); e++) {
+  for (let e = Math.ceil(e0 / salto) * salto; e <= e1; e += salto) {
     const v = 10 ** e;
     if (v >= min * 0.999 && v <= max * 1.001) marcas.push(v);
   }
@@ -244,3 +247,84 @@ export function mapaRecorrido(contenedor, coord, {ruta, sale = [], entra = [], p
   });
   return svg;
 }
+
+/**
+ * Barras pareadas: una categoría por valor de x (por ejemplo n = 1, 2, …) y una barra por serie dentro de cada una.
+ * `series`: [{nombre, color, valores}] con un valor por categoría. Con muchas categorías las barras se adelgazan;
+ * al pasar el mouse se ven los valores de la categoría. `marcas` son líneas verticales [{x, texto}].
+ */
+export function graficoBarras(contenedor, {categorias, series, alto = 210, x = {}, y = {}, formatoX = String, formatoY = String, marcas = []}) {
+  contenedor.replaceChildren();
+  contenedor.classList.add("grafico");
+  const ancho = Math.max(260, contenedor.clientWidth || 600);
+  const m = {izq: 52, der: 14, arr: 10, aba: 34};
+  const K = categorias.length, S = series.length;
+  const yMax = y.dominio ? y.dominio[1] : Math.max(1e-12, ...series.flatMap((s) => s.valores.filter(Number.isFinite))) * 1.08;
+  const anchoCat = (ancho - m.izq - m.der) / Math.max(K, 1);
+  const X = (k) => m.izq + k * anchoCat;
+  const Y = (v) => m.arr + (1 - v / yMax) * (alto - m.arr - m.aba);
+  const svg = el("svg", {viewBox: `0 0 ${ancho} ${alto}`, width: ancho, height: alto, role: "img", "aria-label": descripcionBarras(series)}, contenedor);
+  const gEjes = el("g", {class: "ejes"}, svg);
+  for (const v of marcasLineales(0, yMax, 4)) {
+    if (v > yMax) continue;
+    el("line", {x1: m.izq, x2: ancho - m.der, y1: Y(v), y2: Y(v), class: "rejilla"}, gEjes);
+    el("text", {x: m.izq - 6, y: Y(v) + 4, "text-anchor": "end", class: "marca"}, gEjes).textContent = formatoY(v);
+  }
+  // Marcas del eje x: como mucho una cada 45 píxeles
+  const salto = Math.max(1, Math.ceil(45 / anchoCat));
+  const pasoRedondo = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find((p) => p >= salto) || salto;
+  categorias.forEach((c, k) => {
+    if (typeof c === "number" ? c % pasoRedondo !== 0 && K > 12 : k % pasoRedondo !== 0) return;
+    el("line", {x1: X(k + 0.5), x2: X(k + 0.5), y1: alto - m.aba, y2: alto - m.aba + 4, class: "eje"}, gEjes);
+    el("text", {x: X(k + 0.5), y: alto - m.aba + 16, "text-anchor": "middle", class: "marca"}, gEjes).textContent = formatoX(c);
+  });
+  el("line", {x1: m.izq, x2: ancho - m.der, y1: alto - m.aba, y2: alto - m.aba, class: "eje"}, gEjes);
+  if (x.etiqueta) el("text", {x: ancho - m.der, y: alto - 3, "text-anchor": "end", class: "etiqueta-eje"}, gEjes).textContent = x.etiqueta;
+  // Barras: con hueco de 2 px entre categorías cuando caben
+  const hueco = anchoCat > 6 ? Math.min(2, anchoCat * 0.15) : 0, anchoBarra = Math.max(0.6, (anchoCat - hueco) / S);
+  const gDatos = el("g", {}, svg);
+  series.forEach((s, q) => s.valores.forEach((v, k) => {
+    if (!Number.isFinite(v) || v <= 0) return;
+    const h = alto - m.aba - Y(Math.min(v, yMax));
+    el("rect", {x: X(k) + hueco / 2 + q * anchoBarra, y: Y(Math.min(v, yMax)), width: Math.max(0.6, anchoBarra - (S > 1 && anchoBarra > 4 ? 1 : 0)), height: h, fill: s.color, rx: anchoBarra > 6 ? 1.5 : 0}, gDatos);
+  }));
+  for (const r of marcas) {
+    const k = categorias.indexOf(r.x);
+    if (k < 0) continue;
+    el("line", {x1: X(k + 0.5), x2: X(k + 0.5), y1: m.arr, y2: alto - m.aba, class: "referencia"}, svg);
+    el("text", {x: X(k + 0.5) + (X(k + 0.5) > ancho * 0.7 ? -4 : 4), y: m.arr + 10, "text-anchor": X(k + 0.5) > ancho * 0.7 ? "end" : "start", class: "texto-referencia"}, svg).textContent = r.texto;
+  }
+  // Leyenda y título del eje y
+  if (series.length > 1) {
+    const ley = document.createElement("div");
+    ley.className = "leyenda";
+    ley.innerHTML = series.map((s) => `<span><span class="muestra" style="background:${s.color}"></span>${s.nombre}</span>`).join("");
+    contenedor.insertBefore(ley, svg);
+  }
+  if (y.etiqueta) {
+    const t = document.createElement("div");
+    t.className = "titulo-eje-y";
+    t.textContent = y.etiqueta;
+    contenedor.insertBefore(t, contenedor.firstChild);
+  }
+  // Información al pasar el mouse
+  const info = document.createElement("div");
+  info.className = "info-cursor";
+  contenedor.appendChild(info);
+  const cruz = el("rect", {y: m.arr, height: alto - m.arr - m.aba, width: anchoCat, fill: "#1a1a2e", "fill-opacity": 0.06, visibility: "hidden"}, svg);
+  const zona = el("rect", {x: m.izq, y: m.arr, width: ancho - m.izq - m.der, height: alto - m.arr - m.aba, fill: "transparent"}, svg);
+  zona.addEventListener("pointermove", (ev) => {
+    const caja = svg.getBoundingClientRect(), px = ((ev.clientX - caja.left) / caja.width) * ancho;
+    const k = Math.min(K - 1, Math.max(0, Math.floor((px - m.izq) / anchoCat)));
+    cruz.setAttribute("x", X(k)); cruz.setAttribute("visibility", "visible");
+    info.innerHTML = `<div class="info-x">${x.etiqueta ? x.etiqueta + ": " : ""}${formatoX(categorias[k], true)}</div>` +
+      series.map((s) => `<div><span class="muestra" style="background:${s.color}"></span>${s.nombre}: <b>${formatoY(s.valores[k], true)}</b></div>`).join("");
+    info.style.display = "block";
+    const izquierda = (X(k + 0.5) / ancho) * caja.width;
+    info.style.left = izquierda > caja.width * 0.6 ? `${izquierda - info.offsetWidth - 10}px` : `${izquierda + 10}px`;
+    info.style.top = `${svg.offsetTop + 8}px`;
+  });
+  zona.addEventListener("pointerleave", () => { info.style.display = "none"; cruz.setAttribute("visibility", "hidden"); });
+  return svg;
+}
+const descripcionBarras = (series) => "Barras: " + series.map((s) => s.nombre).join(", ");

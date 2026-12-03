@@ -139,13 +139,13 @@ export function sistemaEstacionaria(P) {
  * Resuelve A x = b con eliminación gaussiana y pivoteo parcial, como np.linalg.solve. Si un pivote se anula
  * (relativo al tamaño de A), la matriz es singular: np.linalg.solve lanza LinAlgError y aquí se devuelve singular = true.
  */
-export function resolver(A, b) {
+export function resolver(A, b, tolerancia = 1e-11) {
   const n = A.length, M = A.map((f, i) => [...f, b[i]]);
   const escala = Math.max(1, ...A.flat().map(Math.abs));
   for (let c = 0; c < n; c++) {
     let p = c;
     for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
-    if (Math.abs(M[p][c]) < 1e-11 * escala) return {x: null, singular: true};
+    if (Math.abs(M[p][c]) <= tolerancia * escala) return {x: null, singular: true};
     [M[c], M[p]] = [M[p], M[c]];
     for (let r = c + 1; r < n; r++) {
       const f = M[r][c] / M[c][c];
@@ -278,4 +278,126 @@ export function regresos(P, i, nMax) {
     lista.push({n, p, positivo: positivo(p), mcd: d});
   }
   return lista;
+}
+
+// ----------------------------------------------------------------------
+// Tiempos de primera pasada (capítulo 3)
+// ----------------------------------------------------------------------
+/**
+ * Quién llega a A. Para cada estado fuera de A: `alcanza` (A es accesible sin pasar por otro estado de A) y
+ * `seguro` (llega a A con probabilidad 1: desde él, sin pasar por A, no se llega a ningún estado que no alcance A).
+ * Los estados seguros forman un conjunto cerrado bajo Q, así que su sistema se puede resolver aparte.
+ */
+export function llegadaA(P, destino) {
+  const m = P.length, enA = (k) => destino.includes(k), fuera = [...Array(m).keys()].filter((k) => !enA(k));
+  const alcanza = new Array(m).fill(false);
+  // Hacia atrás desde A: k alcanza A si tiene un arco a A o a un estado fuera de A que alcanza A
+  let cambio = true;
+  while (cambio) {
+    cambio = false;
+    for (const k of fuera) if (!alcanza[k] && P[k].some((v, l) => positivo(v) && (enA(l) || alcanza[l]))) { alcanza[k] = true; cambio = true; }
+  }
+  const trampa = fuera.filter((k) => !alcanza[k]), seguro = new Array(m).fill(false);
+  for (const k of fuera) {
+    // ¿Desde k, moviéndose fuera de A, se llega a una trampa?
+    const visto = new Set([k]), cola = [k];
+    let cae = trampa.includes(k);
+    while (cola.length && !cae) {
+      const a = cola.shift();
+      for (const b of fuera) if (positivo(P[a][b]) && !visto.has(b)) { if (trampa.includes(b)) { cae = true; break; } visto.add(b); cola.push(b); }
+    }
+    seguro[k] = !cae;
+  }
+  return {fuera, alcanza, trampa, seguro};
+}
+
+/** El sistema de primera_pasada: Q = P sin las filas ni las columnas de A, y (I − Q) m = 1. */
+export function sistemaPrimeraPasada(P, destino) {
+  const fuera = [...P.keys()].filter((k) => !destino.includes(k));
+  const Q = fuera.map((a) => fuera.map((b) => P[a][b]));
+  const A = Q.map((f, r) => f.map((v, c) => (r === c ? 1 : 0) - v));
+  return {fuera, Q, A, b: new Array(fuera.length).fill(1)};
+}
+
+/**
+ * Como primera_pasada del cuaderno: m[i] = E[T_A | X_0 = i] para todo i, con el tiempo de regreso cuando i ∈ A.
+ * Si algún estado fuera de A no llega a A con probabilidad 1, I − Q es singular (np.linalg.solve lanza
+ * LinAlgError) y `singular` = true; aun así `m` trae el valor de cada estado, con Infinity donde la media no es finita.
+ */
+export function primeraPasada(P, destino) {
+  const s = sistemaPrimeraPasada(P, destino), lleg = llegadaA(P, destino), m = new Array(P.length).fill(0);
+  // La estructura dice si el sistema es singular; si no lo es, se resuelve sin umbral, como np.linalg.solve
+  const singular = lleg.fuera.some((k) => !lleg.seguro[k]);
+  let r = singular ? null : resolver(s.A, s.b, 0);
+  if (!singular) s.fuera.forEach((k, q) => { m[k] = r.x[q]; });
+  else {
+    const seguros = s.fuera.filter((k) => lleg.seguro[k]);
+    s.fuera.forEach((k) => { m[k] = Infinity; });
+    if (seguros.length) {
+      const A = seguros.map((a, r2) => seguros.map((b, c) => (r2 === c ? 1 : 0) - P[a][b]));
+      r = resolver(A, new Array(seguros.length).fill(1), 0);
+      if (r.x) seguros.forEach((k, q) => { m[k] = r.x[q]; });
+    }
+  }
+  for (const i of destino) {
+    let t = 1;
+    for (const k of s.fuera) if (positivo(P[i][k])) t += P[i][k] * m[k];
+    m[i] = t;
+  }
+  return {m, singular, ...s, llegada: lleg};
+}
+
+/**
+ * P(T_A > n | X_0 = inicio) para n = 0, …, nMax. Si inicio está fuera de A es (Qⁿ 1)_inicio, como prob_no_llegar del
+ * cuaderno; si está en A (tiempo de regreso), P(T_A > n) = Σ_{k ∉ A} p_inicio,k (Qⁿ⁻¹ 1)_k para n ≥ 1.
+ */
+export function probNoLlegar(P, destino, inicio, nMax) {
+  const {fuera, Q} = sistemaPrimeraPasada(P, destino), pos = fuera.indexOf(inicio);
+  let v = new Array(fuera.length).fill(1);
+  const r = [1];
+  for (let n = 1; n <= nMax; n++) {
+    if (pos >= 0) { v = Q.map((f) => f.reduce((s, q, l) => s + q * v[l], 0)); r.push(v[pos]); }
+    else { r.push(fuera.reduce((s, k, l) => s + P[inicio][k] * v[l], 0)); v = Q.map((f) => f.reduce((s, q, l) => s + q * v[l], 0)); }
+  }
+  return r;
+}
+
+/**
+ * Como tiempo_hasta del cuaderno: un viaje desde inicio. Da el primer paso y, mientras no esté en A, sigue.
+ * Devuelve {n, camino, us}. Si la cadena entra a un estado de `sinSalida` (desde el que no se llega a A) o pasan
+ * maxPasos sin llegar, n = null. Con guardar = false no se guardan el camino ni los uniformes.
+ */
+export function tiempoHasta(P, inicio, destino, azar, {maxPasos = Infinity, sinSalida = [], guardar = true} = {}) {
+  const us = [], camino = [inicio];
+  let u = azar();
+  let x = sortear(P[inicio], u), n = 1;
+  if (guardar) { us.push(u); camino.push(x); }
+  while (!destino.includes(x)) {
+    if (n >= maxPasos || sinSalida.includes(x)) return {n: null, camino, us};
+    u = azar();
+    x = sortear(P[x], u);
+    n += 1;
+    if (guardar) { us.push(u); camino.push(x); }
+  }
+  return {n, camino, us};
+}
+
+/**
+ * Tiempos de la urna de los Ehrenfest con N bolas (N par), exactos para N grande. El análisis del primer paso hacia
+ * 0 se resuelve de arriba hacia abajo: si b_k es el tiempo medio para bajar de k a k − 1, la ecuación del estado k da
+ * b_k = 1/p(k, k−1) + (p(k, k+1)/p(k, k−1)) b_{k+1}, con b_N = 1, y m(i, 0) = b_1 + … + b_i. Todos los términos son
+ * positivos, así que no hay cancelaciones. Para «cualquiera de las dos urnas vacía» se usa la cadena plegada
+ * y = min(X, N − X), que en N/2 baja con probabilidad 1.
+ */
+export function tiemposEhrenfest(N) {
+  const bajada = (tope, abajo) => {
+    const b = new Array(tope + 2).fill(0);
+    for (let k = tope; k >= 1; k--) { const pa = abajo(k); b[k] = (1 + (1 - pa) * (k < tope ? b[k + 1] : 0)) / pa; }
+    return b;
+  };
+  const suma = (b, i) => b.slice(1, i + 1).reduce((s, v) => s + v, 0);
+  const h = N / 2, b0 = bajada(N, (k) => k / N), b1 = bajada(h, (k) => (k === h ? 1 : k / N));
+  let comb = 1;
+  for (let k = 1; k <= h; k++) comb = (comb * (N - h + k)) / k;
+  return {N, vacia: 2 ** N, mitad: 2 ** N / comb, mitadHastaVacia: suma(b0, h), mitadHastaUna: suma(b1, h), desdeHastaVacia: (i) => suma(b0, i)};
 }

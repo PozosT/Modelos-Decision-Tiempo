@@ -7,7 +7,7 @@
 // `lineas` son los índices (desde 0) de las líneas del código que corresponden al paso.
 import {el} from "./graficos.js";
 
-const ALTO_LINEA = 13, ESPACIO = 16, ALTO_ROMBO = 50, CARACTER = 6.1;
+const ALTO_LINEA = 13, ESPACIO = 16, ALTO_ROMBO = 50, CARACTER = 6.7;
 
 function partir(texto, ancho) {
   const max = Math.max(8, Math.floor((ancho - 14) / CARACTER)), palabras = texto.split(" "), lineas = [];

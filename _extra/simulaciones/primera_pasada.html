@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiempos de primera pasada, viaje por viaje</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Tiempos de primera pasada, viaje por viaje</h1>
+<p class="subtitulo">Escoja una cadena, el conjunto destino A y el estado de partida. La página simula viajes hasta A con la función <code>tiempo_hasta</code> del cuaderno, compara lo que se observa en muchos viajes con P(T<sub>A</sub> &gt; n) = (Q<sup>n</sup><b>1</b>)<sub>i</sub> y muestra cómo <code>primera_pasada</code> convierte el análisis del primer paso en un sistema de ecuaciones. <span class="abrir" id="abrir">(<a href="primera_pasada.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="caso">Cadena</label><select id="caso"></select></div>
+  <div class="control"><label for="inicio">Estado de partida i</label><select id="inicio"></select></div>
+  <div class="nota" id="nota-caso" style="flex-basis:100%"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>La cadena y el destino A</h2>
+  <div class="fila" style="grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); margin-bottom:6px">
+    <div><div class="nota" style="margin-bottom:2px">Haga clic en un estado del diagrama para ponerlo en A o quitarlo. Los estados de A son los naranjas.</div><div id="grafo"></div></div>
+    <div><div id="resumen"></div><div class="narracion" id="veredicto"></div></div>
+  </div>
+  <div style="overflow-x:auto"><div id="editor"></div></div>
+  <div class="botones" style="margin-top:6px"><button id="restaurar">Volver a la matriz y al destino del caso</button></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>1. Un viaje hasta A, paso a paso</h2>
+  <div class="controles" style="margin-bottom:8px; align-items:center">
+    <div class="botones">
+      <button id="reiniciar">Reiniciar</button><button id="atras">Atrás</button><button id="adelante" class="principal">Adelante</button><button id="reproducir">Reproducir</button>
+    </div>
+    <div class="segmentado" role="group" aria-label="Tamaño del paso">
+      <button id="por-linea" aria-pressed="true">Por paso del flujograma</button>
+      <button id="por-periodo" aria-pressed="false">Por período</button>
+    </div>
+    <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="2"></div>
+    <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+    <div class="botones"><button id="otra">Otro viaje</button></div>
+  </div>
+  <div class="puente" id="puente"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:8px">
+    <div>
+      <div class="indicadores">
+        <div class="indicador"><div class="nombre">Pasos dados, n</div><div class="cifra" id="i-n"></div><div class="detalle" id="i-n-det"></div></div>
+        <div class="indicador"><div class="nombre">Estado actual, x</div><div class="cifra" id="i-x"></div><div class="detalle" id="i-x-det"></div></div>
+      </div>
+      <div id="grafo-viaje"></div>
+      <div id="detalle"></div>
+      <div class="narracion" id="narracion"></div>
+    </div>
+    <div><div id="flujo"></div></div>
+  </div>
+  <div id="codigo"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>2. Muchos viajes: la distribución de T<sub>A</sub></h2>
+  <div class="controles" style="margin-bottom:8px">
+    <div class="control"><label for="viajes">Viajes</label><select id="viajes"><option value="100">100</option><option value="1000">1 000</option><option value="20000" selected>20 000</option><option value="100000">100 000</option></select></div>
+    <div class="control"><label for="semilla-viajes">Semilla</label><input type="number" id="semilla-viajes" value="2026" min="1" step="1"></div>
+    <div class="botones"><button id="otra-viajes">Otra semilla</button></div>
+    <div class="control"><label for="horizonte">Probabilidad de tardar más de</label><input type="number" id="horizonte" value="5" min="1" step="1"></div>
+  </div>
+  <div class="codigo-corto" id="codigo-viajes"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:6px">
+    <div><div id="g-masa"></div></div>
+    <div><div id="g-cola"></div></div>
+  </div>
+  <div style="overflow-x:auto"><div id="tabla-viajes"></div></div>
+  <div class="nota" id="nota-viajes"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>3. Cómo calcula los tiempos medios la función <code>primera_pasada</code></h2>
+  <div class="botones" style="margin-bottom:8px">
+    <button id="reiniciar-m">Reiniciar</button><button id="atras-m">Atrás</button><button id="adelante-m" class="principal">Adelante</button><button id="reproducir-m">Reproducir</button>
+  </div>
+  <div class="puente" id="puente-m"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); margin-bottom:8px">
+    <div><div id="flujo-m"></div></div>
+    <div><div style="overflow-x:auto"><div id="sistema"></div></div><div class="narracion" id="narracion-m"></div></div>
+  </div>
+  <div id="codigo-m"></div>
+</div>
+
+<div class="panel">
+  <h2>4. El tiempo de regreso y <span class="griega">1/π*</span></h2>
+  <div class="nota" style="margin-bottom:6px">Para cada estado j, el tiempo medio de regreso m<sub>jj</sub> sale de <code>primera_pasada(P, [j])</code>, con A = {j}, y se compara con 1/π*<sub>j</sub>, con π* calculada por <code>estacionaria</code>.</div>
+  <div style="overflow-x:auto"><div id="tabla-regreso"></div></div>
+  <div class="nota" id="nota-regreso"></div>
+</div>
+
+<script type="module" src="primera_pasada.js"></script>
+</body>
+</html>

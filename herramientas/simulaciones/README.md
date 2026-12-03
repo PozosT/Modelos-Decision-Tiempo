@@ -4,11 +4,13 @@ Las páginas están en `_extra/simulaciones/`, que el libro publica en `simulaci
 
 - `comun.js`: generador con semilla (mulberry32), la fuente «números del libro», el sorteo por intervalos (el primer resultado j con U < p₀ + … + p_j) y el formato numérico.
 - `dibujos.js`: la barra del sorteo con el uniforme U (o varias marcas, una por día), el histograma, la cadena de estados de un episodio y el mapa de calor.
-- `cadenas.js`: las cadenas del módulo 1 (matrices de los ejemplos, validación, π(n), trayectorias con U, conteo de pares, accesibilidad, clases, clases cerradas, período, el sistema de `estacionaria` resuelto con eliminación gaussiana y pivoteo parcial, `matriz_pagerank` y el taller del capítulo 2), sin dibujo.
-- `grafo.js`: el diagrama de transición en SVG (hasta 8 estados; en línea si solo hay transiciones entre vecinos) y el editor de la matriz, con la suma de cada fila y el botón para normalizarla.
+- `cadenas.js`: las cadenas del módulo 1 (matrices de los ejemplos, validación, π(n), trayectorias con U, conteo de pares, accesibilidad, clases, clases cerradas, período, el sistema de `estacionaria` resuelto con eliminación gaussiana y pivoteo parcial, `matriz_pagerank` y el taller del capítulo 2, y del capítulo 3 `primera_pasada`, `prob_no_llegar` y `tiempo_hasta`, qué estados llegan a A con probabilidad 1 y los tiempos exactos de la urna de los Ehrenfest para N grande), sin dibujo.
+- `grafo.js`: el diagrama de transición en SVG (hasta 8 estados; en línea si solo hay transiciones entre vecinos; el marco se agranda si un lazo se sale) y el editor de la matriz, con la suma de cada fila y el botón para normalizarla.
+- `graficos.js`: además de las líneas, barras pareadas (`graficoBarras`) para comparar una distribución exacta con frecuencias simuladas.
 - `flujograma.js`: dibuja una función del cuaderno como flujograma (inicio, procesos, ciclos con su regreso, condiciones y fin), resalta el paso activo y la línea de código que le corresponde, y llena la franja que une fórmula, flujograma y código.
 - Capítulo 1: `cadena_pasada` (una trayectoria o π(n), paso a paso, con `simular_cadena` y `distribuciones` como flujogramas), `ergodicidad` (accesibilidad, clases, clases cerradas, recurrencia, período con la función `periodo` y veredicto) y `estimar_laboratorio` (estimar P contando pares, con `contar_pares`).
 - Capítulo 2: `hacia_estacionaria` (π(n) desde cada estado, fracción del tiempo de una trayectoria y la función `estacionaria` como flujograma, con el sistema fila por fila) y `pagerank_laboratorio` (enlaces que se ponen o quitan con clics en el diagrama, α, convergencia con la cota αⁿ y la matriz G).
+- Capítulo 3: `primera_pasada` (un viaje hasta A con `tiempo_hasta` como flujograma, la distribución de T_A en muchos viajes frente a (Qⁿ1)ᵢ, la función `primera_pasada` con su sistema fila por fila y el tiempo de regreso frente a 1/π*) y `ehrenfest_laboratorio` (la urna con N entre 2 y 100 bolas y los tiempos exactos para vaciarla y para volver a la mitad).
 - `mc_td.js`: los problemas del capítulo 9 (herramienta de corte y ferretería), sin dibujo.
 - `hr_rollout.js`: los problemas del capítulo 8 (batería con horizonte rodante y dos productos con rollout por simulación), sin dibujo.
 - `rl_control.js`: los problemas del capítulo 10 (herramienta con Q-learning o SARSA y línea con los dos), sin dibujo. La decisión ε-voraz se sortea con un solo uniforme, la regla de los cálculos a mano: la voraz ocupa el primer tramo.
@@ -31,7 +33,11 @@ Pruebas: `referencias_mc_td.py` toma del cuaderno del capítulo 9 las funciones 
 
 `referencias_estacionaria.py` corre `estacionaria`, `matriz_pagerank`, `matriz_taller`, `estacionaria_nacimiento_muerte` y `distribuciones` del cuaderno del capítulo 2 sobre 400 matrices y 150 redes al azar y sobre las redes del laboratorio; guarda `singular` cuando `np.linalg.solve` lanza `LinAlgError`. `prueba_estacionaria.mjs` compara con `cadenas.js`, comprueba que el sistema es singular exactamente cuando hay más de una clase cerrada (numpy, por redondeo, a veces no lanza el error y devuelve una de las soluciones; la prueba verifica que es estacionaria), la cota ‖π(n) − π*‖ ≤ αⁿ ‖π(0) − π*‖ y las cifras del libro.
 
+`referencias_primera_pasada.py` corre `primera_pasada`, `prob_no_llegar`, `tiempo_hasta` (con uniformes fijos), `estacionaria`, `matriz_ehrenfest` y `matriz_taller` del cuaderno del capítulo 3 sobre 300 matrices con destinos al azar y 60 cadenas irreducibles; calcula por otro camino qué estados llegan a A con probabilidad 1 y la cola de T_A con A absorbente, y los tiempos de la urna con fracciones exactas. `prueba_primera_pasada.mjs` compara con `cadenas.js`, comprueba m_jj = 1/π*_j, las cifras del capítulo (ferretería, urna, taller con uno y dos técnicos) y que `np.linalg.solve` pierde la precisión con la urna grande (con N = 60 devuelve un número negativo).
+
 ```bash
+python referencias_primera_pasada.py ../../03_Primera_pasada/primera_pasada_y_ocupacion.ipynb referencias_primera_pasada.json
+node prueba_primera_pasada.mjs ../../_extra/simulaciones referencias_primera_pasada.json
 python referencias_estacionaria.py ../../02_Distribucion_estacionaria/distribucion_estacionaria.ipynb referencias_estacionaria.json
 node prueba_estacionaria.mjs ../../_extra/simulaciones referencias_estacionaria.json
 python referencias_cadenas.py ../../01_Cadenas_de_Markov/cadenas_de_markov.ipynb referencias_cadenas.json

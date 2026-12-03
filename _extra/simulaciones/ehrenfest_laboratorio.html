@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio: ¿cuándo se vacía la urna?</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Laboratorio: ¿cuándo se vacía la urna?</h1>
+<p class="subtitulo">Escoja el número de bolas N y deje correr la urna de los Ehrenfest: en cada paso se sortea una bola y esa bola cambia de urna. Con pocas bolas, la urna A se vacía a cada rato; con unas decenas, el tiempo medio para volver a vaciarla, 2<sup>N</sup> pasos, supera cualquier escala humana. Los tiempos exactos salen del análisis del primer paso. <span class="abrir" id="abrir">(<a href="ehrenfest_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control" style="min-width:200px"><label for="n">Número de bolas: <span class="valor" id="n-valor"></span></label><input type="range" id="n" min="2" max="100" step="2" value="10"></div>
+  <div class="control"><label for="inicial">Al comienzo</label><select id="inicial"><option value="vacia">La urna A vacía (X₀ = 0)</option><option value="mitad">Mitad y mitad (X₀ = N/2)</option></select></div>
+  <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+</div>
+
+<div class="controles" style="align-items:center">
+  <div class="botones">
+    <button id="reiniciar">Reiniciar</button>
+    <button id="reproducir" class="principal">Reproducir</button>
+    <button id="mil">Dar 1 000 pasos</button>
+    <button id="cienmil">Dar 100 000 pasos</button>
+  </div>
+  <div class="control" style="min-width:170px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="2"></div>
+</div>
+
+<div class="fila" style="grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr)">
+  <div class="panel">
+    <h2>Las urnas</h2>
+    <div id="urnas"></div>
+    <div class="nota" id="nota-urnas"></div>
+  </div>
+  <div class="panel">
+    <h2>Lo que se lleva visto</h2>
+    <div class="indicadores">
+      <div class="indicador"><div class="nombre">Paso n</div><div class="cifra" id="i-n"></div><div class="detalle" id="i-n-det"></div></div>
+      <div class="indicador"><div class="nombre">Bolas en la urna A</div><div class="cifra" id="i-x"></div><div class="detalle" id="i-x-det"></div></div>
+      <div class="indicador"><div class="nombre">Veces que A quedó vacía</div><div class="cifra" id="i-v"></div><div class="detalle" id="i-v-det"></div></div>
+      <div class="indicador"><div class="nombre">Visitas a la mitad</div><div class="cifra" id="i-m"></div><div class="detalle" id="i-m-det"></div></div>
+    </div>
+    <div class="narracion" id="narracion" style="margin-top:0"></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>La trayectoria</h2>
+  <div id="g-tray"></div>
+  <div class="nota" id="nota-tray"></div>
+</div>
+
+<div class="panel">
+  <h2>¿Cuánto se espera?</h2>
+  <div class="fila" style="grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); margin-bottom:6px">
+    <div><div id="g-tiempos"></div></div>
+    <div style="overflow-x:auto"><div id="tabla-tiempos"></div></div>
+  </div>
+  <div class="nota" id="nota-tiempos"></div>
+</div>
+
+<script type="module" src="ehrenfest_laboratorio.js"></script>
+</body>
+</html>

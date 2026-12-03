@@ -124,6 +124,15 @@ export function dibujarGrafo(contenedor, P, opciones = {}) {
     }
     if (alPulsar) g.addEventListener("click", () => alPulsar(i));
   }
+  // Los lazos y sus etiquetas pueden salirse del marco (sobre todo el del nodo de abajo): se agranda el marco
+  try {
+    const bb = svg.getBBox();
+    const x0 = Math.min(0, bb.x - 4), y0 = Math.min(0, bb.y - 4), x1 = Math.max(ancho, bb.x + bb.width + 4), y1 = Math.max(alto, bb.y + bb.height + 4);
+    if (x0 < 0 || y0 < 0 || x1 > ancho || y1 > alto) {
+      svg.setAttribute("viewBox", `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+      svg.setAttribute("height", ((y1 - y0) * ancho) / (x1 - x0));
+    }
+  } catch (e) { /* sin dibujo (por ejemplo, fuera del documento) */ }
   return svg;
 }
 

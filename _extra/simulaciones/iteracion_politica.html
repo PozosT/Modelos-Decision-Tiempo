@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iteración de política: evaluar y mejorar</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Iteración de política: evaluar y mejorar</h1>
+<p class="subtitulo">Escoja un ejemplo del capítulo o arme un modelo propio, cambie sus datos y escoja la política con que empieza. La página recorre la función <code>iteracion_politica</code> del cuaderno: en cada iteración arma la cadena de Markov que induce la política, la evalúa resolviendo el sistema lineal (I − γP<sup>π</sup>)V = r<sup>π</sup> y la mejora estado por estado, hasta que la política deja de cambiar. <span class="abrir" id="abrir">(<a href="iteracion_politica.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="caso">Modelo</label><select id="caso"></select></div>
+  <div class="botones"><button id="restaurar">Volver a los datos del ejemplo</button></div>
+  <div class="nota" id="nota-caso" style="flex-basis:100%"></div>
+  <div id="parametros" style="flex-basis:100%; display:flex; flex-wrap:wrap; gap:10px 22px; align-items:flex-end"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>El modelo de decisión</h2>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:0">
+    <div>
+      <div id="elementos"></div>
+      <div style="overflow-x:auto"><div id="retornos"></div></div>
+    </div>
+    <div>
+      <div class="pestanas" id="pestanas"></div>
+      <div style="overflow-x:auto"><div id="matriz"></div></div>
+      <div id="grafo"></div>
+      <div class="nota" id="nota-grafo"></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>1. La iteración de política con la función <code>iteracion_politica</code></h2>
+  <div class="controles" style="margin-bottom:8px; align-items:flex-end">
+    <div class="control"><label>Política inicial π<sub>0</sub></label><div id="inicial" style="display:flex; flex-wrap:wrap; gap:6px"></div></div>
+  </div>
+  <div class="controles" style="margin-bottom:8px; align-items:center">
+    <div class="botones">
+      <button id="reiniciar">Reiniciar</button><button id="atras">Atrás</button><button id="adelante" class="principal">Adelante</button><button id="reproducir">Reproducir</button><button id="final">Ir al final</button>
+    </div>
+    <div class="segmentado" role="group" aria-label="Tamaño del paso">
+      <button data-modo="linea" aria-pressed="true">Por paso del flujograma</button>
+      <button data-modo="estado" aria-pressed="false">Por estado</button>
+      <button data-modo="fase" aria-pressed="false">Evaluación y mejora</button>
+      <button data-modo="iteracion" aria-pressed="false">Por iteración</button>
+    </div>
+    <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="2"></div>
+  </div>
+  <div class="puente" id="puente"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); margin-bottom:8px">
+    <div><div id="flujo"></div></div>
+    <div>
+      <div class="indicadores" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+        <div class="indicador"><div class="nombre">Iteración</div><div class="cifra" id="i-k"></div><div class="detalle" id="i-k-det"></div></div>
+        <div class="indicador"><div class="nombre">Estado s</div><div class="cifra" id="i-s"></div><div class="detalle" id="i-s-det"></div></div>
+        <div class="indicador"><div class="nombre">Decisión a</div><div class="cifra" id="i-a"></div><div class="detalle" id="i-a-det"></div></div>
+      </div>
+      <div class="puente formula" id="cuenta" style="display:block; line-height:1.7"></div>
+      <div id="grafo-pol"></div>
+      <div class="nota" id="nota-grafo-pol"></div>
+      <div style="overflow-x:auto"><div id="tabla-cadena"></div></div>
+      <div style="overflow-x:auto; margin-top:8px"><div id="tabla-q"></div></div>
+      <div class="narracion" id="narracion"></div>
+    </div>
+  </div>
+  <div id="codigo"></div>
+  <div class="nota">Las líneas resaltadas son las del paso activo; las dos primeras cajas del ciclo son la función <code>evaluar_politica</code>, y las cajas con <code>valor_decision</code> resaltan también esa función. <code>np.linalg.solve</code> resuelve el sistema con eliminación gaussiana; la página hace lo mismo. En el código los estados y las decisiones se cuentan desde 0.</div>
+</div>
+
+<div class="panel">
+  <h2>2. Cada iteración mejora la política</h2>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:6px">
+    <div><div style="overflow-x:auto"><div id="tabla-iteraciones"></div></div></div>
+    <div><div id="g-valores"></div></div>
+  </div>
+  <div class="narracion" id="lectura"></div>
+</div>
+
+<script type="module" src="iteracion_politica.js"></script>
+</body>
+</html>

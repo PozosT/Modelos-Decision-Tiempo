@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iteración de valor, iteración por iteración</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Iteración de valor, iteración por iteración</h1>
+<p class="subtitulo">Escoja un ejemplo del capítulo o arme un modelo propio y cambie sus probabilidades, sus retornos y el factor de descuento. La página escribe el modelo de decisión, dibuja una matriz de transición por decisión y recorre cómo la función <code>iteracion_valor</code> del cuaderno aplica la ecuación de Bellman una y otra vez, desde V<sub>0</sub> = 0, hasta que se cumple el criterio de parada. Después muestra cómo se acercan los V<sub>k</sub> a V*. <span class="abrir" id="abrir">(<a href="iteracion_valor.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="caso">Modelo</label><select id="caso"></select></div>
+  <div class="botones"><button id="restaurar">Volver a los datos del ejemplo</button></div>
+  <div class="nota" id="nota-caso" style="flex-basis:100%"></div>
+  <div id="parametros" style="flex-basis:100%; display:flex; flex-wrap:wrap; gap:10px 22px; align-items:flex-end"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>El modelo de decisión</h2>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:0">
+    <div>
+      <div id="elementos"></div>
+      <div style="overflow-x:auto"><div id="retornos"></div></div>
+    </div>
+    <div>
+      <div class="pestanas" id="pestanas"></div>
+      <div style="overflow-x:auto"><div id="matriz"></div></div>
+      <div id="grafo"></div>
+      <div class="nota" id="nota-grafo"></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>1. La iteración de valor con la función <code>iteracion_valor</code></h2>
+  <div class="controles" style="margin-bottom:8px; align-items:center">
+    <div class="botones">
+      <button id="reiniciar">Reiniciar</button><button id="atras">Atrás</button><button id="adelante" class="principal">Adelante</button><button id="reproducir">Reproducir</button><button id="final">Ir al final</button>
+    </div>
+    <div class="segmentado" role="group" aria-label="Tamaño del paso">
+      <button data-modo="linea" aria-pressed="true">Por paso del flujograma</button>
+      <button data-modo="estado" aria-pressed="false">Por estado</button>
+      <button data-modo="iteracion" aria-pressed="false">Por iteración</button>
+    </div>
+    <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="2"></div>
+  </div>
+  <div class="puente" id="puente"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); margin-bottom:8px">
+    <div><div id="flujo"></div></div>
+    <div>
+      <div class="indicadores" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+        <div class="indicador"><div class="nombre">Iteración</div><div class="cifra" id="i-k"></div><div class="detalle" id="i-k-det"></div></div>
+        <div class="indicador"><div class="nombre">Estado s</div><div class="cifra" id="i-s"></div><div class="detalle" id="i-s-det"></div></div>
+        <div class="indicador"><div class="nombre">Decisión a</div><div class="cifra" id="i-a"></div><div class="detalle" id="i-a-det"></div></div>
+      </div>
+      <div class="puente formula" id="cuenta" style="display:block; line-height:1.7"></div>
+      <div id="grafo-paso"></div>
+      <div class="nota" id="nota-grafo-paso"></div>
+      <div style="overflow-x:auto"><div id="tabla-q"></div></div>
+      <div style="overflow-x:auto; margin-top:8px"><div id="tabla-historia"></div></div>
+      <div class="narracion" id="narracion"></div>
+    </div>
+  </div>
+  <div id="codigo"></div>
+  <div class="nota">Las líneas resaltadas son las del paso activo. Cuando el flujograma llega a «q ← valor_decision(…)», también se resaltan las líneas de <code>valor_decision</code>, que suma los términos P(s′ | s, a) V(s′) uno por uno. En el código los estados y las decisiones se cuentan desde 0, y <code>k = 0</code> es la iteración que calcula V<sub>1</sub> a partir de V<sub>0</sub>.</div>
+</div>
+
+<div class="panel">
+  <h2>2. Cómo se acerca V<sub>k</sub> a V*</h2>
+  <div class="controles" style="margin-bottom:8px; align-items:flex-end">
+    <div class="control" style="min-width:260px"><label for="k-plano">Iteración k: <span class="valor" id="k-plano-valor"></span></label><input type="range" id="k-plano" min="0" max="10" step="1" value="0"></div>
+    <div class="control" id="bloque-ejes"><label>Ejes del plano</label><div style="display:flex; gap:6px"><select id="eje-x"></select><select id="eje-y"></select></div></div>
+  </div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:6px">
+    <div><div id="plano"></div><div class="nota" id="nota-plano"></div></div>
+    <div><div id="g-error"></div><div class="nota" id="nota-error"></div></div>
+  </div>
+  <div class="narracion" id="lectura"></div>
+</div>
+
+<script type="module" src="iteracion_valor.js"></script>
+</body>
+</html>

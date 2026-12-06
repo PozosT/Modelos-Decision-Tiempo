@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio: ¿cuándo cambia la política óptima?</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Laboratorio: ¿cuándo cambia la política óptima?</h1>
+<p class="subtitulo">La página resuelve el transformador o la ferretería con la iteración de política para cientos de combinaciones de dos datos y pinta un mapa con la política óptima de cada una. Escoja un punto del mapa para ver su política, la cadena de Markov que induce y lo que cuesta o deja en promedio cada período. Al final compara cuántas iteraciones necesita cada método según el factor de descuento. <span class="abrir" id="abrir">(<a href="sensibilidad_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="caso">Ejemplo</label><select id="caso"><option value="transformador">Mantenimiento de un transformador (ej. 3)</option><option value="ferreteria">La ferretería (ej. 2)</option></select></div>
+  <div class="botones"><button id="restaurar">Volver a los datos del ejemplo</button></div>
+  <div id="parametros" style="flex-basis:100%; display:flex; flex-wrap:wrap; gap:10px 22px; align-items:flex-end"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>1. El mapa de la política óptima</h2>
+  <div class="nota" id="nota-mapa" style="margin-bottom:4px"></div>
+  <div id="mapa"></div>
+  <div class="narracion" id="lectura-mapa"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>2. La política del punto escogido</h2>
+  <div class="indicadores" id="indicadores" style="grid-template-columns: repeat(3, minmax(0, 1fr))"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:6px">
+    <div><div id="grafo-punto"></div><div class="nota" id="nota-grafo-punto"></div></div>
+    <div><div style="overflow-x:auto"><div id="tabla-punto"></div></div></div>
+  </div>
+  <div class="narracion" id="lectura-punto"></div>
+</div>
+
+<div class="panel">
+  <h2>3. El factor de descuento y el costo de calcular</h2>
+  <div id="g-iteraciones"></div>
+  <div class="narracion" id="lectura-costo"></div>
+</div>
+
+<script type="module" src="sensibilidad_laboratorio.js"></script>
+</body>
+</html>

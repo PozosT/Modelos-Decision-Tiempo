@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio: el embalse, la política óptima frente a otra</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Laboratorio: el embalse, la política óptima frente a otra</h1>
+<p class="subtitulo">Cambie los precios, los aportes y el valor del agua que queda al final. La página resuelve el embalse con la inducción hacia atrás, evalúa otra política con <code>evaluar_politica</code> (la miope o una que usted arme con clics) y simula temporadas con la función <code>simular_embalse</code> del cuaderno, las dos políticas con los mismos aportes. <span class="abrir" id="abrir">(<a href="embalse_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label>Aporte en las semanas de lluvia (1 y 2)</label><div id="ed-lluvia"></div></div>
+  <div class="control"><label>Aporte en las semanas secas (3 y 4)</label><div id="ed-seca"></div></div>
+  <div id="precios" style="display:flex; flex-wrap:wrap; gap:10px 18px"></div>
+  <div class="control" style="min-width:170px"><label for="final">Valor final por unidad: <span class="valor" id="final-valor"></span></label><input type="range" id="final" min="0" max="120" step="5" value="30"></div>
+  <div class="control"><label for="inicial">Nivel al comenzar</label><select id="inicial"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3" selected>3 (lleno)</option></select></div>
+  <div class="control"><label for="otra-politica">Política que se compara</label><select id="otra-politica"><option value="miope">Miope: turbinar todo</option><option value="propia">Mi política (clic en la tabla)</option></select></div>
+  <div class="botones"><button id="restaurar">Volver a los datos del ejemplo</button></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>1. Las dos políticas y lo que valen</h2>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:6px">
+    <div><div style="overflow-x:auto"><div id="pol-optima"></div></div></div>
+    <div><div style="overflow-x:auto"><div id="pol-otra"></div></div></div>
+  </div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:0">
+    <div><div id="g-agua"></div></div>
+    <div><div class="narracion" id="comparacion" style="margin-top:0"></div></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>2. Una temporada, semana por semana, con <code>simular_embalse</code></h2>
+  <div class="controles" style="margin-bottom:8px; align-items:center">
+    <div class="botones"><button id="reiniciar">Reiniciar</button><button id="atras">Atrás</button><button id="adelante" class="principal">Adelante</button><button id="reproducir">Reproducir</button></div>
+    <div class="segmentado" role="group" aria-label="Tamaño del paso">
+      <button id="por-linea" aria-pressed="true">Por paso del flujograma</button>
+      <button id="por-semana" aria-pressed="false">Por semana</button>
+    </div>
+    <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+    <div class="botones"><button id="otra">Otra temporada</button></div>
+  </div>
+  <div class="puente" id="puente"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); margin-bottom:8px">
+    <div><div id="flujo"></div></div>
+    <div>
+      <div class="indicadores">
+        <div class="indicador"><div class="nombre">Semana</div><div class="cifra" id="i-t"></div><div class="detalle" id="i-t-det"></div></div>
+        <div class="indicador"><div class="nombre">Ingreso acumulado</div><div class="cifra" id="i-ing"></div><div class="detalle" id="i-ing-det"></div></div>
+      </div>
+      <div id="barra"></div>
+      <div id="g-nivel"></div>
+      <div style="overflow-x:auto"><div id="tabla-semanas"></div></div>
+      <div class="narracion" id="narracion"></div>
+    </div>
+  </div>
+  <div id="codigo"></div>
+  <div class="nota">La página llama a <code>simular_embalse</code> con <code>n_sim = 1</code>, una sola temporada, y la corre dos veces, una por política, con el mismo U en cada semana: así la diferencia de ingresos se debe a las decisiones y no a la suerte. <code>np.random.choice(3, p=aportes[t])</code> hace lo mismo que la barra: el aporte es el primer valor i con U menor que la probabilidad acumulada hasta i.</div>
+</div>
+
+<div class="panel">
+  <h2>3. Muchas temporadas</h2>
+  <div class="controles" style="margin-bottom:8px">
+    <div class="control"><label for="temporadas">Temporadas</label><select id="temporadas"><option value="1000">1 000</option><option value="20000" selected>20 000</option><option value="100000">100 000</option></select></div>
+    <div class="control"><label for="semilla-muchas">Semilla</label><input type="number" id="semilla-muchas" value="2026" min="1" step="1"></div>
+    <div class="botones"><button id="otra-muchas">Otra semilla</button></div>
+  </div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:6px">
+    <div><div id="h-optima"></div></div>
+    <div><div id="h-otra"></div></div>
+  </div>
+  <div style="overflow-x:auto"><div id="tabla-muchas"></div></div>
+  <div class="nota" id="nota-muchas"></div>
+  <div class="codigo-corto" style="margin-top:8px"><div class="nota" style="margin-bottom:2px">El valor exacto de una política fija sale de <code>evaluar_politica</code>, la misma recursión hacia atrás pero sin máximo: en cada estado se usa la decisión de la política.</div><div id="codigo-eval"></div></div>
+</div>
+
+<script type="module" src="embalse_laboratorio.js"></script>
+</body>
+</html>

@@ -24,12 +24,13 @@ function esDeVecinos(P) {
  * - atenuados: estados que se dibujan pálidos; etiquetas: mostrar p_ij sobre los arcos;
  * - alPulsar(i): función al hacer clic en un nodo;
  * - posiciones: [[x, y], …] con x, y entre 0 y 1, para fijar dónde va cada nodo; proporcion: alto / ancho del dibujo;
- * - maximo: número máximo de estados que se dibujan (por omisión, MAX_GRAFO).
+ * - maximo: número máximo de estados que se dibujan (por omisión, MAX_GRAFO);
+ * - lineal: dibujar los estados en línea aunque haya saltos (los arcos largos se curvan).
  * Devuelve el SVG o null si hay demasiados estados.
  */
 export function dibujarGrafo(contenedor, P, opciones = {}) {
   const m = P.length, {nombres = P.map((_, i) => String(i)), colores = null, tamanos = null, activo = null, arco = null,
-    arcosResaltados = [], atenuados = [], etiquetas = true, alPulsar = null, marcas = {}, posiciones = null, proporcion = 0.62, maximo = MAX_GRAFO} = opciones;
+    arcosResaltados = [], atenuados = [], etiquetas = true, alPulsar = null, marcas = {}, posiciones = null, proporcion = 0.62, maximo = MAX_GRAFO, lineal = false} = opciones;
   contenedor.replaceChildren();
   contenedor.classList.add("grafico");
   if (m > maximo) {
@@ -40,7 +41,7 @@ export function dibujarGrafo(contenedor, P, opciones = {}) {
     return null;
   }
   const ancho = Math.max(280, contenedor.clientWidth || 360);
-  const enLinea = !posiciones && (m <= 2 || esDeVecinos(P));
+  const enLinea = !posiciones && (lineal || m <= 2 || esDeVecinos(P));
   const alto = posiciones ? Math.round(Math.min(380, ancho * proporcion)) : enLinea ? 190 : Math.min(360, Math.max(260, ancho * 0.86));
   const radio = (i) => (tamanos ? 11 + 22 * Math.sqrt(Math.max(tamanos[i], 0)) : 19);
   const pos = [];
@@ -180,4 +181,31 @@ export function editorMatriz(contenedor, {P, nombres, alCambiar, redimensionable
   const avisar = () => alCambiar(M.map((f) => [...f]), M.every((f) => Math.abs(f.reduce((a, b) => a + b, 0) - 1) < 1e-9 && f.every((v) => v >= 0)), [...etiquetas]);
   pintar();
   return {fijar(P2, nombres2) { M = P2.map((f) => [...f]); etiquetas = [...nombres2]; pintar(); }};
+}
+
+/**
+ * Editor de un vector de probabilidad (por ejemplo, la distribución de una oferta o de un aporte): una casilla por
+ * resultado, la suma y un botón para normalizar. alCambiar(p, valido) se llama con cada cambio.
+ */
+export function editorVector(contenedor, {p, etiquetas, alCambiar, paso = 0.05}) {
+  let v = [...p];
+  const pintar = () => {
+    const suma = v.reduce((a, b) => a + b, 0), ok = Math.abs(suma - 1) < 1e-9 && v.every((x) => x >= 0);
+    contenedor.innerHTML = `<table class="editor-matriz"><thead><tr>${etiquetas.map((e) => `<th>${e}</th>`).join("")}<th>suma</th><th></th></tr></thead><tbody><tr>` +
+      v.map((x, j) => `<td><input type="number" min="0" max="1" step="${paso}" value="${Number(x.toFixed(4))}" data-j="${j}" aria-label="probabilidad de ${etiquetas[j]}"></td>`).join("") +
+      `<td class="suma ${ok ? "" : "mal"}">${num(suma, 3)}</td><td><button class="normalizar" ${ok ? "disabled" : ""}>normalizar</button></td></tr></tbody></table>`;
+    for (const inp of contenedor.querySelectorAll("input")) inp.addEventListener("change", () => {
+      const x = Number(inp.value);
+      v[Number(inp.dataset.j)] = Number.isFinite(x) ? Math.max(x, 0) : 0;
+      pintar(); avisar();
+    });
+    contenedor.querySelector(".normalizar").addEventListener("click", () => {
+      const s = v.reduce((a, b) => a + b, 0);
+      v = s > 0 ? v.map((x) => x / s) : v.map((_, j) => (j === 0 ? 1 : 0));
+      pintar(); avisar();
+    });
+  };
+  const avisar = () => alCambiar([...v], Math.abs(v.reduce((a, b) => a + b, 0) - 1) < 1e-9 && v.every((x) => x >= 0));
+  pintar();
+  return {fijar(p2) { v = [...p2]; pintar(); }};
 }

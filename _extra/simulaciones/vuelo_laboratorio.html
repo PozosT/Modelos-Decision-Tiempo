@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio: precios dinámicos de un vuelo</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Laboratorio: precios dinámicos de un vuelo</h1>
+<p class="subtitulo">Cambie las probabilidades, los precios, los cupos y los períodos. La página resuelve el problema con la inducción hacia atrás, dibuja la política como un mapa de períodos y cupos, simula temporadas de ventas sobre ese mapa y compara el precio dinámico con los dos precios fijos. <span class="abrir" id="abrir">(<a href="vuelo_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control" style="min-width:200px"><label for="llegada">Probabilidad de que llegue un cliente: <span class="valor" id="llegada-valor"></span></label><input type="range" id="llegada" min="0.05" max="1" step="0.05" value="0.6"></div>
+  <div class="control" style="min-width:210px"><label for="acepta0">Probabilidad de que acepte el precio alto: <span class="valor" id="acepta0-valor"></span></label><input type="range" id="acepta0" min="0" max="1" step="0.05" value="0.4"></div>
+  <div class="control" style="min-width:210px"><label for="acepta1">Probabilidad de que acepte el precio bajo: <span class="valor" id="acepta1-valor"></span></label><input type="range" id="acepta1" min="0" max="1" step="0.05" value="0.9"></div>
+  <div class="control"><label for="precio0">Precio alto</label><input type="number" id="precio0" value="200" step="10"></div>
+  <div class="control"><label for="precio1">Precio bajo</label><input type="number" id="precio1" value="120" step="10"></div>
+  <div class="control" style="min-width:140px"><label for="cupos">Cupos: <span class="valor" id="cupos-valor"></span></label><input type="range" id="cupos" min="1" max="30" step="1" value="10"></div>
+  <div class="control" style="min-width:150px"><label for="periodos">Períodos: <span class="valor" id="periodos-valor"></span></label><input type="range" id="periodos" min="1" max="60" step="1" value="40"></div>
+  <div class="botones"><button id="restaurar">Volver a los datos del ejemplo</button></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>1. El mapa de la política</h2>
+  <div class="nota" style="margin-bottom:4px">Cada casilla es un período y un número de cupos; el color es el precio óptimo. Pase el mouse por una casilla para ver los dos valores de Q y el valor marginal del cupo.</div>
+  <div id="mapa"></div>
+  <div class="narracion" id="lectura-mapa"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>2. Temporadas de ventas</h2>
+  <div class="controles" style="margin-bottom:8px">
+    <div class="control"><label for="semilla">Semilla</label><input type="number" id="semilla" value="1" min="1" step="1"></div>
+    <div class="botones"><button id="otra">Otra temporada</button></div>
+    <div class="control"><label for="temporadas">Temporadas para el promedio</label><select id="temporadas"><option value="1000">1 000</option><option value="10000" selected>10 000</option><option value="50000">50 000</option></select></div>
+  </div>
+  <div class="nota" style="margin-bottom:4px">El cuaderno no simula el vuelo. La página sortea un U por período y vende un cupo si U es menor que q(a), la probabilidad de vender con el precio que escogió la política: es la misma transición de la matriz P<sup>a</sup>. El camino de la temporada se dibuja sobre el mapa de arriba.</div>
+  <div id="periodos-temporada" class="cadena" style="gap:4px"></div>
+  <div style="overflow-x:auto"><div id="tabla-muchas"></div></div>
+  <div class="narracion" id="lectura-temporada"></div>
+</div>
+
+<div class="panel">
+  <h2>3. ¿Cuándo vale la pena el precio dinámico?</h2>
+  <div id="g-cupos"></div>
+  <div class="narracion" id="lectura-cupos"></div>
+</div>
+
+<script type="module" src="vuelo_laboratorio.js"></script>
+</body>
+</html>

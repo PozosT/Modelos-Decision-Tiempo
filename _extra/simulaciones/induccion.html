@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inducción hacia atrás, época por época</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Inducción hacia atrás, época por época</h1>
+<p class="subtitulo">Escoja un ejemplo del capítulo o arme un modelo propio y cambie sus probabilidades y retornos. La página escribe el modelo de decisión, dibuja una matriz de transición por decisión y recorre, casilla por casilla, cómo la función <code>induccion_hacia_atras</code> del cuaderno llena los valores Q<sub>t</sub>(s, a), V<sub>t</sub>(s) y la política, desde la última época hacia la primera. <span class="abrir" id="abrir">(<a href="induccion.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control"><label for="caso">Modelo</label><select id="caso"></select></div>
+  <div class="botones"><button id="restaurar">Volver a los datos del ejemplo</button></div>
+  <div class="nota" id="nota-caso" style="flex-basis:100%"></div>
+  <div id="parametros" style="flex-basis:100%; display:flex; flex-wrap:wrap; gap:10px 22px; align-items:flex-end"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>El modelo de decisión</h2>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:0">
+    <div>
+      <div id="elementos"></div>
+      <div class="controles" style="margin:6px 0; padding:6px 10px" id="bloque-epoca-modelo"><div class="control"><label for="epoca-modelo">Época que se muestra</label><select id="epoca-modelo"></select></div><div class="nota" id="nota-epoca"></div></div>
+      <div style="overflow-x:auto"><div id="retornos"></div></div>
+    </div>
+    <div>
+      <div class="pestanas" id="pestanas"></div>
+      <div style="overflow-x:auto"><div id="matriz"></div></div>
+      <div id="grafo"></div>
+      <div class="nota" id="nota-grafo"></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>1. La inducción hacia atrás con la función <code>induccion_hacia_atras</code></h2>
+  <div class="controles" style="margin-bottom:8px; align-items:center">
+    <div class="botones">
+      <button id="reiniciar">Reiniciar</button><button id="atras">Atrás</button><button id="adelante" class="principal">Adelante</button><button id="reproducir">Reproducir</button><button id="final">Ir al final</button>
+    </div>
+    <div class="segmentado" role="group" aria-label="Tamaño del paso">
+      <button data-modo="linea" aria-pressed="true">Por paso del flujograma</button>
+      <button data-modo="decision" aria-pressed="false">Por decisión</button>
+      <button data-modo="estado" aria-pressed="false">Por estado</button>
+      <button data-modo="epoca" aria-pressed="false">Por época</button>
+    </div>
+    <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="2"></div>
+  </div>
+  <div class="puente" id="puente"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); margin-bottom:8px">
+    <div><div id="flujo"></div></div>
+    <div>
+      <div class="indicadores" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+        <div class="indicador"><div class="nombre">Época t</div><div class="cifra" id="i-t"></div><div class="detalle" id="i-t-det"></div></div>
+        <div class="indicador"><div class="nombre">Estado s</div><div class="cifra" id="i-s"></div><div class="detalle" id="i-s-det"></div></div>
+        <div class="indicador"><div class="nombre">Decisión a</div><div class="cifra" id="i-a"></div><div class="detalle" id="i-a-det"></div></div>
+      </div>
+      <div class="puente formula" id="cuenta" style="display:block; line-height:1.7"></div>
+      <div id="grafo-paso"></div>
+      <div class="nota" id="nota-grafo-paso"></div>
+      <div style="overflow-x:auto"><div id="tabla-q"></div></div>
+      <div style="overflow-x:auto; margin-top:8px"><div id="tabla-v"></div></div>
+      <div class="narracion" id="narracion"></div>
+    </div>
+  </div>
+  <div id="codigo"></div>
+  <div class="nota">Las líneas resaltadas son las del paso activo. En el código las épocas, los estados y las decisiones se cuentan desde 0: <code>epoca = 0</code> es la época 1 del libro y <code>V[numero_epocas]</code> es V<sub>T+1</sub>, la condición de contorno. Una decisión no factible tiene <code>np.nan</code> como retorno, y el <code>continue</code> la salta sin calcular su Q.</div>
+</div>
+
+<div class="panel">
+  <h2>2. La política óptima y su valor</h2>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:6px">
+    <div><div style="overflow-x:auto"><div id="politica"></div></div></div>
+    <div><div id="g-politica"></div></div>
+  </div>
+  <div class="narracion" id="lectura"></div>
+</div>
+
+<script type="module" src="induccion.js"></script>
+</body>
+</html>

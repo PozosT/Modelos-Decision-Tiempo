@@ -17,6 +17,12 @@ const PROPIO = {
   retornos: [[5, 2], [1, 4], [0, 3]],
   matrices: [[[0.6, 0.4, 0], [0.1, 0.6, 0.3], [0, 0.2, 0.8]], [[0.2, 0.3, 0.5], [0.5, 0.5, 0], [0.7, 0, 0.3]]],
 };
+/** El modelo propio con dos estados, para las páginas que dibujan el programa lineal en el plano. */
+const PROPIO2 = {
+  estados: ["1", "2"], acciones: ["A", "B"], gamma: 0.9,
+  retornos: [[5, 2], [1, 4]],
+  matrices: [[[0.6, 0.4], [0.3, 0.7]], [[0.2, 0.8], [0.5, 0.5]]],
+};
 export const CASOS = {
   cafe: {titulo: "Publicidad en una cafetería (ej. 1)", nota: "Ventas altas (A) o bajas (B); cada mes se decide no hacer publicidad (N) o hacerla (P). Escriba las utilidades en la tabla de retornos y cambie las probabilidades en las matrices."},
   ferreteria: {titulo: "La ferretería (ej. 2)", nota: "Inventario al abrir, de 0 a la capacidad; se decide cuántas unidades pedir. Cambie la distribución de la demanda, los costos y la capacidad."},
@@ -28,14 +34,14 @@ export const CASOS = {
  * Crea el panel. `alCambiar()` se llama cada vez que cambia el modelo; `conEpsilon` agrega la tolerancia ε.
  * Devuelve {modelo(), valido(), caso(), nomS(s), nomA(a), corto(a), disposicion(), cargar(caso)}.
  */
-export function crearPanel({alCambiar, conEpsilon = false, casoInicial = "cafe"}) {
+export function crearPanel({alCambiar, conEpsilon = false, casoInicial = "cafe", casos = Object.keys(CASOS), maxEstados = 4}) {
   let caso = casoInicial, datos = null, mod = null, valido = true, aVista = 0;
 
   function datosIniciales(c) {
     if (c === "cafe") return {retornos: CAFE.retornos.map((f) => [...f]), matrices: JSON.parse(JSON.stringify(CAFE.matrices)), gamma: CAFE.gamma, epsilon: 0.01};
     if (c === "ferreteria") return {...FERRETERIA, demanda: [...FERRETERIA.demanda], epsilon: 0.01};
     if (c === "transformador") return {...TRANSFORMADOR, utilidades: [...TRANSFORMADOR.utilidades], deterioro: TRANSFORMADOR.deterioro.map((f) => [...f]), epsilon: 0.01};
-    return {...JSON.parse(JSON.stringify(PROPIO)), epsilon: 0.01};
+    return {...JSON.parse(JSON.stringify(maxEstados <= 2 ? PROPIO2 : PROPIO)), epsilon: 0.01};
   }
   function armar() {
     valido = true;
@@ -102,8 +108,9 @@ export function crearPanel({alCambiar, conEpsilon = false, casoInicial = "cafe"}
       enlazarDeslizador("p13", (v) => { D[1] = [0, 1 - D[1][2] - v, D[1][2], v]; });
       enlazarDeslizador("p23", (v) => { D[2] = [0, 0, 1 - v, v]; });
     } else {
-      p.innerHTML = comunes + `<div class="botones"><button id="mas-estado">Agregar un estado</button><button id="menos-estado">Quitar el último</button></div>`;
-      $("mas-estado").disabled = d.estados.length >= 4; $("menos-estado").disabled = d.estados.length <= 2;
+      p.innerHTML = comunes + (maxEstados > 2 ? `<div class="botones"><button id="mas-estado">Agregar un estado</button><button id="menos-estado">Quitar el último</button></div>` : "");
+      if (maxEstados <= 2) { enlazarDeslizador("gamma", (v) => { d.gamma = v; }); return; }
+      $("mas-estado").disabled = d.estados.length >= maxEstados; $("menos-estado").disabled = d.estados.length <= 2;
       $("mas-estado").addEventListener("click", () => {
         const n = d.estados.length;
         d.estados.push(String(n + 1)); d.retornos.push([0, 0]);
@@ -195,11 +202,11 @@ export function crearPanel({alCambiar, conEpsilon = false, casoInicial = "cafe"}
   function cargar(c = caso) {
     caso = c; datos = datosIniciales(caso); aVista = 0;
     $("caso").value = caso;
-    $("nota-caso").textContent = CASOS[caso].nota;
+    $("nota-caso").textContent = caso === "propio" && maxEstados <= 2 ? "Escriba los retornos y una matriz por decisión; la pestaña escoge cuál se edita. El modelo tiene dos estados para que el programa lineal se pueda dibujar en el plano." : CASOS[caso].nota;
     construirParametros();
     recalcular();
   }
-  $("caso").innerHTML = Object.entries(CASOS).map(([c, x]) => `<option value="${c}" ${c === caso ? "selected" : ""}>${x.titulo}</option>`).join("");
+  $("caso").innerHTML = Object.entries(CASOS).filter(([c]) => casos.includes(c)).map(([c, x]) => `<option value="${c}" ${c === caso ? "selected" : ""}>${x.titulo}</option>`).join("");
   $("caso").addEventListener("change", () => cargar($("caso").value));
   $("restaurar").addEventListener("click", () => cargar());
 

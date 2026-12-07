@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio: un tope a las fallas del transformador</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<h1>Laboratorio: un tope a las fallas del transformador</h1>
+<p class="subtitulo">El regulador limita los meses de falla descontados que se esperan desde un transformador nuevo. Cambie el tope, los costos, el deterioro y el factor de descuento. La página recorre la función <code>lp_dual</code> del cuaderno con la restricción adicional, dibuja las ocho políticas deterministas en un plano de fallas y valor para ver por qué la óptima mezcla dos de ellas, traza cuánto cuesta el tope y comprueba el resultado con una simulación. <span class="abrir" id="abrir">(<a href="tope_laboratorio.html" target="_blank" rel="noopener">abrir en una pestaña aparte</a>)</span></p>
+
+<div class="controles">
+  <div class="control" style="display:none"><label for="caso">Modelo</label><select id="caso"></select></div>
+  <div class="control" style="min-width:230px"><label for="tope">Tope a las fallas D: <span class="valor" id="tope-valor"></span></label><input type="range" id="tope" min="0" max="0.3" step="0.005" value="0.1"></div>
+  <div class="botones"><button id="restaurar">Volver a los datos del ejemplo</button></div>
+  <div class="nota" id="nota-caso" style="flex-basis:100%"></div>
+  <div id="parametros" style="flex-basis:100%; display:flex; flex-wrap:wrap; gap:10px 22px; align-items:flex-end"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>El modelo de decisión</h2>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:0">
+    <div>
+      <div id="elementos"></div>
+      <div style="overflow-x:auto"><div id="retornos"></div></div>
+    </div>
+    <div>
+      <div class="pestanas" id="pestanas"></div>
+      <div style="overflow-x:auto"><div id="matriz"></div></div>
+      <div id="grafo"></div>
+      <div class="nota" id="nota-grafo"></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>1. El programa con la restricción, con la función <code>lp_dual</code></h2>
+  <div class="controles" style="margin-bottom:8px; align-items:center">
+    <div class="botones">
+      <button id="reiniciar">Reiniciar</button><button id="atras">Atrás</button><button id="adelante" class="principal">Adelante</button><button id="reproducir">Reproducir</button><button id="final">Ir al final</button>
+    </div>
+    <div class="segmentado" role="group" aria-label="Tamaño del paso">
+      <button data-modo="linea" aria-pressed="true">Por paso del flujograma</button>
+      <button data-modo="restriccion" aria-pressed="false">Por variable o restricción</button>
+      <button data-modo="fase" aria-pressed="false">Por fase</button>
+    </div>
+    <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="2"></div>
+  </div>
+  <div class="puente" id="puente"></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); margin-bottom:8px">
+    <div><div id="flujo"></div></div>
+    <div>
+      <div class="indicadores" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+        <div class="indicador"><div class="nombre">Variables</div><div class="cifra" id="i-v"></div><div class="detalle" id="i-v-det"></div></div>
+        <div class="indicador"><div class="nombre">Restricciones</div><div class="cifra" id="i-r"></div><div class="detalle" id="i-r-det"></div></div>
+        <div class="indicador"><div class="nombre">Valor óptimo</div><div class="cifra" id="i-valor"></div><div class="detalle" id="i-valor-det"></div></div>
+      </div>
+      <div class="puente formula" id="cuenta" style="display:block; line-height:1.7"></div>
+      <div style="overflow-x:auto; margin-top:6px"><div id="tabla-programa"></div></div>
+      <div class="narracion" id="narracion"></div>
+    </div>
+  </div>
+  <div id="codigo"></div>
+  <div class="nota">Las líneas resaltadas son las del paso activo. En el cuaderno, <code>problema.solve()</code> llama al programa CBC a través de PuLP; esta página resuelve el mismo programa con un simplex propio, y las pruebas del libro comprueban que los dos dan lo mismo. En el código los estados y las decisiones se cuentan desde 0.</div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>2. Las ocho políticas deterministas en el plano de fallas y valor</h2>
+  <div class="controles" style="margin-bottom:8px; align-items:center">
+    <div class="segmentado" role="group" aria-label="Ventana del plano">
+      <button data-ventana="cerca" aria-pressed="true">Acercar a la frontera</button>
+      <button data-ventana="todas" aria-pressed="false">Ver todas las políticas</button>
+    </div>
+    <div class="nota" style="flex:1; min-width:220px">Cada punto es una política determinista evaluada desde un transformador nuevo, con su medida de ocupación: a la derecha, los meses de falla descontados; arriba, el valor. Pase el cursor por un punto para ver sus políticas.</div>
+  </div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); margin-bottom:6px">
+    <div><div id="plano"></div><div class="nota" id="nota-plano"></div></div>
+    <div><div style="overflow-x:auto"><div id="tabla-politicas"></div></div></div>
+  </div>
+  <div class="narracion" id="lectura-plano"></div>
+</div>
+
+<div class="panel" style="margin-bottom:12px">
+  <h2>3. Cuánto cuesta el tope</h2>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:6px">
+    <div><div id="g-valor"></div><div class="nota" id="nota-valor"></div></div>
+    <div><div id="g-prob"></div><div class="nota" id="nota-prob"></div></div>
+  </div>
+  <div style="overflow-x:auto; margin-bottom:6px"><div id="tabla-solucion"></div></div>
+  <div class="narracion" id="lectura-curva"></div>
+</div>
+
+<div class="panel">
+  <h2>4. Comprobar con una simulación</h2>
+  <div class="controles" style="margin-bottom:8px; align-items:center">
+    <div class="botones"><button id="sim-1000" class="principal">1000 transformadores más</button><button id="sim-10000">10 000 más</button><button id="sim-reiniciar">Reiniciar</button></div>
+    <div class="nota" style="flex:1; min-width:220px">Cada transformador empieza nuevo y se sigue 200 meses con la política aleatorizada: en cada mes se sortea la decisión con π(a | s) y luego el estado siguiente. Se suman el retorno y los meses de falla, descontados con γ<sup>t</sup>.</div>
+  </div>
+  <div style="overflow-x:auto"><div id="tabla-sim"></div></div>
+  <div class="narracion" id="lectura-sim"></div>
+</div>
+
+<script type="module" src="tope_laboratorio.js"></script>
+</body>
+</html>

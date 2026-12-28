@@ -277,7 +277,7 @@ Con precio alto las probabilidades son 0,4 y 0,6. La decisión de la empresa no 
 |||
 La matriz de cargar completa, con guiones en las filas que no son factibles:
 
-$$P^{\text{carg}}=\begin{array}{c|cccccc} & (0,B)&(0,A)&(1,B)&(1,A)&(2,B)&(2,A)\\ \hline (0,B)&0&0&0{,}7&0{,}3&0&0\\ (0,A)&0&0&0{,}4&0{,}6&0&0\\ (1,B)&0&0&0&0&0{,}7&0{,}3\\ (1,A)&0&0&0&0&0{,}4&0{,}6\\ (2,B)&-&-&-&-&-&-\\ (2,A)&-&-&-&-&-&-\end{array}$$
+$$P^{\text{carg}}=\ \begin{array}{c|cccccc} & (0,B)&(0,A)&(1,B)&(1,A)&(2,B)&(2,A)\\ \hline (0,B)&0&0&0{,}7&0{,}3&0&0\\ (0,A)&0&0&0{,}4&0{,}6&0&0\\ (1,B)&0&0&0&0&0{,}7&0{,}3\\ (1,A)&0&0&0&0&0{,}4&0{,}6\\ (2,B)&-&-&-&-&-&-\\ (2,A)&-&-&-&-&-&-\end{array}$$
 :::
 
 === Transiciones y descuento en Python || paso=5,6 || ejemplo=●●○ Batería

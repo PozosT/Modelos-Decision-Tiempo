@@ -58,6 +58,7 @@ i.mk.brilla { background: var(--dorado) !important; }
 .num { margin-left: auto; margin-right: 132px; font-variant-numeric: tabular-nums; }
 details { display: flex; flex-direction: column; }
 details[open] summary { margin-bottom: 10px; }
+details > * + * { margin-top: 5px; }
 summary { cursor: pointer; color: var(--vino); font-weight: 650; }
 .portada header { border: 0; margin-top: 150px; } .portada h2 { font-size: 50px; max-width: 1000px; } .portada .cuerpo { justify-content: flex-start; font-size: 23px; color: var(--gris); border-top: 3px solid var(--vino); padding-top: 22px; }
 .nota { display: none; position: absolute; left: 0; right: 0; bottom: 40px; max-height: 300px; overflow: auto; background: #fffdf4; border-top: 2px solid var(--dorado); padding: 14px 48px; font-size: 18px; }

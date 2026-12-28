@@ -101,7 +101,7 @@ print("Sin final:", 22 / (1 - gamma))
 
 {4} {5} Tampoco cambian los retornos ni las transiciones:
 
-$$r=\begin{array}{c|cc} & \text{usar} & \text{rep.}\\ \hline B&22&-\\ M&1&{-}8\end{array}\quad P^{\text{usar}}=\begin{array}{c|cc} & B & M\\ \hline B&0{,}5&0{,}5\\ M&0&1\end{array}$$
+$$r=\ \begin{array}{c|cc} & \text{usar} & \text{rep.}\\ \hline B&22&-\\ M&1&{-}8\end{array}\quad P^{\text{usar}}=\ \begin{array}{c|cc} & B & M\\ \hline B&0{,}5&0{,}5\\ M&0&1\end{array}$$
 
 Reparar la mala la deja buena con probabilidad 1.
 
@@ -283,7 +283,7 @@ print(r_cafe)
 :::cols 46 54
 {5} Una matriz por decisión. La fila es el mes actual y la columna, el siguiente.
 
-$$P^{\text N}=\begin{array}{c|cc} & A & B\\ \hline A&0{,}6&0{,}4\\ B&0{,}2&0{,}8\end{array}\qquad P^{\text P}=\begin{array}{c|cc} & A & B\\ \hline A&0{,}9&0{,}1\\ B&0{,}7&0{,}3\end{array}$$
+$$P^{\text N}=\ \begin{array}{c|cc} & A & B\\ \hline A&0{,}6&0{,}4\\ B&0{,}2&0{,}8\end{array}\qquad P^{\text P}=\ \begin{array}{c|cc} & A & B\\ \hline A&0{,}9&0{,}1\\ B&0{,}7&0{,}3\end{array}$$
 
 La publicidad suma 0,3 a la probabilidad de seguir en altas y 0,5 a la de salir de bajas.
 
@@ -621,7 +621,7 @@ for s in range(4):
 :::cols 46 54
 {5} Al operar, la condición se mantiene o empeora. Por eso no hay probabilidades por debajo de la diagonal.
 
-$$P^{\text O}=\begin{array}{c|cccc} & 0&1&2&3\\ \hline 0&0{,}8&0{,}2&0&0\\ 1&0&0{,}6&0{,}3&0{,}1\\ 2&0&0&0{,}5&0{,}5\\ 3&-&-&-&-\end{array}$$
+$$P^{\text O}=\ \begin{array}{c|cccc} & 0&1&2&3\\ \hline 0&0{,}8&0{,}2&0&0\\ 1&0&0{,}6&0{,}3&0{,}1\\ 2&0&0&0{,}5&0{,}5\\ 3&-&-&-&-\end{array}$$
 
 Con M todas las filas son $(1;\ 0;\ 0;\ 0)$. En el código basta llenar la primera columna con unos.
 

@@ -7,7 +7,7 @@ npm install
 ```
 
 ```bash
-pip install numpy matplotlib markdown-it-py pygments
+pip install numpy matplotlib markdown-it-py pygments pulp
 ```
 
 ```bash

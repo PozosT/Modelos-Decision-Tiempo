@@ -74,7 +74,7 @@ print("Iteraciones:", k, "| V =", np.round(V, 4))
 
 {6} El descuento es $\gamma=0{,}5$.
 
-$$r=\begin{array}{c|cc} & \text{usar} & \text{reparar}\\ \hline B&22&-\\ M&1&-8\end{array}$$
+$$r=\ \begin{array}{c|cc} & \text{usar} & \text{reparar}\\ \hline B&22&-\\ M&1&-8\end{array}$$
 
 Con dos estados y tres pares factibles, el programa lineal tendrá dos variables y tres restricciones.
 |||
@@ -236,7 +236,7 @@ for nombre, fila in bici.constraints.items():
 
 {4} {5} Los retornos y las matrices se escribieron en la lámina 3.
 
-$$P^{\text N}=\begin{array}{c|cc} & A & B\\ \hline A&0{,}6&0{,}4\\ B&0{,}2&0{,}8\end{array}\qquad P^{\text P}=\begin{array}{c|cc} & A & B\\ \hline A&0{,}9&0{,}1\\ B&0{,}7&0{,}3\end{array}$$
+$$P^{\text N}=\ \begin{array}{c|cc} & A & B\\ \hline A&0{,}6&0{,}4\\ B&0{,}2&0{,}8\end{array}\qquad P^{\text P}=\ \begin{array}{c|cc} & A & B\\ \hline A&0{,}9&0{,}1\\ B&0{,}7&0{,}3\end{array}$$
 
 {6} $\gamma=0{,}9$.
 

@@ -520,7 +520,7 @@ print("Ecuaciones de balance:", len(estados))
 :::cols 46 54
 {5} Si opera, se deteriora. El mantenimiento y la reparación lo dejan nuevo.
 
-$$P^{\text O}=\begin{array}{c|cccc} & 0&1&2&3\\ \hline 0&0{,}8&0{,}2&0&0\\ 1&0&0{,}6&0{,}3&0{,}1\\ 2&0&0&0{,}5&0{,}5\\ 3&-&-&-&-\end{array}$$
+$$P^{\text O}=\ \begin{array}{c|cccc} & 0&1&2&3\\ \hline 0&0{,}8&0{,}2&0&0\\ 1&0&0{,}6&0{,}3&0{,}1\\ 2&0&0&0{,}5&0{,}5\\ 3&-&-&-&-\end{array}$$
 
 La fila 3 de $P^{\text O}$ no es factible y nunca se usa.
 

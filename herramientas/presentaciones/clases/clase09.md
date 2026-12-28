@@ -129,8 +129,8 @@ print("¿Reparar la buena es factible?",
 :::cols 46 54
 {5} Hay una matriz por decisión. La fila es el estado de hoy y la columna, el de la próxima semana.
 
-$$P^{\text{usar}}=\begin{array}{c|cc} & B & M\\ \hline B&0{,}5&0{,}5\\ M&0&1\end{array}$$
-$$P^{\text{reparar}}=\begin{array}{c|cc} & B & M\\ \hline B&-&-\\ M&1&0\end{array}$$
+$$P^{\text{usar}}=\ \begin{array}{c|cc} & B & M\\ \hline B&0{,}5&0{,}5\\ M&0&1\end{array}$$
+$$P^{\text{reparar}}=\ \begin{array}{c|cc} & B & M\\ \hline B&-&-\\ M&1&0\end{array}$$
 
 La fila que no es factible se llena con un 1 en la diagonal. Nunca se usa, y así todas las filas suman uno.
 |||
@@ -339,7 +339,7 @@ print("V5 =", contorno)
 :::cols 46 54
 {5} Aceptar lleva a «vendida» con probabilidad 1. Rechazar trae una oferta nueva, que no depende de la rechazada.
 
-$$P^{\text{rechazar}}=\begin{array}{c|cccc} & 6&8&10&\text{v}\\ \hline 6&0{,}3&0{,}5&0{,}2&0\\ 8&0{,}3&0{,}5&0{,}2&0\\ 10&0{,}3&0{,}5&0{,}2&0\\ \text{v}&0&0&0&1\end{array}$$
+$$P^{\text{rechazar}}=\ \begin{array}{c|cccc} & 6&8&10&\text{v}\\ \hline 6&0{,}3&0{,}5&0{,}2&0\\ 8&0{,}3&0{,}5&0{,}2&0\\ 10&0{,}3&0{,}5&0{,}2&0\\ \text{v}&0&0&0&1\end{array}$$
 
 Las tres primeras filas son iguales. Por eso rechazar una oferta de 6 vale lo mismo que rechazar una de 10.
 |||

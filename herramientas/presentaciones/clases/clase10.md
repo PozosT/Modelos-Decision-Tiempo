@@ -124,7 +124,7 @@ Con la decisión fija, de cada tabla del modelo se usa una sola fila por estado:
 
 {5} la fila $P^\pi(\,\cdot\mid s)=P(\,\cdot\mid s,\pi(s))$
 
-$$r^\pi=\begin{array}{c|c} B&22\\ M&1\end{array}\qquad P^\pi=\begin{array}{c|cc} & B & M\\ \hline B&0{,}5&0{,}5\\ M&0&1\end{array}$$
+$$r^\pi=\ \begin{array}{c|c} B&22\\ M&1\end{array}\qquad P^\pi=\ \begin{array}{c|cc} & B & M\\ \hline B&0{,}5&0{,}5\\ M&0&1\end{array}$$
 |||
 ```python chico
 T = 3
@@ -645,9 +645,9 @@ print("V4 =", contorno_vue)
 :::cols 44 56
 {5} Con venta se pasa de $c$ a $c-1$; sin venta se sigue en $c$.
 
-$$P^{\text{alto}}=\begin{array}{c|ccc} & 0&1&2\\ \hline 0&1&0&0\\ 1&0{,}24&0{,}76&0\\ 2&0&0{,}24&0{,}76\end{array}$$
+$$P^{\text{alto}}=\ \begin{array}{c|ccc} & 0&1&2\\ \hline 0&1&0&0\\ 1&0{,}24&0{,}76&0\\ 2&0&0{,}24&0{,}76\end{array}$$
 
-$$P^{\text{bajo}}=\begin{array}{c|ccc} & 0&1&2\\ \hline 0&1&0&0\\ 1&0{,}54&0{,}46&0\\ 2&0&0{,}54&0{,}46\end{array}$$
+$$P^{\text{bajo}}=\ \begin{array}{c|ccc} & 0&1&2\\ \hline 0&1&0&0\\ 1&0{,}54&0{,}46&0\\ 2&0&0{,}54&0{,}46\end{array}$$
 
 Con cero cupos el estado ya no cambia. El precio bajo mueve más rápido la cadena hacia ese estado.
 |||

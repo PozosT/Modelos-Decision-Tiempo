@@ -57,7 +57,7 @@ const FLUJO = [
   {id: "inicio", tipo: "inicio", texto: "iteracion_politica(matrices, retornos, γ, π₀)", lineas: [17], formula: "Entran P(s′ | s, a), r(s, a), γ y la política inicial; salen π*, V* y cada (π<sub>k</sub>, V<sup>π<sub>k</sub></sup>)"},
   {id: "tam", tipo: "proceso", texto: "S, A ← tamaño de retornos", lineas: [19], formula: "S estados y A decisiones"},
   {id: "pol0", tipo: "proceso", texto: "politica ← π₀; pasos ← []", lineas: [20, 21], formula: "π<sub>0</sub>, una decisión factible por estado"},
-  {id: "mientras", tipo: "ciclo", texto: "repetir (while True)", lineas: [22], formula: "cada vuelta es una iteración: evaluar π<sub>k</sub> y mejorarla",
+  {id: "mientras", tipo: "ciclo", siempre: true, texto: "repetir (while True)", lineas: [22], formula: "cada vuelta es una iteración: evaluar π<sub>k</sub> y mejorarla",
     cuerpo: [
       {id: "fila", tipo: "ciclo", texto: "evaluar_politica: ¿queda estado s?", lineas: [23, 9, 10, 11, 12], formula: "se arma la cadena de la política, fila por fila",
         cuerpo: [{id: "copia", tipo: "proceso", texto: "P_pi[s] ← fila s de P^π(s); r_pi[s] ← r(s, π(s))", lineas: [13, 14], formula: "la fila s de P<sup>π</sup> es la fila s de la matriz de la decisión π(s)"}]},
@@ -77,10 +77,9 @@ const FLUJO = [
             ]},
         ]},
       {id: "igual", tipo: "si", texto: "¿nueva = politica?", lineas: [34], formula: "si la mejora no cambió nada, π<sub>k</sub> es óptima",
-        entonces: [{id: "devolver", tipo: "proceso", texto: "return politica, V, pasos", lineas: [35], formula: "π* = π<sub>k</sub> y V* = V<sup>π<sub>k</sub></sup>"}],
+        entonces: [{id: "devolver", tipo: "fin", texto: "devolver politica, V, pasos", lineas: [35], formula: "π* = π<sub>k</sub> y V* = V<sup>π<sub>k</sub></sup>"}],
         sino: [{id: "cambia", tipo: "proceso", texto: "politica ← nueva", lineas: [36], formula: "π<sub>k+1</sub>, que vale al menos lo mismo en todos los estados"}]},
     ]},
-  {id: "fin", tipo: "fin", texto: "fin", lineas: [35], formula: "la política óptima, su valor y la lista de iteraciones"},
 ];
 
 // ----------------------------------------------------------------------
@@ -144,7 +143,6 @@ function armarTraza() {
     push({id: "igual", k: it, igual, nueva: [...nueva], parada: "fase"});
     push({id: igual ? "devolver" : "cambia", k: it, nueva: [...nueva], parada: "iteracion"});
   });
-  push({id: "fin"});
   return tr;
 }
 const NIVEL = {linea: 0, estado: 1, fase: 2, iteracion: 3};
@@ -204,7 +202,6 @@ function pintarPaso() {
     if (paso.id === "compara") cuenta += `<br>¿${numCorto(paso.q, 4)} > ${numCorto(paso.mejor, 4)} + 10⁻¹⁰? <b>${paso.mejora ? "sí" : "no"}</b>`;
   } else if (paso.id === "factible" && !paso.ok) cuenta = `${panel.nomA(paso.a)} no es factible en ${panel.nomS(paso.s)}.`;
   else if (paso.id === "igual" || paso.id === "devolver" || paso.id === "cambia") cuenta = `nueva = ${pol(paso.nueva)}; política = ${pol(p.politica)}: <b>${paso.nueva.every((a, s) => a === p.politica[s]) ? "iguales" : "distintas"}</b>`;
-  else if (paso.id === "fin") cuenta = `π* = ${pol(res.politica)}, V* = ${vec(res.V)}`;
   else cuenta = "Evaluar: (I − γP<sup>π</sup>) V<sup>π</sup> = r<sup>π</sup>. Mejorar: π<sub>k+1</sub>(s) ∈ arg máx<sub>a</sub> {r(s, a) + γ Σ<sub>s′</sub> P(s′ | s, a) V<sup>π<sub>k</sub></sup>(s′)}";
   $("cuenta").innerHTML = cuenta;
   pintarGrafo(paso); pintarCadena(paso); pintarQ(paso);

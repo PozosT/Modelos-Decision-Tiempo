@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="175" viewBox="0 0 760 175" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>El sorteo del estado siguiente: el número U cae en un tramo de la fila del estado de hoy</title><defs><marker id="p1a1a2e" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a2e"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="130.0" y="40.0" width="448.0" height="30.0" fill="#E8EDF5" opacity="1" stroke="#1C2B4A"/>
+<rect x="578.0" y="40.0" width="112.0" height="30.0" fill="#F6E6EA" opacity="1" stroke="#8B1538"/>
+<text x="114.0" y="60.1" font-size="14.5" fill="#1a1a2e" text-anchor="end" font-weight="650">hoy F</text>
+<text x="220.0" y="59.9" font-size="14" fill="#1C2B4A" text-anchor="middle">mañana F</text>
+<text x="634.0" y="59.9" font-size="14" fill="#8B1538" text-anchor="middle">mañana D</text>
+<text x="130.0" y="86.4" font-size="12.5" fill="#6b7280" text-anchor="middle">0</text>
+<text x="578.0" y="86.4" font-size="12.5" fill="#6b7280" text-anchor="middle">0,8</text>
+<text x="690.0" y="86.4" font-size="12.5" fill="#6b7280" text-anchor="middle">1</text>
+<rect x="130.0" y="105.0" width="336.0" height="30.0" fill="#E8EDF5" opacity="1" stroke="#1C2B4A"/>
+<rect x="466.0" y="105.0" width="224.0" height="30.0" fill="#F6E6EA" opacity="1" stroke="#8B1538"/>
+<text x="114.0" y="125.1" font-size="14.5" fill="#1a1a2e" text-anchor="end" font-weight="650">hoy D</text>
+<text x="220.0" y="124.9" font-size="14" fill="#1C2B4A" text-anchor="middle">mañana F</text>
+<text x="578.0" y="124.9" font-size="14" fill="#8B1538" text-anchor="middle">mañana D</text>
+<text x="130.0" y="151.4" font-size="12.5" fill="#6b7280" text-anchor="middle">0</text>
+<text x="466.0" y="151.4" font-size="12.5" fill="#6b7280" text-anchor="middle">0,6</text>
+<text x="690.0" y="151.4" font-size="12.5" fill="#6b7280" text-anchor="middle">1</text>
+<polyline points="326.0,18.0 326.0,39.0" fill="none" stroke="#1a1a2e" stroke-width="2" opacity="1" marker-end="url(#p1a1a2e)"/>
+<text x="334.0" y="30.6" font-size="13" fill="#1a1a2e" text-anchor="start" font-weight="650"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">U</tspan> = 0,35</text>
+<polyline points="639.6,18.0 639.6,39.0" fill="none" stroke="#1a1a2e" stroke-width="2" opacity="1" marker-end="url(#p1a1a2e)"/>
+<text x="647.6" y="30.6" font-size="13" fill="#1a1a2e" text-anchor="start" font-weight="650"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">U</tspan> = 0,91</text>
+<polyline points="393.2,83.0 393.2,104.0" fill="none" stroke="#1a1a2e" stroke-width="2" opacity="1" marker-end="url(#p1a1a2e)"/>
+<text x="401.2" y="95.5" font-size="13" fill="#1a1a2e" text-anchor="start" font-weight="650"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">U</tspan> = 0,47</text></svg>

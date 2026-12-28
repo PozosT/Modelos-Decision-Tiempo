@@ -49,14 +49,13 @@
       <button id="reiniciar">Reiniciar</button><button id="atras">Atrás</button><button id="adelante" class="principal">Adelante</button><button id="reproducir">Reproducir</button><button id="final">Ir al final</button>
     </div>
     <div class="segmentado" role="group" aria-label="Tamaño del paso">
-      <button data-modo="linea" aria-pressed="true">Por paso del flujograma</button>
+      <button data-modo="linea" aria-pressed="true">Por línea de código</button>
       <button data-modo="estado" aria-pressed="false">Por estado</button>
     </div>
     <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="2"></div>
   </div>
   <div class="puente" id="puente"></div>
-  <div class="fila" style="grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); margin-bottom:8px">
-    <div><div id="flujo"></div></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr); margin-bottom:8px">
     <div>
       <div class="indicadores" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
         <div class="indicador"><div class="nombre">Estado</div><div class="cifra" id="i-s"></div><div class="detalle" id="i-s-det"></div></div>

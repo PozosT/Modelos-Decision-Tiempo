@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="205" viewBox="0 0 760 205" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>La propiedad de Markov: mañana depende de hoy y no de los días anteriores</title><defs><marker id="p1C2B4A" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1C2B4A"/></marker><marker id="p6b7280" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker><marker id="p8B1538" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8B1538"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><circle cx="90" cy="50" r="23" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="0.35"/>
+<text x="90.0" y="55.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650" opacity="0.35">F</text>
+<path d="M114.0,50.0 Q149.5,50.0 185.0,50.0" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#p6b7280)"/>
+<circle cx="210" cy="50" r="23" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="0.35"/>
+<text x="210.0" y="55.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650" opacity="0.35">F</text>
+<path d="M234.0,50.0 Q269.5,50.0 305.0,50.0" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#p6b7280)"/>
+<circle cx="330" cy="50" r="23" fill="#F6E6EA" stroke="#8B1538" stroke-width="1.8" opacity="1"/>
+<text x="330.0" y="55.2" font-size="15" fill="#8B1538" text-anchor="middle" font-weight="650">D</text>
+<circle cx="90" cy="120" r="23" fill="#F6E6EA" stroke="#8B1538" stroke-width="1.8" opacity="0.35"/>
+<text x="90.0" y="125.2" font-size="15" fill="#8B1538" text-anchor="middle" font-weight="650" opacity="0.35">D</text>
+<path d="M114.0,120.0 Q149.5,120.0 185.0,120.0" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#p6b7280)"/>
+<circle cx="210" cy="120" r="23" fill="#F6E6EA" stroke="#8B1538" stroke-width="1.8" opacity="0.35"/>
+<text x="210.0" y="125.2" font-size="15" fill="#8B1538" text-anchor="middle" font-weight="650" opacity="0.35">D</text>
+<path d="M234.0,120.0 Q269.5,120.0 305.0,120.0" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#p6b7280)"/>
+<circle cx="330" cy="120" r="23" fill="#F6E6EA" stroke="#8B1538" stroke-width="1.8" opacity="1"/>
+<text x="330.0" y="125.2" font-size="15" fill="#8B1538" text-anchor="middle" font-weight="650">D</text>
+<polyline points="270.0,12.0 270.0,160.0" fill="none" stroke="#6b7280" stroke-width="1.2" opacity="1" stroke-dasharray="3 4"/>
+<text x="150.0" y="182.7" font-size="13.5" fill="#6b7280" text-anchor="middle">historia: <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">X</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="0.763em" dy="0.367em">0</tspan><tspan font-size="1em" dy="-0.280em">​</tspan>, <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">X</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="0.763em" dy="0.367em">1</tspan><tspan font-size="1em" dy="-0.280em">​</tspan></text>
+<text x="330.0" y="182.7" font-size="13.5" fill="#8B1538" text-anchor="middle" font-weight="650">hoy: <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">X</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="0.763em" dy="0.367em">2</tspan><tspan font-size="1em" dy="-0.280em">​</tspan> = D</text>
+<circle cx="560" cy="50" r="23" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="560.0" y="55.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">F</text>
+<circle cx="560" cy="120" r="23" fill="#F6E6EA" stroke="#8B1538" stroke-width="1.8" opacity="1"/>
+<text x="560.0" y="125.2" font-size="15" fill="#8B1538" text-anchor="middle" font-weight="650">D</text>
+<path d="M355.0,50.0 Q445.0,50.0 535.0,50.0" fill="none" stroke="#1C2B4A" stroke-width="1.6" marker-end="url(#p1C2B4A)"/>
+<path d="M353.9,57.3 Q445.0,85.0 536.1,112.7" fill="none" stroke="#8B1538" stroke-width="1.6" marker-end="url(#p8B1538)"/>
+<path d="M353.9,112.7 Q445.0,85.0 536.1,57.3" fill="none" stroke="#1C2B4A" stroke-width="1.6" marker-end="url(#p1C2B4A)"/>
+<path d="M355.0,120.0 Q445.0,120.0 535.0,120.0" fill="none" stroke="#8B1538" stroke-width="1.6" marker-end="url(#p8B1538)"/>
+<text x="560.0" y="182.7" font-size="13.5" fill="#1a1a2e" text-anchor="middle">mañana: <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">X</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="0.763em" dy="0.367em">3</tspan><tspan font-size="1em" dy="-0.280em">​</tspan></text>
+<text x="596.0" y="54.5" font-size="13" fill="#1C2B4A" text-anchor="start">0,6 con las dos historias</text>
+<text x="596.0" y="124.5" font-size="13" fill="#8B1538" text-anchor="start">0,4 con las dos historias</text></svg>

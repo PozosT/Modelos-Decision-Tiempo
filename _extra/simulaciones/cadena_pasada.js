@@ -2,7 +2,7 @@
 import {generador, num, numCorto, avisarAltura, sortear} from "./comun.js";
 import {CASOS, matrizFerreteria, esValida, validar, pasoDistribucion} from "./cadenas.js";
 import {dibujarGrafo, editorMatriz, COLORES_CLASE} from "./grafo.js";
-import {crearFlujograma} from "./flujograma.js";
+import {seguirCodigo} from "./flujograma.js";
 import {barraSorteo} from "./dibujos.js";
 import {graficoLineas} from "./graficos.js";
 
@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 const VELOCIDADES = [0.7, 1.5, 3, 6, 12, 25];
 
 // ----------------------------------------------------------------------
-// Las dos funciones del cuaderno, como código y como flujograma
+// Las dos funciones del cuaderno, como código y como lista de pasos
 // ----------------------------------------------------------------------
 const CODIGO_TRAY = [
   "def simular_cadena(P, estado_inicial, n_pasos):",
@@ -23,7 +23,7 @@ const CODIGO_TRAY = [
   "        trayectoria.append(siguiente)",
   "    return np.array(trayectoria)",
 ];
-const FLUJO_TRAY = [
+const PASOS_TRAY = [
   {id: "inicio", tipo: "inicio", texto: "simular_cadena(P, estado_inicial, n_pasos)", lineas: [0], formula: "Entran la matriz P, el estado X₀ y el número de pasos"},
   {id: "estados", tipo: "proceso", texto: "estados ← 0, 1, …, m − 1", lineas: [2], formula: "𝒮 = {0, 1, …, m − 1}"},
   {id: "tray", tipo: "proceso", texto: "trayectoria ← [estado inicial]", lineas: [3], formula: "X₀ = estado inicial"},
@@ -44,7 +44,7 @@ const CODIGO_DIST = [
   "        resultado[n] = resultado[n - 1] @ P",
   "    return resultado",
 ];
-const FLUJO_DIST = [
+const PASOS_DIST = [
   {id: "inicio", tipo: "inicio", texto: "distribuciones(P, pi_0, n_pasos)", lineas: [0], formula: "Entran la matriz P, la distribución π(0) y el número de pasos"},
   {id: "ceros", tipo: "proceso", texto: "resultado ← tabla de ceros, una fila por período", lineas: [2], formula: "filas n = 0, …, n_pasos; columnas j ∈ 𝒮"},
   {id: "fila0", tipo: "proceso", texto: "fila 0 ← π(0)", lineas: [3], formula: "π(0)"},
@@ -68,7 +68,7 @@ function leerPasos() { return Math.min(Math.max(Math.round(Number($("pasos").val
 function leerSemilla() { return Math.max(Math.round(Number($("semilla").value) || 1), 1); }
 
 // ----------------------------------------------------------------------
-// Trazas: una entrada por paso del flujograma
+// Trazas: una entrada por paso de la función
 // ----------------------------------------------------------------------
 function trazaTrayectoria() {
   const azar = generador(leerSemilla()), x0 = Number($("inicial").value), N = leerPasos(), t = [];
@@ -116,7 +116,7 @@ function recalcular() {
   pintar();
 }
 function dibujarFlujo() {
-  flujo = crearFlujograma($("flujo"), vista === "tray" ? FLUJO_TRAY : FLUJO_DIST, {codigo: vista === "tray" ? CODIGO_TRAY : CODIGO_DIST, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")});
+  flujo = seguirCodigo(vista === "tray" ? PASOS_TRAY : PASOS_DIST, {codigo: vista === "tray" ? CODIGO_TRAY : CODIGO_DIST, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")});
 }
 
 // ----------------------------------------------------------------------

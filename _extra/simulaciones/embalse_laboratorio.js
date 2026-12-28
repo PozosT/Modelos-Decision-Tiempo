@@ -2,7 +2,7 @@
 import {generador, num, numCorto, avisarAltura} from "./comun.js";
 import {induccionHaciaAtras, evaluarPolitica, modeloEmbalse, politicaMiope, simularEmbalse, valorDelAgua, vectorValido, EMBALSE} from "./mdp.js";
 import {editorVector} from "./grafo.js";
-import {crearFlujograma} from "./flujograma.js";
+import {seguirCodigo} from "./flujograma.js";
 import {barraSorteo, histograma} from "./dibujos.js";
 import {graficoLineas} from "./graficos.js";
 
@@ -42,7 +42,7 @@ const CODIGO_EVAL = [
   "            V[epoca, estado] = retornos[epoca, estado, a] + gamma * continuacion",
   "    return V",
 ];
-const FLUJO = [
+const PASOS = [
   {id: "inicio", tipo: "inicio", texto: "simular_embalse(politica, nivel_inicial, n_sim)", lineas: [0], formula: "Entran la política π<sub>t</sub>(s), el nivel inicial y el número de temporadas; salen el ingreso y el agua vertida de cada una"},
   {id: "ceros", tipo: "proceso", texto: "ingresos ← 0; vertido ← 0", lineas: [1, 2], formula: "un acumulador por temporada"},
   {id: "temporada", tipo: "ciclo", texto: "¿queda temporada k?", lineas: [3], formula: "aquí n_sim = 1: una sola temporada",
@@ -254,7 +254,7 @@ function pintarMuchas() {
 // ----------------------------------------------------------------------
 // Recalcular y controles
 // ----------------------------------------------------------------------
-function armarFlujo() { flujo = crearFlujograma($("flujo"), FLUJO, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")}); }
+function armarFlujo() { flujo = seguirCodigo(PASOS, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")}); }
 function rehacerTemporada() { detener(); traza = armarTraza(); k = 0; pintarPaso(); }
 function pintarTodo() {
   pintarPoliticas();

@@ -2,7 +2,7 @@
 import {generador, num, numCorto, avisarAltura} from "./comun.js";
 import {CASOS, esValida, validar, clasificar, accesiblesDesde, periodoCuaderno, simularCadena, multiplicar, identidad} from "./cadenas.js";
 import {dibujarGrafo, editorMatriz, COLORES_CLASE} from "./grafo.js";
-import {crearFlujograma} from "./flujograma.js";
+import {seguirCodigo} from "./flujograma.js";
 import {graficoLineas} from "./graficos.js";
 
 const $ = (id) => document.getElementById(id);
@@ -26,7 +26,7 @@ const CODIGO_PERIODO = [
   "            mcd = math.gcd(mcd, n)",
   "    return mcd",
 ];
-const FLUJO_PERIODO = [
+const PASOS_PERIODO = [
   {id: "inicio", tipo: "inicio", texto: "periodo(P)", lineas: [0], formula: "Entra la matriz P de una cadena irreducible"},
   {id: "identidad", tipo: "proceso", texto: "potencia ← I", lineas: [2], formula: "P⁰ = I"},
   {id: "cero", tipo: "proceso", texto: "mcd ← 0", lineas: [3], formula: "todavía no hay regresos; mcd(0, n) = n"},
@@ -186,14 +186,14 @@ function pintarPeriodo() {
     `<tr><th>mcd</th>${regresos.map((r) => `<td>${r.d || "—"}</td>`).join("")}</tr></table>` +
     `<div class="narracion" style="min-height:0;margin-top:8px">${claseDeSel.periodo === null ? `${nombres[sel]} no tiene regresos: es un estado de paso y no tiene período.` : `El período de ${nombres[sel]} es ${claseDeSel.periodo}${claseDeSel.periodo === 1 ? ": es aperiódico" : `: solo se vuelve en múltiplos de ${claseDeSel.periodo}`}.`}</div>`;
   $("est-p").addEventListener("change", () => { sel = Number($("est-p").value); pintar(); });
-  // La función del cuaderno, como flujograma
+  // La función del cuaderno, línea por línea
   $("abajo").innerHTML = `<div class="panel" style="margin-bottom:12px"><h2>La función <code>periodo</code> del cuaderno</h2>` +
     `<div class="nota" style="margin-bottom:6px">${clasif.irreducible ? "La cadena es irreducible, así que el período de un estado es el de todos y la función puede mirar toda la diagonal de Pⁿ." : "<b>Cuidado:</b> la función supone una cadena irreducible. Con varias clases mezcla los regresos de todas y su resultado no es el período de ningún estado en particular."} ` +
     `Revisa n = 1, …, |S| porque todo ciclo simple del diagrama tiene a lo sumo |S| pasos.</div>` +
     `<div class="botones" style="margin-bottom:8px"><button id="r-per">Reiniciar</button><button id="a-per">Atrás</button><button id="s-per" class="principal">Adelante</button><button id="f-per">Hasta el final</button></div>` +
     `<div class="puente" id="puente"></div>` +
-    `<div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);margin-bottom:0"><div><div id="flujo"></div></div><div><div id="codigo"></div><div id="diag" style="margin-top:10px"></div></div></div></div>`;
-  flujo = crearFlujograma($("flujo"), FLUJO_PERIODO, {codigo: CODIGO_PERIODO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")});
+    `<div class="fila" style="margin-bottom:0"><div><div id="codigo"></div></div><div><div id="diag"></div></div></div></div>`;
+  flujo = seguirCodigo(PASOS_PERIODO, {codigo: CODIGO_PERIODO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")});
   let extra = "";
   if (t.id === "ciclo") extra = t.sigue ? `n = ${t.n} ≤ ${m}: sí` : `n = ${t.n} > ${m}: no`;
   else if (t.id === "pregunta") extra = t.hay ? `en la diagonal de P<sup>${t.n}</sup> hay positivos: sí` : `la diagonal de P<sup>${t.n}</sup> es toda 0: no`;

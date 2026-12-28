@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="205" viewBox="0 0 760 205" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>Una sola clase cerrada da una distribución estacionaria; dos clases cerradas dan infinitas</title><defs><marker id="p1C2B4A" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1C2B4A"/></marker><marker id="p6b7280" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker><marker id="p8B1538" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8B1538"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><path d="M76.9,58.5 C42.5,42.7 42.5,97.3 74.9,82.5" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<path d="M223.1,58.5 C257.5,42.7 257.5,97.3 225.1,82.5" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<path d="M112.0,57.6 Q150.0,30.0 187.2,57.1" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<path d="M188.0,82.4 Q150.0,110.0 112.8,82.9" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<circle cx="95" cy="70" r="21" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="95.0" y="75.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">F</text>
+<circle cx="205" cy="70" r="21" fill="#F6E6EA" stroke="#8B1538" stroke-width="1.8" opacity="1"/>
+<text x="205.0" y="75.2" font-size="15" fill="#8B1538" text-anchor="middle" font-weight="650">D</text>
+<text x="150.0" y="129.9" font-size="14" fill="#1a1a2e" text-anchor="middle" font-weight="650">una clase</text>
+<text x="150.0" y="154.7" font-size="13.5" fill="#1a1a2e" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">π</tspan>* única y positiva</text>
+<text x="150.0" y="180.9" font-size="14" fill="#1C2B4A" text-anchor="middle">(0,75; 0,25)</text>
+<path d="M351.0,70.0 Q380.0,70.0 408.0,70.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<path d="M418.4,51.9 C402.7,17.5 457.3,17.5 442.6,49.9" fill="none" stroke="#8B1538" stroke-width="1.6" marker-end="url(#p8B1538)"/>
+<text x="430.0" y="21.0" font-size="13" fill="#8B1538" text-anchor="middle">1</text>
+<circle cx="330" cy="70" r="21" fill="#F3F4F6" stroke="#6b7280" stroke-width="1.8" opacity="1"/>
+<text x="330.0" y="75.2" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="650">1</text>
+<circle cx="430" cy="70" r="21" fill="#F6E6EA" stroke="#8B1538" stroke-width="1.8" opacity="1"/>
+<text x="430.0" y="75.2" font-size="15" fill="#8B1538" text-anchor="middle" font-weight="650">2</text>
+<text x="380.0" y="129.9" font-size="14" fill="#1a1a2e" text-anchor="middle" font-weight="650">una clase cerrada</text>
+<text x="380.0" y="154.7" font-size="13.5" fill="#1a1a2e" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">π</tspan>* única, 0 en el transitorio</text>
+<text x="380.0" y="180.9" font-size="14" fill="#8B1538" text-anchor="middle">(0; 1)</text>
+<path d="M604.0,70.0 Q582.5,70.0 562.0,70.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<text x="582.7" y="63.5" font-size="13" fill="#6b7280" text-anchor="middle">0,5</text>
+<path d="M646.0,70.0 Q667.5,70.0 688.0,70.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<text x="667.2" y="63.5" font-size="13" fill="#6b7280" text-anchor="middle">0,5</text>
+<path d="M528.5,51.9 C512.7,17.5 567.3,17.5 552.5,49.9" fill="none" stroke="#1C2B4A" stroke-width="1.6" marker-end="url(#p1C2B4A)"/>
+<text x="540.0" y="21.0" font-size="13" fill="#1C2B4A" text-anchor="middle">1</text>
+<path d="M698.5,51.9 C682.7,17.5 737.3,17.5 722.5,49.9" fill="none" stroke="#8B1538" stroke-width="1.6" marker-end="url(#p8B1538)"/>
+<text x="710.0" y="21.0" font-size="13" fill="#8B1538" text-anchor="middle">1</text>
+<circle cx="540" cy="70" r="21" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="540.0" y="75.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">2</text>
+<circle cx="625" cy="70" r="21" fill="#F3F4F6" stroke="#6b7280" stroke-width="1.8" opacity="1"/>
+<text x="625.0" y="75.2" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="650">1</text>
+<circle cx="710" cy="70" r="21" fill="#F6E6EA" stroke="#8B1538" stroke-width="1.8" opacity="1"/>
+<text x="710.0" y="75.2" font-size="15" fill="#8B1538" text-anchor="middle" font-weight="650">3</text>
+<text x="625.0" y="129.9" font-size="14" fill="#1a1a2e" text-anchor="middle" font-weight="650">dos clases cerradas</text>
+<text x="625.0" y="154.7" font-size="13.5" fill="#1a1a2e" text-anchor="middle">infinitas</text>
+<text x="625.0" y="180.9" font-size="14" fill="#A9852B" text-anchor="middle">(0; <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">a</tspan>; 1 − <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">a</tspan>), 0 ≤ <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">a</tspan> ≤ 1</text>
+<polyline points="265.0,15.0 265.0,190.0" fill="none" stroke="#d9dbe3" stroke-width="1.2" opacity="1"/>
+<polyline points="495.0,15.0 495.0,190.0" fill="none" stroke="#d9dbe3" stroke-width="1.2" opacity="1"/></svg>

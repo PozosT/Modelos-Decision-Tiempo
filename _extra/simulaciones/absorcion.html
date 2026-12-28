@@ -45,7 +45,7 @@
       <button id="reiniciar">Reiniciar</button><button id="atras">Atrás</button><button id="adelante" class="principal">Adelante</button><button id="reproducir">Reproducir</button>
     </div>
     <div class="segmentado" role="group" aria-label="Tamaño del paso">
-      <button id="por-linea" aria-pressed="true">Por paso del flujograma</button>
+      <button id="por-linea" aria-pressed="true">Por línea de código</button>
       <button id="por-periodo" aria-pressed="false">Por ronda</button>
     </div>
     <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="2"></div>
@@ -53,7 +53,7 @@
     <div class="botones"><button id="otra">Otra partida</button></div>
   </div>
   <div class="puente" id="puente"></div>
-  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:8px">
+  <div class="fila" style="grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); margin-bottom:8px">
     <div>
       <div class="indicadores">
         <div class="indicador"><div class="nombre" id="i-n-nombre">Rondas</div><div class="cifra" id="i-n"></div><div class="detalle" id="i-n-det"></div></div>
@@ -64,9 +64,8 @@
       <div style="overflow-x:auto"><div id="visitas-partida"></div></div>
       <div class="narracion" id="narracion"></div>
     </div>
-    <div><div id="flujo"></div></div>
+    <div><div id="codigo"></div></div>
   </div>
-  <div id="codigo"></div>
 </div>
 
 <div class="panel" style="margin-bottom:12px">
@@ -92,8 +91,7 @@
     <button id="reiniciar-a">Reiniciar</button><button id="atras-a">Atrás</button><button id="adelante-a" class="principal">Adelante</button><button id="reproducir-a">Reproducir</button>
   </div>
   <div class="puente" id="puente-a"></div>
-  <div class="fila" style="grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); margin-bottom:8px">
-    <div><div id="flujo-a"></div></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr); margin-bottom:8px">
     <div><div style="overflow-x:auto"><div id="calculos"></div></div><div class="narracion" id="narracion-a"></div></div>
   </div>
   <div id="bloque-serie" style="margin-bottom:8px">

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="215" viewBox="0 0 760 215" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>Un pasillo de tres casillas: con un bono por avanzar, dar una vuelta paga más que ir directo</title><defs><marker id="p6b7280" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker><marker id="pA9852B" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A9852B"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="38.0" y="66.0" width="64.0" height="48.0" rx="5" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.4"/>
+<text x="70.0" y="95.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle" font-weight="650">1</text>
+<rect x="168.0" y="66.0" width="64.0" height="48.0" rx="5" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.4"/>
+<text x="200.0" y="95.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle" font-weight="650">2</text>
+<rect x="298.0" y="66.0" width="64.0" height="48.0" rx="5" fill="#E5F1E9" stroke="#1b7a3c" stroke-width="1.4"/>
+<text x="330.0" y="85.7" font-size="14.5" fill="#1a1a2e" text-anchor="middle" font-weight="650">3</text>
+<text x="330.0" y="104.5" font-size="14.5" fill="#1a1a2e" text-anchor="middle" font-weight="650">meta</text>
+<path d="M103.0,80.0 Q135.0,80.0 167.0,80.0" fill="none" stroke="#A9852B" stroke-width="1.6" marker-end="url(#pA9852B)"/>
+<text x="135.0" y="74.1" font-size="14.5" fill="#A9852B" text-anchor="middle">+1</text>
+<path d="M233.0,80.0 Q265.0,80.0 297.0,80.0" fill="none" stroke="#A9852B" stroke-width="1.6" marker-end="url(#pA9852B)"/>
+<text x="265.0" y="74.1" font-size="14.5" fill="#A9852B" text-anchor="middle">+1</text>
+<path d="M167.0,102.0 Q135.0,102.0 103.0,102.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<text x="135.0" y="117.9" font-size="14" fill="#6b7280" text-anchor="middle">0</text>
+<text x="200.0" y="164.7" font-size="13.5" fill="#6b7280" text-anchor="middle">avanzar da un bono de 1; retroceder no cuesta;</text>
+<text x="200.0" y="182.3" font-size="13.5" fill="#6b7280" text-anchor="middle">llegar a la meta da 10</text>
+<text x="415.0" y="49.1" font-size="14.5" fill="#1C2B4A" text-anchor="start" font-weight="650">1 → 2 → 3</text>
+<text x="415.0" y="73.9" font-size="14" fill="#1a1a2e" text-anchor="start">10 + 1 + 1</text>
+<rect x="640.0" y="37.0" width="70.0" height="40.0" rx="5" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.4"/>
+<text x="675.0" y="63.0" font-size="17" fill="#1a1a2e" text-anchor="middle" font-weight="650">12</text>
+<text x="415.0" y="114.1" font-size="14.5" fill="#8B1538" text-anchor="start" font-weight="650">1 → 2 → 1 → 2 → 3</text>
+<text x="415.0" y="138.9" font-size="14" fill="#1a1a2e" text-anchor="start">10 + 1 + 0 + 1 + 1</text>
+<rect x="640.0" y="102.0" width="70.0" height="40.0" rx="5" fill="#F6E6EA" stroke="#8B1538" stroke-width="1.4"/>
+<text x="675.0" y="128.0" font-size="17" fill="#1a1a2e" text-anchor="middle" font-weight="650">13</text>
+<text x="560.0" y="182.7" font-size="13.5" fill="#8B1538" text-anchor="middle">cada vuelta suma 1 y conviene aplazar la llegada</text></svg>

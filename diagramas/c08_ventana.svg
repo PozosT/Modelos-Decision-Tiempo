@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="200" viewBox="0 0 760 200" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>La bicicleta mala con ventana de una y de dos semanas: con la segunda semana a la vista, conviene reparar</title><defs><marker id="p1b7a3c" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7a3c"/></marker><marker id="p6b7280" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><text x="190.0" y="25.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle" font-weight="650">ventana <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">H</tspan> = 1, <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">ĝ</tspan> = 0</text>
+<circle cx="46" cy="92" r="24" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="46.0" y="97.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">M</text>
+<rect x="130.0" y="48.0" width="232.0" height="36.0" rx="5" fill="#E5F1E9" stroke="#1b7a3c" stroke-width="1.4"/>
+<text x="246.0" y="71.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle" font-weight="650">usar: 1 + 0,5 · 0 = 1</text>
+<rect x="130.0" y="102.0" width="232.0" height="36.0" rx="5" fill="#F3F4F6" stroke="#6b7280" stroke-width="1.4"/>
+<text x="246.0" y="125.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle">reparar: −8 + 0,5 · 0 = −8</text>
+<path d="M70.0,84.0 Q98.0,76.0 126.0,68.0" fill="none" stroke="#1b7a3c" stroke-width="2.6" marker-end="url(#p1b7a3c)"/>
+<path d="M70.0,100.0 Q98.0,109.0 126.0,118.0" fill="none" stroke="#6b7280" stroke-width="1.4" marker-end="url(#p6b7280)"/>
+<text x="190.0" y="166.7" font-size="13.5" fill="#6b7280" text-anchor="middle">valor de la semana siguiente: <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">W</tspan> = (0; 0)</text>
+<text x="190.0" y="188.9" font-size="14" fill="#8B1538" text-anchor="middle">no repara: pierde 6 desde M</text>
+<text x="570.0" y="25.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle" font-weight="650">ventana <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">H</tspan> = 2, <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">ĝ</tspan> = 0</text>
+<circle cx="426" cy="92" r="24" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="426.0" y="97.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">M</text>
+<rect x="510.0" y="48.0" width="232.0" height="36.0" rx="5" fill="#F3F4F6" stroke="#6b7280" stroke-width="1.4"/>
+<text x="626.0" y="71.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle">usar: 1 + 0,5 · 1 = 1,5</text>
+<rect x="510.0" y="102.0" width="232.0" height="36.0" rx="5" fill="#E5F1E9" stroke="#1b7a3c" stroke-width="1.4"/>
+<text x="626.0" y="125.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle" font-weight="650">reparar: −8 + 0,5 · 22 = 3</text>
+<path d="M450.0,84.0 Q478.0,76.0 506.0,68.0" fill="none" stroke="#6b7280" stroke-width="1.4" marker-end="url(#p6b7280)"/>
+<path d="M450.0,100.0 Q478.0,109.0 506.0,118.0" fill="none" stroke="#1b7a3c" stroke-width="2.6" marker-end="url(#p1b7a3c)"/>
+<text x="570.0" y="166.7" font-size="13.5" fill="#6b7280" text-anchor="middle">valor de la semana siguiente: <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">W</tspan> = (22; 1)</text>
+<text x="570.0" y="188.9" font-size="14" fill="#1b7a3c" text-anchor="middle">repara, como la óptima</text>
+<polyline points="380.0,12.0 380.0,190.0" fill="none" stroke="#d9dbe3" stroke-width="1.2" opacity="1"/></svg>

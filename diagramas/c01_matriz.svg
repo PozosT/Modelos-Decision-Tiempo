@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="200" viewBox="0 0 760 200" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>El diagrama de transición de la impresora y su matriz: cada fila son las flechas que salen de un estado</title><defs><marker id="p1C2B4A" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1C2B4A"/></marker><marker id="p8B1538" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8B1538"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><path d="M87.6,80.7 C45.0,61.2 45.0,128.8 85.6,110.3" fill="none" stroke="#1C2B4A" stroke-width="1.6" marker-end="url(#p1C2B4A)"/>
+<text x="48.9" y="99.5" font-size="13" fill="#1C2B4A" text-anchor="end">0,8</text>
+<path d="M302.4,80.7 C345.0,61.2 345.0,128.8 304.4,110.3" fill="none" stroke="#8B1538" stroke-width="1.6" marker-end="url(#p8B1538)"/>
+<text x="341.1" y="99.5" font-size="13" fill="#8B1538" text-anchor="start">0,4</text>
+<path d="M133.5,83.9 Q195.0,55.0 255.6,83.5" fill="none" stroke="#1C2B4A" stroke-width="1.6" marker-end="url(#p1C2B4A)"/>
+<text x="194.8" y="62.9" font-size="13" fill="#1C2B4A" text-anchor="middle">0,2</text>
+<path d="M256.5,106.1 Q195.0,135.0 134.4,106.5" fill="none" stroke="#8B1538" stroke-width="1.6" marker-end="url(#p8B1538)"/>
+<text x="195.2" y="136.2" font-size="13" fill="#8B1538" text-anchor="middle">0,6</text>
+<circle cx="110" cy="95" r="26" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="110.0" y="100.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">F</text>
+<circle cx="280" cy="95" r="26" fill="#F6E6EA" stroke="#8B1538" stroke-width="1.8" opacity="1"/>
+<text x="280.0" y="100.2" font-size="15" fill="#8B1538" text-anchor="middle" font-weight="650">D</text>
+<text x="400.0" y="104.1" font-size="26" fill="#6b7280" text-anchor="middle">⟷</text>
+<text x="470.0" y="110.0" font-size="17" fill="#1a1a2e" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">P</tspan> =</text>
+<rect x="530.0" y="70.0" width="58.0" height="34.0" fill="#E8EDF5" opacity="1"/>
+<rect x="588.0" y="70.0" width="58.0" height="34.0" fill="#E8EDF5" opacity="1"/>
+<rect x="530.0" y="104.0" width="58.0" height="34.0" fill="#F6E6EA" opacity="1"/>
+<rect x="588.0" y="104.0" width="58.0" height="34.0" fill="#F6E6EA" opacity="1"/>
+<text x="559.0" y="92.6" font-size="16" fill="#1C2B4A" text-anchor="middle">0,8</text>
+<text x="617.0" y="92.6" font-size="16" fill="#1C2B4A" text-anchor="middle">0,2</text>
+<text x="559.0" y="126.6" font-size="16" fill="#8B1538" text-anchor="middle">0,6</text>
+<text x="617.0" y="126.6" font-size="16" fill="#8B1538" text-anchor="middle">0,4</text>
+<text x="518.0" y="92.2" font-size="15" fill="#6b7280" text-anchor="end">F</text>
+<text x="518.0" y="126.2" font-size="15" fill="#6b7280" text-anchor="end">D</text>
+<text x="559.0" y="64.2" font-size="15" fill="#6b7280" text-anchor="middle">F</text>
+<text x="617.0" y="64.2" font-size="15" fill="#6b7280" text-anchor="middle">D</text>
+<path d="M532.0,70.0 Q523.0,104.0 532.0,138.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<path d="M644.0,70.0 Q653.0,104.0 644.0,138.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<text x="656.0" y="91.5" font-size="13" fill="#1C2B4A" text-anchor="start">suma 1</text>
+<text x="656.0" y="125.5" font-size="13" fill="#8B1538" text-anchor="start">suma 1</text>
+<text x="588.0" y="169.6" font-size="13" fill="#6b7280" text-anchor="middle">columna: estado de mañana</text>
+<text x="588.0" y="36.5" font-size="13" fill="#6b7280" text-anchor="middle">fila: estado de hoy</text>
+<text x="195.0" y="184.6" font-size="13" fill="#6b7280" text-anchor="middle">flechas: probabilidades de un día al siguiente</text></svg>

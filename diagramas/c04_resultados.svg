@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="250" viewBox="0 0 760 250" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>De la fila de V en la matriz fundamental salen el tiempo, el destino y el costo del trámite</title><defs><marker id="p1C2B4A" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1C2B4A"/></marker><marker id="p1b7a3c" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7a3c"/></marker><marker id="pA9852B" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A9852B"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><text x="110.0" y="74.9" font-size="14" fill="#1b7a3c" text-anchor="middle" font-weight="650">fila de V en <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">N</tspan></text>
+<rect x="50.0" y="98.0" width="62.0" height="38.0" fill="#E5F1E9" opacity="1"/>
+<rect x="112.0" y="98.0" width="62.0" height="38.0" fill="#E5F1E9" opacity="1"/>
+<text x="81.0" y="122.6" font-size="16" fill="#1b7a3c" text-anchor="middle">1,25</text>
+<text x="143.0" y="122.6" font-size="16" fill="#1b7a3c" text-anchor="middle">0,5</text>
+<path d="M52.0,98.0 Q43.0,117.0 52.0,136.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<path d="M172.0,98.0 Q181.0,117.0 172.0,136.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<text x="81.0" y="154.4" font-size="12.5" fill="#6b7280" text-anchor="middle">visitas a V</text>
+<text x="150.0" y="154.4" font-size="12.5" fill="#6b7280" text-anchor="middle">a C</text>
+<path d="M190.0,117.0 Q229.0,81.5 268.0,46.0" fill="none" stroke="#1C2B4A" stroke-width="1.6" marker-end="url(#p1C2B4A)"/>
+<text x="280.0" y="30.7" font-size="13.5" fill="#6b7280" text-anchor="start">tiempo: se suman</text>
+<rect x="280.0" y="38.0" width="330.0" height="34.0" rx="5" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.4"/>
+<text x="445.0" y="60.2" font-size="15" fill="#1a1a2e" text-anchor="middle">1,25 + 0,5 = 1,75 días</text>
+<path d="M190.0,117.0 Q229.0,120.5 268.0,124.0" fill="none" stroke="#1b7a3c" stroke-width="1.6" marker-end="url(#p1b7a3c)"/>
+<text x="280.0" y="108.7" font-size="13.5" fill="#6b7280" text-anchor="start">destino: por la columna de la matriz <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">R</tspan></text>
+<rect x="280.0" y="116.0" width="330.0" height="34.0" rx="5" fill="#E5F1E9" stroke="#1b7a3c" stroke-width="1.4"/>
+<text x="445.0" y="138.2" font-size="15" fill="#1a1a2e" text-anchor="middle">aprobado 1,25 · 0,5 + 0,5 · 0,3 = 0,775</text>
+<path d="M190.0,117.0 Q229.0,159.5 268.0,202.0" fill="none" stroke="#A9852B" stroke-width="1.6" marker-end="url(#pA9852B)"/>
+<text x="280.0" y="186.7" font-size="13.5" fill="#6b7280" text-anchor="start">costo: por el costo de cada día</text>
+<rect x="280.0" y="194.0" width="330.0" height="34.0" rx="5" fill="#FBF4DF" stroke="#A9852B" stroke-width="1.4"/>
+<text x="445.0" y="216.2" font-size="15" fill="#1a1a2e" text-anchor="middle">1,25 · 20 + 0,5 · 10 = 30</text>
+<text x="622.0" y="60.6" font-size="16" fill="#1C2B4A" text-anchor="start"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">N</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">1</tspan></text>
+<text x="622.0" y="138.6" font-size="16" fill="#1b7a3c" text-anchor="start"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">NR</tspan></text>
+<text x="622.0" y="216.6" font-size="16" fill="#A9852B" text-anchor="start"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">Nc</tspan></text></svg>

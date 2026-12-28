@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="205" viewBox="0 0 760 205" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>Una actualización de Double Q-learning: la tabla A escoge la decisión de mañana y la tabla B la califica</title><defs><marker id="p1C2B4A" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1C2B4A"/></marker><marker id="p6b7280" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker><marker id="pA9852B" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A9852B"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><circle cx="38" cy="95" r="22" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="38.0" y="100.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">B</text>
+<path d="M60.0,95.0 Q96.0,95.0 132.0,95.0" fill="none" stroke="#A9852B" stroke-width="1.6" marker-end="url(#pA9852B)"/>
+<text x="96.0" y="89.1" font-size="14.5" fill="#A9852B" text-anchor="middle">22</text>
+<circle cx="156" cy="95" r="22" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="156.0" y="100.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">M</text>
+<text x="96.0" y="138.6" font-size="13" fill="#6b7280" text-anchor="middle">transición</text>
+<path d="M176.4,86.6 Q212.0,72.0 268.0,49.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<text x="309.0" y="22.4" font-size="12.5" fill="#6b7280" text-anchor="middle">usar</text>
+<text x="371.0" y="22.4" font-size="12.5" fill="#6b7280" text-anchor="middle">reparar</text>
+<rect x="340.0" y="32.0" width="62.0" height="34.0" fill="#E8EDF5" opacity="1"/>
+<text x="309.0" y="54.6" font-size="16" fill="#1a1a2e" text-anchor="middle">4</text>
+<text x="371.0" y="54.6" font-size="16" fill="#1C2B4A" text-anchor="middle">6</text>
+<text x="340.0" y="84.9" font-size="14" fill="#1C2B4A" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">Q</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="0.763em" dy="0.367em">A</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em" dy="-0.264em">(</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">M</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">, ·)</tspan></text>
+<path d="M176.5,103.0 Q212.0,117.0 268.0,139.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<text x="309.0" y="112.4" font-size="12.5" fill="#6b7280" text-anchor="middle">usar</text>
+<text x="371.0" y="112.4" font-size="12.5" fill="#6b7280" text-anchor="middle">reparar</text>
+<rect x="340.0" y="122.0" width="62.0" height="34.0" fill="#FBF4DF" opacity="1"/>
+<text x="309.0" y="144.6" font-size="16" fill="#1a1a2e" text-anchor="middle">5</text>
+<text x="371.0" y="144.6" font-size="16" fill="#A9852B" text-anchor="middle">3</text>
+<text x="340.0" y="174.9" font-size="14" fill="#A9852B" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">Q</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="0.763em" dy="0.367em">B</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em" dy="-0.264em">(</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">M</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">, ·)</tspan></text>
+<path d="M406.0,49.0 Q422.0,49.0 438.0,49.0" fill="none" stroke="#1C2B4A" stroke-width="1.6" marker-end="url(#p1C2B4A)"/>
+<rect x="444.0" y="30.0" width="130.0" height="38.0" rx="5" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.4"/>
+<text x="509.0" y="53.7" font-size="13.5" fill="#1a1a2e" text-anchor="middle">A escoge reparar</text>
+<path d="M406.0,139.0 Q422.0,139.0 438.0,139.0" fill="none" stroke="#A9852B" stroke-width="1.6" marker-end="url(#pA9852B)"/>
+<rect x="444.0" y="120.0" width="130.0" height="38.0" rx="5" fill="#FBF4DF" stroke="#A9852B" stroke-width="1.4"/>
+<text x="509.0" y="143.7" font-size="13.5" fill="#1a1a2e" text-anchor="middle">B dice: vale 3</text>
+<path d="M509.0,70.0 Q509.0,93.5 509.0,117.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<path d="M576.0,139.0 Q587.0,139.0 598.0,139.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<rect x="602.0" y="98.0" width="152.0" height="74.0" rx="5" fill="#E5F1E9" stroke="#1b7a3c" stroke-width="1.4"/>
+<text x="678.0" y="121.7" font-size="14" fill="#1a1a2e" text-anchor="middle">objetivo</text>
+<text x="678.0" y="139.9" font-size="14" fill="#1a1a2e" text-anchor="middle">22 + 0,5 · 3 = 23,5</text>
+<text x="678.0" y="158.1" font-size="14" fill="#1a1a2e" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">Q</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="0.763em" dy="0.367em">A</tspan><tspan font-size="1em" dy="-0.280em">​</tspan>: 20 → 21,75</text>
+<text x="678.0" y="50.7" font-size="13.5" fill="#8B1538" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">Q</tspan>-learning usaría 6:</text>
+<text x="678.0" y="68.3" font-size="13.5" fill="#8B1538" text-anchor="middle">20 → 22,5</text></svg>

@@ -2,7 +2,7 @@
 import {generador, fuenteUniformes, intervalos, num, numCorto, numP, avisarAltura} from "./comun.js";
 import {GAMMA, PROB_DEMANDA, U_LIBRO_F, demandaDe, pasoTD, trazaMCTruncado, valorExactoFerreteria, errorRMS} from "./mc_td.js";
 import {graficoLineas} from "./graficos.js";
-import {crearFlujograma} from "./flujograma.js";
+import {seguirCodigo} from "./flujograma.js";
 import {barraSorteo} from "./dibujos.js";
 
 const $ = (id) => document.getElementById(id);
@@ -33,7 +33,7 @@ const CODIGO = [
   "            historia.append(V.copy())",
   "    return V, np.array(historia)",
 ];
-const FLUJO = [
+const PASOS = [
   {id: "inicio", tipo: "inicio", texto: "td0(demandas, alfa, V_inicial, estado_inicial)", lineas: [7], formula: "Entran las demandas de cada día, el paso α y el valor inicial V<sub>0</sub>; sale V̂"},
   {id: "inicial", tipo: "proceso", texto: "V ← V_inicial en los 4 estados; estado ← estado_inicial", lineas: [8, 9, 10], formula: "V̂(s) = V<sub>0</sub> para s = 0, 1, 2, 3; s<sub>0</sub> = 0"},
   {id: "ciclo", tipo: "ciclo", texto: "¿queda algún día t?", lineas: [11], formula: "t = 0, 1, 2, …",
@@ -50,7 +50,7 @@ const FLUJO = [
   {id: "fin", tipo: "fin", texto: "devolver V e historia", lineas: [18], formula: "V̂ después de todos los días"},
 ];
 let flujo = null;
-const armarFlujo = () => { flujo = crearFlujograma($("flujo"), FLUJO, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")}); };
+const armarFlujo = () => { flujo = seguirCodigo(PASOS, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")}); };
 
 let libro = true, porFase = true, reloj = null;
 let par = null, dias = [], mc = [], exacto = [], errTD = [], errMC = [];

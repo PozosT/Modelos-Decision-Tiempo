@@ -3,7 +3,7 @@ import {generador, num, numCorto, numP, avisarAltura} from "./comun.js";
 import {GAMMA, PRECIOS, P_PRECIO, ESTADOS_B, NOMBRES_B, ACCIONES_B, RETORNOS_B, MATRICES_B, MOVIMIENTOS, indiceB,
   ventanaRodante, terminalKappa, iteracionValor, evaluarPolitica, caminoBateria} from "./hr_rollout.js";
 import {graficoLineas} from "./graficos.js";
-import {crearFlujograma} from "./flujograma.js";
+import {seguirCodigo} from "./flujograma.js";
 import {barraSorteo} from "./dibujos.js";
 
 const $ = (id) => document.getElementById(id);
@@ -38,7 +38,7 @@ const CODIGO = [
   "    politica, _ = codiciosa(matrices, retornos, gamma, W)",
   "    return politica",
 ];
-const FLUJO = [
+const PASOS = [
   {id: "inicio", tipo: "inicio", texto: "horizonte_rodante(matrices, retornos, gamma, terminal, H)", lineas: [18], formula: "Entran el modelo de la batería, el valor terminal ĝ y la ventana H; sale la decisión de cada estado"},
   {id: "terminal", tipo: "proceso", texto: "W ← terminal", lineas: [20], formula: "W<sub>H</sub> = ĝ: lo que vale la carga que queda al final de la ventana"},
   {id: "ventana", tipo: "ciclo", texto: "¿faltan horas de la ventana? (k < H − 1)", lineas: [21], formula: "se baja de W<sub>H</sub> a W<sub>1</sub>, H − 1 veces",
@@ -50,7 +50,7 @@ const FLUJO = [
   {id: "fin", tipo: "fin", texto: "devolver politica", lineas: [25], formula: "de toda la ventana solo se usa la primera decisión"},
 ];
 let flujo = null;
-const armarFlujo = () => { flujo = crearFlujograma($("flujo"), FLUJO, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")}); };
+const armarFlujo = () => { flujo = seguirCodigo(PASOS, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")}); };
 const OPT = iteracionValor(MATRICES_B, RETORNOS_B, GAMMA);
 
 let par = null, ventana = null, Vrh = null, camino = [], caminoOpt = [], porFase = true, reloj = null;

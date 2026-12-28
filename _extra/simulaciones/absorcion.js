@@ -3,7 +3,7 @@ import {generador, num, numCorto, avisarAltura, sortear} from "./comun.js";
 import {esValida, validar, matrizRuina, formaCanonica, matrizCanonica, analisisAbsorbente, sobrevivencia, sumasParciales,
   jugar, simularPieza, LINEA, lineaConLimite} from "./cadenas.js";
 import {dibujarGrafo, editorMatriz, COLORES_CLASE} from "./grafo.js";
-import {crearFlujograma} from "./flujograma.js";
+import {seguirCodigo} from "./flujograma.js";
 import {barraSorteo} from "./dibujos.js";
 import {graficoLineas, graficoBarras} from "./graficos.js";
 
@@ -16,7 +16,7 @@ const RELLENO_ABS = "#f8c9b1", RELLENO = "#eef3fb";
 const TINTE = {Q: "#eef3fb", R: "#fdeee6", cero: "#f6f7f9", I: "#e8f4ee"};
 
 // ----------------------------------------------------------------------
-// Las funciones del cuaderno, como código y como flujograma
+// Las funciones del cuaderno, como código y como lista de pasos
 // ----------------------------------------------------------------------
 const CODIGO_JUGAR = [
   "def jugar(capital, meta, p):",
@@ -30,7 +30,7 @@ const CODIGO_JUGAR = [
   "        rondas += 1",
   "    return capital == meta, rondas",
 ];
-const FLUJO_JUGAR = [
+const PASOS_JUGAR = [
   {id: "inicio", tipo: "inicio", texto: "jugar(capital, meta, p)", lineas: [0], formula: "Entran el capital inicial i, la meta G y p; salen si llegó a G y T, el número de rondas"},
   {id: "cero", tipo: "proceso", texto: "rondas ← 0", lineas: [2], formula: "T se cuenta desde 0"},
   {id: "ciclo", tipo: "ciclo", texto: "¿0 < capital < meta?", lineas: [3], formula: "mientras X<sub>n</sub> sea un estado transitorio, 1, …, G − 1",
@@ -54,7 +54,7 @@ const CODIGO_PIEZA = [
   "        operaciones += 1",
   "    return estado - k, operaciones",
 ];
-const FLUJO_PIEZA = [
+const PASOS_PIEZA = [
   {id: "inicio", tipo: "inicio", texto: "simular_pieza(Q, R, inicio)", lineas: [0], formula: "Entran Q y R de la forma canónica y la posición del transitorio de partida; salen el absorbente final y T"},
   {id: "k", tipo: "proceso", texto: "k ← número de transitorios", lineas: [2], formula: "en la forma canónica, los estados 0, …, k − 1 son transitorios y los siguientes, absorbentes"},
   {id: "estado", tipo: "proceso", texto: "estado ← inicio", lineas: [3], formula: "X<sub>0</sub> = i"},
@@ -80,7 +80,7 @@ const CODIGO_A = [
   "        resultado[\"g\"] = N @ costos",
   "    return resultado",
 ];
-const FLUJO_A = [
+const PASOS_A = [
   {id: "inicio", tipo: "inicio", texto: "analisis_absorbente(Q, R, costos)", lineas: [0], formula: "Entran Q, R y, si se quiere, el costo de cada transitorio por período"},
   {id: "k", tipo: "proceso", texto: "k ← número de transitorios", lineas: [2], formula: "k = |𝒯|, el tamaño de Q"},
   {id: "iq", tipo: "proceso", texto: "armar I − Q", lineas: [3], formula: "unos en la diagonal menos las probabilidades entre transitorios"},
@@ -524,12 +524,12 @@ function reproducirA() {
 // ----------------------------------------------------------------------
 function dibujarFlujos() {
   const ruinaC = esRuina();
-  flujo = crearFlujograma($("flujo"), ruinaC ? FLUJO_JUGAR : FLUJO_PIEZA, {codigo: ruinaC ? CODIGO_JUGAR : CODIGO_PIEZA, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")});
-  flujoA = crearFlujograma($("flujo-a"), FLUJO_A, {codigo: CODIGO_A, contenedorCodigo: $("codigo-a"), contenedorPuente: $("puente-a")});
+  flujo = seguirCodigo(ruinaC ? PASOS_JUGAR : PASOS_PIEZA, {codigo: ruinaC ? CODIGO_JUGAR : CODIGO_PIEZA, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")});
+  flujoA = seguirCodigo(PASOS_A, {codigo: CODIGO_A, contenedorCodigo: $("codigo-a"), contenedorPuente: $("puente-a")});
 }
 function rehacerPartida() { detener(); traza = esRuina() ? trazaJugar() : trazaPieza(); k = 0; pintarPartida(); }
 const IDS = ["reiniciar", "atras", "adelante", "reproducir", "semilla", "otra", "partidas", "semilla-partidas", "otra-partidas", "reiniciar-a", "atras-a", "adelante-a", "reproducir-a", "inicio"];
-const ZONAS = ["grafo-partida", "detalle", "visitas-partida", "narracion", "puente", "flujo", "codigo", "g-visitas", "g-final", "g-duracion", "tabla-partidas", "nota-partidas", "codigo-partidas", "calculos", "narracion-a", "puente-a", "flujo-a", "codigo-a", "g-serie", "nota-serie"];
+const ZONAS = ["grafo-partida", "detalle", "visitas-partida", "narracion", "puente", "codigo", "g-visitas", "g-final", "g-duracion", "tabla-partidas", "nota-partidas", "codigo-partidas", "calculos", "narracion-a", "puente-a", "flujo-a", "codigo-a", "g-serie", "nota-serie"];
 function recalcular() {
   detener(); detenerA();
   valida = esValida(P);

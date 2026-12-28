@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="215" viewBox="0 0 760 215" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>Balance de flujos: a la izquierda, entre los dos estados de la impresora; a la derecha, el corte de una cadena de nacimiento y muerte</title><defs><marker id="p1C2B4A" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1C2B4A"/></marker><marker id="p8B1538" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8B1538"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><path d="M102.6,72.2 Q165.0,37.0 226.5,71.7" fill="none" stroke="#1C2B4A" stroke-width="2.6" marker-end="url(#p1C2B4A)"/>
+<text x="164.8" y="48.0" font-size="13" fill="#1C2B4A" text-anchor="middle">0,75 · 0,2 = 0,15</text>
+<path d="M227.4,97.8 Q165.0,133.0 103.5,98.3" fill="none" stroke="#8B1538" stroke-width="2.6" marker-end="url(#p8B1538)"/>
+<text x="165.2" y="131.1" font-size="13" fill="#8B1538" text-anchor="middle">0,25 · 0,6 = 0,15</text>
+<circle cx="80" cy="85" r="26" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="80.0" y="90.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">F</text>
+<circle cx="250" cy="85" r="26" fill="#F6E6EA" stroke="#8B1538" stroke-width="1.8" opacity="1"/>
+<text x="250.0" y="90.2" font-size="15" fill="#8B1538" text-anchor="middle" font-weight="650">D</text>
+<text x="165.0" y="176.7" font-size="13.5" fill="#1a1a2e" text-anchor="middle">lo que sale de F es lo que vuelve de D</text>
+<text x="165.0" y="198.6" font-size="13" fill="#6b7280" text-anchor="middle">(no se dibujan los lazos)</text>
+<polyline points="345.0,15.0 345.0,200.0" fill="none" stroke="#d9dbe3" stroke-width="1.2" opacity="1"/>
+<path d="M439.6,75.1 Q487.5,51.0 534.5,74.7" fill="none" stroke="#1C2B4A" stroke-width="1.6" marker-end="url(#p1C2B4A)"/>
+<text x="508.1" y="58.7" font-size="13" fill="#1C2B4A" text-anchor="middle">0,4</text>
+<path d="M535.4,94.9 Q487.5,119.0 440.5,95.3" fill="none" stroke="#8B1538" stroke-width="1.6" marker-end="url(#p8B1538)"/>
+<text x="466.9" y="120.4" font-size="13" fill="#8B1538" text-anchor="middle">0,2</text>
+<path d="M574.6,75.1 Q622.5,51.0 669.5,74.7" fill="none" stroke="#1C2B4A" stroke-width="1.6" marker-end="url(#p1C2B4A)"/>
+<text x="643.1" y="58.7" font-size="13" fill="#1C2B4A" text-anchor="middle">0,2</text>
+<path d="M670.4,94.9 Q622.5,119.0 575.5,95.3" fill="none" stroke="#8B1538" stroke-width="1.6" marker-end="url(#p8B1538)"/>
+<text x="601.9" y="120.4" font-size="13" fill="#8B1538" text-anchor="middle">0,4</text>
+<circle cx="420" cy="85" r="22" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="420.0" y="90.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">0</text>
+<text x="420.0" y="146.7" font-size="13.5" fill="#1a1a2e" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">π</tspan>*<tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="0.763em" dy="0.367em">0</tspan><tspan font-size="1em" dy="-0.280em">​</tspan> = 0,25</text>
+<circle cx="555" cy="85" r="22" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="555.0" y="90.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">1</text>
+<text x="555.0" y="146.7" font-size="13.5" fill="#1a1a2e" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">π</tspan>*<tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="0.763em" dy="0.367em">1</tspan><tspan font-size="1em" dy="-0.280em">​</tspan> = 0,50</text>
+<circle cx="690" cy="85" r="22" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="690.0" y="90.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">2</text>
+<text x="690.0" y="146.7" font-size="13.5" fill="#1a1a2e" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">π</tspan>*<tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="0.763em" dy="0.367em">2</tspan><tspan font-size="1em" dy="-0.280em">​</tspan> = 0,25</text>
+<polyline points="487.0,28.0 487.0,125.0" fill="none" stroke="#1b7a3c" stroke-width="2" opacity="1" stroke-dasharray="6 4"/>
+<text x="487.0" y="20.6" font-size="13" fill="#1b7a3c" text-anchor="middle">corte entre 0 y 1</text>
+<text x="555.0" y="176.7" font-size="13.5" fill="#1C2B4A" text-anchor="middle">sube: 0,25 · 0,4 = 0,10</text>
+<text x="555.0" y="198.7" font-size="13.5" fill="#8B1538" text-anchor="middle">baja: 0,50 · 0,2 = 0,10</text></svg>

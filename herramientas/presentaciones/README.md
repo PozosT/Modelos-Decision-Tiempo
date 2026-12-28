@@ -24,3 +24,5 @@ python construir.py clase09
 - `{4}` en el texto y `#@4` al final de una línea de código ponen la misma marca. Los números son pasos del modelo y las letras `a` a `h`, pasos de un algoritmo.
 - Los bloques `python` comparten variables en toda la clase. Opciones: `chico` (letra menor), `oculto` (solo la gráfica), `ver` (no se ejecuta), `nosalida`.
 - `??? ` al final de la lámina abre las notas de la profesora.
+
+Las reglas de contenido, redacción y código están en `GUIA.md`. `node revisar.mjs clase09 carpeta` avisa de desbordes y guarda una imagen de cada lámina.

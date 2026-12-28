@@ -19,3 +19,6 @@ NOTAS_REVISION.md
 
 # Scripts que generan los cuadernos (no se publican)
 _desarrollo/
+
+# Dependencias de las presentaciones
+node_modules/

@@ -1,0 +1,84 @@
+/* presentacion.css — láminas de 1280 × 720 sobre fondo blanco. */
+:root { --azul: #1C2B4A; --vino: #8B1538; --dorado: #A9852B; --verde: #1b7a3c; --gris: #5b6270; --tinta: #1a1a2e; --linea: #d9dbe3; --suave: #f5f6f9; color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #e9ebf0; }
+body { overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif; color: var(--tinta); }
+#escena { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
+.lamina { position: absolute; inset: 0; background: #fff; display: none; flex-direction: column; padding: 26px 48px 0; font-size: 21px; line-height: 1.42; }
+.lamina.activa { display: flex; }
+.lamina header { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; border-bottom: 2px solid var(--azul); padding-bottom: 9px; }
+.lamina h2 { margin: 0; font-size: 31px; line-height: 1.2; font-weight: 650; color: var(--azul); }
+.ej { font-size: 16px; color: var(--gris); white-space: nowrap; }
+.cuerpo { flex: 1; min-height: 0; padding: 14px 0 8px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.cuerpo > *, .col > * { margin: 0; }
+.cols { display: grid; gap: 34px; align-items: center; }
+.cols.arriba { align-items: start; }
+.col { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+p, ul, ol { margin: 0; }
+.cuerpo ul, .cuerpo ol { padding-left: 1.25em; display: flex; flex-direction: column; gap: 7px; }
+.cuerpo li::marker { color: var(--gris); }
+h3 { font-size: 20px; margin: 0; color: var(--vino); font-weight: 650; }
+strong { font-weight: 650; }
+.fl svg { overflow: visible; }
+.fb { display: block; text-align: center; padding: 2px 0; }
+.fb svg { max-width: 100%; overflow: visible; }
+svg [data-line], svg [data-frame] { stroke-width: 50px; fill: none; stroke: currentColor; }
+svg [data-frame="none"] { stroke: none; }
+.dia, .fig { display: block; width: 100%; max-height: 430px; object-fit: contain; margin: 0 auto; }
+table { border-collapse: collapse; width: 100%; font-size: 19px; line-height: 1.35; }
+th { text-align: left; font-weight: 650; color: var(--azul); border-top: 2px solid var(--azul); border-bottom: 1px solid var(--azul); padding: 6px 10px; }
+td { padding: 6px 10px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
+tr:last-child td { border-bottom: 2px solid var(--azul); }
+p code, li code, td code { font-size: .88em; background: var(--suave); padding: 1px 5px; border-radius: 3px; }
+code, pre { font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "JetBrains Mono", "DejaVu Sans Mono", monospace; font-variant-ligatures: none; }
+
+/* Marcas que unen el modelo con el código */
+.mk { display: inline-flex; align-items: center; justify-content: center; width: 1.35em; height: 1.35em; border-radius: 50%; background: var(--vino); color: #fff; font-style: normal; font-weight: 650; font-size: 15px; line-height: 1; vertical-align: .08em; flex: none; cursor: default; }
+.codigo { background: var(--suave); border-left: 3px solid var(--azul); padding: 9px 12px; font-size: 17px; line-height: 1.45; }
+.codigo.chico { font-size: 15.6px; line-height: 1.38; }
+.ln { display: flex; align-items: flex-start; margin: 0 -12px; padding: 0 12px; }
+.ln code { white-space: pre; }
+.ln .mk { font-size: 11.5px; margin: .2em 8px 0 -4px; }
+.codigo.con .ln:not(.m) .mk { visibility: hidden; }
+.ln.m { background: #f8ecef; }
+.brilla { outline: 2px solid var(--dorado); outline-offset: 0; background: #fbf4df !important; }
+i.mk.brilla { background: var(--dorado) !important; }
+.salida { border: 1px solid var(--linea); padding: 7px 12px 8px; margin-top: 8px; font-size: 15.5px; }
+.salida.chico { font-size: 13.8px; }
+.salida span { display: block; font-size: 13px; color: var(--gris); margin-bottom: 2px; }
+.salida pre { margin: 0; line-height: 1.4; white-space: pre; }
+.codigo .k, .codigo .ow, .codigo .kc, .codigo .kn { color: #7a1fa2; } .codigo .nf, .codigo .nb { color: #1d5fa8; }
+.codigo .s1, .codigo .s2, .codigo .sa, .codigo .sd, .codigo .si, .codigo .se { color: #1b6b36; } .codigo .mi, .codigo .mf { color: #9a4a00; } .codigo .c1 { color: #68707d; }
+
+.lamina footer { display: flex; align-items: center; justify-content: space-between; height: 40px; border-top: 1px solid var(--linea); font-size: 13.5px; color: #6d7482; }
+.cinta { list-style: none; display: flex; gap: 4px; padding: 0; }
+.cinta li { padding: 3px 8px; border-radius: 3px; white-space: nowrap; }
+.cinta b { font-weight: 650; }
+.cinta li.on { background: var(--vino); color: #fff; }
+.num { margin-left: auto; margin-right: 132px; font-variant-numeric: tabular-nums; }
+details { display: flex; flex-direction: column; }
+details[open] summary { margin-bottom: 10px; }
+summary { cursor: pointer; color: var(--vino); font-weight: 650; }
+.portada header { border: 0; margin-top: 150px; } .portada h2 { font-size: 50px; max-width: 1000px; } .portada .cuerpo { justify-content: flex-start; font-size: 23px; color: var(--gris); border-top: 3px solid var(--vino); padding-top: 22px; }
+.nota { display: none; position: absolute; left: 0; right: 0; bottom: 40px; max-height: 300px; overflow: auto; background: #fffdf4; border-top: 2px solid var(--dorado); padding: 14px 48px; font-size: 18px; }
+.notas .nota { display: block; }
+
+#mandos { position: fixed; right: 12px; bottom: 10px; display: flex; gap: 4px; opacity: .25; transition: opacity .15s; }
+#mandos:hover, #mandos:focus-within { opacity: 1; }
+#mandos button { width: 36px; height: 32px; border: 1px solid var(--linea); background: #fff; border-radius: 4px; font-size: 17px; color: var(--azul); cursor: pointer; }
+
+/* Vista de todas las láminas */
+.todas body, body.todas { overflow: auto; }
+body.todas #escena { position: static; width: auto; height: auto; transform: none !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; padding: 16px; }
+body.todas .lamina { display: flex; position: relative; inset: auto; width: 1280px; height: 720px; zoom: .24; cursor: pointer; outline: 4px solid transparent; }
+body.todas .lamina.activa { outline-color: var(--vino); }
+body.todas .nota { display: none; }
+
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { height: auto; background: #fff; overflow: visible; }
+  #escena { position: static; transform: none !important; width: auto; height: auto; }
+  .lamina { display: flex !important; position: relative; width: 1280px; height: 720px; break-after: page; break-inside: avoid; }
+  #mandos, .nota { display: none !important; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

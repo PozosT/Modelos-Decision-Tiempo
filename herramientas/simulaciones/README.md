@@ -79,3 +79,23 @@ node prueba_mc_td.mjs ../../_extra/simulaciones referencias_mc_td.json
 ```
 
 Una compilación incremental (`jupyter-book build .`) no vuelve a copiar `_extra`; después de cambiar una simulación, compile con `jupyter-book build --all .`. En GitHub Actions la compilación siempre parte de cero.
+
+## Laboratorios de decisión
+
+Están en `_extra/ambientes/`, que el libro publica en `ambientes/`, y usan `comun.js`, `graficos.js`, `dibujos.js`, `grafo.js` y `estilo.css` de las simulaciones.
+
+- `modelos.js`: los siete ambientes (`AMBIENTES`), sin dibujo. Cada uno tiene sus cuatro versiones de datos (`versiones`, casos A a D) y las mismas funciones: `crear`, `valida` (¿la política tiene la forma esperada?), `valor` (exacto), `simples` (reglas de comparación), `optimo` y `celdas` (la decisión en cada estado, para el tablero), además de las que usa la herramienta de cada método.
+- `marco.js`: los cinco pasos comunes (`montar`), el formulario de envío, la comparación con las reglas sencillas (la que resulte óptima no se muestra hasta que el estudiante pide ver la óptima), el cálculo a mano que abre la herramienta (`compuerta`) y el cierre.
+- `bitacora.js`: el guardado en `localStorage` y el formato del archivo que se entrega.
+- Una página y un `.js` por laboratorio, con su juego, su editor de políticas y su método.
+- `tablero.html` y `tablero.js`: el tablero del docente. Vuelve a calcular el valor de cada respuesta con `modelos.js` y avisa si no coincide con el del archivo.
+
+Para cambiar los datos de un caso basta con editar `versiones` en `modelos.js` y repetir las pruebas, que comprueban también que ninguna regla sencilla sea óptima donde el laboratorio supone que no lo es. Cambiar los datos cambia el valor de las bitácoras ya entregadas; hágalo entre semestres.
+
+`referencias_ambientes.py` vuelve a escribir los siete ambientes en Python, por un camino distinto al de `modelos.js`, y evalúa las políticas que exporta la prueba. `prueba_ambientes.mjs` compara los valores y los óptimos y comprueba las propiedades en las que se apoyan los textos.
+
+```bash
+node prueba_ambientes.mjs --exportar casos.json
+python referencias_ambientes.py casos.json referencias_ambientes.json
+node prueba_ambientes.mjs referencias_ambientes.json
+```

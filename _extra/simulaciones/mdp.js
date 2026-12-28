@@ -159,9 +159,15 @@ export function simularEmbalse(politica, nivelInicial, azar, modelo) {
   ingresos += valorFinal * s;
   return {ingresos, vertido, semanas, final: s};
 }
-/** El valor del agua: V_t(s + 1) − V_t(s) para t = 1, ..., T y cada unidad s + 1. */
-export const valorDelAgua = (V, semanas, capacidad = EMBALSE.capacidad) =>
-  Array.from({length: capacidad}, (_, s) => Array.from({length: semanas}, (_, t) => V[t][s + 1] - V[t][s]));
+/**
+ * El valor del agua: W_t(y) − W_t(y − 1) para t = 1, ..., T y cada unidad guardada y = 1, ..., capacidad, con
+ * W_t(y) el valor esperado de dejar y unidades. La fila y de la matriz de no turbinar es la del nivel que queda.
+ * Con este valor se decide: conviene turbinar mientras el precio supera el de la última unidad guardada.
+ */
+export function valorDelAgua(V, matrices) {
+  const W = matrices.map((porDecision, t) => porDecision[0].map((fila) => fila.reduce((x, p, j) => x + p * V[t + 1][j], 0)));
+  return Array.from({length: W[0].length - 1}, (_, k) => W.map((w) => w[k + 1] - w[k]));
+}
 
 // ----------------------------------------------------------------------
 // Ejemplo 3: precios dinámicos para los últimos cupos de un vuelo

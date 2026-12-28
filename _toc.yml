@@ -4,6 +4,18 @@
 format: jb-book
 root: intro
 parts:
+- caption: "Laboratorios de decisión"
+  chapters:
+  - file: laboratorios/laboratorios
+    title: Cómo se trabaja y qué se entrega
+    sections:
+    - file: laboratorios/apuestas
+    - file: laboratorios/ferreteria
+    - file: laboratorios/embalse
+    - file: laboratorios/transformador
+    - file: laboratorios/bateria
+    - file: laboratorios/maquina
+    - file: laboratorios/robot
 - caption: "Cadenas de Markov"
   chapters:
   - file: 01_Cadenas_de_Markov/cadenas_de_markov

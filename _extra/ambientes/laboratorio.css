@@ -1,0 +1,66 @@
+/* laboratorio.css — laboratorios de decisión. Se carga después de ../simulaciones/estilo.css. */
+body { padding: 12px 6px 20px; max-width: 1060px; margin: 0 auto; }
+.identidad { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; margin: 0 0 12px; padding-bottom: 12px; border-bottom: 1px solid var(--rejilla); }
+.identidad input[type=text] { width: 180px; padding: 4px 7px; border: 1px solid var(--borde); border-radius: 4px; font: inherit; }
+.pasos { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 14px; border-bottom: 1px solid var(--borde); padding: 0; list-style: none; }
+.pasos button { border: none; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--tinta-2); padding: 8px 14px 7px; font-size: 0.9rem; }
+.pasos button[aria-current=step] { border-bottom-color: #8B1538; color: var(--tinta); font-weight: 650; }
+.pasos button:disabled { color: var(--tinta-3); opacity: 1; }
+.pasos .hecho::after { content: " ✓"; color: #1b7a3c; }
+.paso > h2 { font-size: 1.05rem; margin: 0 0 6px; font-weight: 650; }
+.paso > p, .texto { margin: 0 0 10px; max-width: 74ch; }
+.paso h3 { font-size: 0.95rem; margin: 18px 0 6px; font-weight: 650; }
+.dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.dos.ancha-izq { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+@media (max-width: 700px) { .dos, .dos.ancha-izq { grid-template-columns: minmax(0, 1fr); } }
+.datos-caso { border-collapse: collapse; font-size: 0.86rem; margin: 0 0 12px; font-variant-numeric: tabular-nums; }
+.datos-caso th { text-align: left; font-weight: 500; color: var(--tinta-2); padding: 2px 16px 2px 0; vertical-align: top; }
+.datos-caso td { padding: 2px 0; font-weight: 600; }
+.formulario { display: grid; gap: 10px; margin: 14px 0 0; max-width: 640px; }
+.formulario label { display: block; font-size: 0.86rem; margin-bottom: 3px; }
+.formulario textarea, .cierre textarea { width: 100%; min-height: 62px; padding: 6px 8px; border: 1px solid var(--borde); border-radius: 4px; font: inherit; resize: vertical; }
+.formulario input, .compuerta input { width: 130px; padding: 4px 7px; border: 1px solid var(--borde); border-radius: 4px; font: inherit; }
+.formulario, .formulario > div { min-width: 0; } .formulario select { display: block; width: 100%; max-width: 32em; min-width: 0; padding: 4px 7px; border: 1px solid var(--borde); border-radius: 4px; font: inherit; background: #fff; }
+.aviso { font-size: 0.86rem; color: #b42318; min-height: 1.3em; }
+.aviso.bien { color: #1b7a3c; }
+button.elegida { background: var(--azul-libro); color: #fff; }
+.cifras { display: flex; flex-wrap: wrap; gap: 10px 30px; margin: 4px 0 12px; }
+.cifras .nombre { font-size: 0.8rem; color: var(--tinta-2); }
+.cifras .cifra { font-size: 1.35rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.cifras .detalle { font-size: 0.8rem; color: var(--tinta-2); }
+/* Tabla de decisiones: una fila por estado, una casilla por decisión posible */
+.decisiones { border-collapse: separate; border-spacing: 3px; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+.decisiones th { font-weight: 600; color: var(--tinta-2); padding: 1px 5px; text-align: center; font-size: 0.8rem; }
+.decisiones th:first-child { text-align: right; white-space: nowrap; }
+.decisiones td { padding: 0; }
+.decisiones button { width: 100%; min-width: 44px; min-height: 30px; padding: 3px 5px; border-color: var(--borde); color: var(--tinta); background: #fff; line-height: 1.15; }
+.decisiones button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--azul-libro); border-color: var(--azul-libro); font-weight: 700; background: #e6ebf4; }
+.decisiones button small { display: block; font-size: 0.72rem; font-weight: 400; color: var(--tinta-2); }
+.decisiones button.sube { background: #dff2e6; } .decisiones button.baja { background: #fbeae6; }
+.decisiones button.sube small { color: #14603a; } .decisiones button.baja small { color: #8a2a1c; }
+.decisiones button:disabled { opacity: 1; cursor: default; }
+.decisiones tr.actual th:first-child { color: var(--tinta); font-weight: 750; }
+.tablero-juego { border: 1px solid var(--borde); border-radius: 6px; padding: 12px 14px; min-width: 0; }
+.tablero-juego .botones { margin: 8px 0; }
+.tablero-juego .botones button { min-width: 46px; }
+.mensaje { min-height: 2.8em; font-size: 0.92rem; }
+.gana { color: #1b7a3c; font-weight: 650; } .pierde { color: #b42318; font-weight: 650; }
+.compuerta { border-left: 3px solid #C9A84C; padding: 4px 0 6px 14px; margin: 12px 0; max-width: 74ch; }
+.historial { width: 100%; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; margin: 4px 0 10px; }
+.historial th { text-align: right; font-weight: 600; color: var(--tinta-2); border-bottom: 1px solid var(--tinta-2); padding: 3px 8px; }
+.historial td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--rejilla); vertical-align: top; }
+.historial th:first-child, .historial td:first-child, .historial .izq { text-align: left; }
+.registro { max-height: 240px; overflow-y: auto; border: 1px solid var(--rejilla); border-radius: 4px; }
+.registro table { margin: 0; } .registro thead th { position: sticky; top: 0; background: #fff; }
+.cierre ol { padding-left: 1.3em; margin: 6px 0 12px; max-width: 74ch; } .cierre li { margin-bottom: 12px; }
+.pestanas button { min-width: 0; }
+.desliza { overflow-x: auto; }
+.rejilla-robot { display: grid; gap: 3px; max-width: 460px; }
+.rejilla-robot button, .rejilla-robot div { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border: 1px solid var(--borde); border-radius: 4px; font-size: 1.25rem; padding: 0; background: #fff; color: var(--tinta); position: relative; }
+.rejilla-robot .estante { background: #7b8190; border-color: #7b8190; }
+.rejilla-robot .mojado { background: repeating-linear-gradient(135deg, #cfe3f8 0 6px, #e9f2fc 6px 12px); font-size: 0.7rem; color: #29527f; }
+.rejilla-robot .entrega { background: #dff2e6; font-size: 0.72rem; font-weight: 650; }
+.rejilla-robot .rotulo { position: absolute; top: 1px; left: 3px; font-size: 0.6rem; color: var(--tinta-2); line-height: 1.2; }
+.rejilla-robot .aqui { background: #1C2B4A; color: #fff; } .rejilla-robot .aqui .rotulo { color: #fff; }
+@media (prefers-reduced-motion: no-preference) { .tanque-agua { transition: y 0.35s ease, height 0.35s ease; } }
+:focus-visible { outline: 2px solid #2a78d6; outline-offset: 2px; }

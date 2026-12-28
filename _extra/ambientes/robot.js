@@ -1,4 +1,4 @@
-// robot.js — laboratorio «Un robot que aprende del retorno» (capítulos 10 y 11).
+// robot.js — laboratorio «Un robot que aprende del retorno» (capítulo 11).
 import {montar, h, parrafo, tablaDatos, deslizador, compuerta, cifras, num, numCorto, azarNuevo, plural, semillaNueva} from "./marco.js";
 import {graficoLineas} from "../simulaciones/graficos.js";
 import {generador, sortear} from "../simulaciones/comun.js";
@@ -65,7 +65,7 @@ montar({
     cont.append(h("div", {class: "dos ancha-izq"}, h("div", {}, h("div", {class: "titulo-eje-y"}, "Su ruta: más oscuro, más visitas"), g), der));
     bodega(g, m, {flechas: e.politica, calor: r.visitas});
     const ver = () => { const x = recorrido(m, e.politica, generador(50 + n++)); dib.textContent = `Una entrega: ${x.camino.length - 1} movimientos y ${num(x.minutos, 0)} minutos${x.llega ? "" : ", sin llegar en 60 movimientos"}.`; };
-    der.append(cifras([{nombre: "Caídas por entrega", cifra: num(r.caidas, 2)}]), r.llega < 0.999 ? parrafo(`<span class="pierde">Con esta ruta el robot no siempre llega.</span> En ${A.tope} minutos entrega con probabilidad ${num(100 * r.llega, 0)} %; los minutos se cuentan hasta ese límite.`) : null, dib, h("div", {class: "botones", style: "margin-top:8px"}, h("button", {type: "button", onclick: ver}, "Simular otra entrega"))); ver();
+    der.append(cifras([{nombre: "Caídas por entrega", cifra: num(r.caidas, 2)}]), r.llega < 0.999 ? parrafo(`<span class="pierde">Con esta ruta el robot no siempre llega.</span> En ${A.tope} minutos entrega con probabilidad ${num(100 * r.llega, 0)} %; los minutos se cuentan hasta ese límite.`) : "", dib, h("div", {class: "botones", style: "margin-top:8px"}, h("button", {type: "button", onclick: ver}, "Simular otra entrega"))); ver();
   },
   introMetodo: "Ahora el robot aprende solo, con <i>Q-learning</i>. Usted no le dice por dónde ir: le dice cuánto vale cada cosa que pasa. El robot buscará el mayor retorno posible, que no siempre es lo que usted quería. La respuesta se sigue midiendo en minutos hasta la entrega.",
   metodo(cont, ctx) {
@@ -79,7 +79,7 @@ montar({
       const fin = c.slice(-Math.min(50, c.length)), llegan = fin.filter((x) => x.llego).length / fin.length, bonos = fin.reduce((s, x) => s + x.bonos, 0) / fin.length, rec = recorrido(m, ultimo.politica, generador(7)), calor = new Array(m.celdas.length).fill(0); rec.camino.forEach((s) => { calor[s]++; });
       bodega(g, m, {flechas: ultimo.politica, calor});
       graficoLineas(curva, {series: [{nombre: "Minutos", color: "#1C2B4A", puntos}], x: {etiqueta: "episodio"}, y: {etiqueta: "Minutos por episodio mientras aprende", desdeCero: true}, formatoX: (v) => num(v, 0), formatoY: (v) => num(v, 0), alto: 180});
-      lectura.innerHTML = `En los últimos ${fin.length} episodios llegó a la entrega en el ${num(100 * llegan, 0)} % de los casos${cfg.bono ? ` y pasó por el control ${num(bonos, 1)} veces por episodio` : ""}. El retorno promedio que diseñó usted fue ${num(fin.reduce((s, x) => s + x.G, 0) / fin.length, 1)}.${llegan < 0.5 ? " <b>El robot no está haciendo lo que usted quería.</b> Pregúntese qué conviene hacer con ese retorno." : ""}`;
+      lectura.innerHTML = `En los últimos ${fin.length} episodios llegó a la entrega en el ${num(100 * llegan, 0)} % de los casos${cfg.bono ? ` y pasó por el control ${num(bonos, 1)} veces por episodio` : ""}. El retorno promedio que diseñó usted fue ${num(fin.reduce((s, x) => s + x.G, 0) / fin.length, 1)}.${llegan < 0.5 ? (A.convieneEntregar(m, cfg) ? " <b>El robot casi no llega a la entrega, así que todavía no sabe cuánto vale.</b> Con este retorno sí le conviene entregar: entrene más episodios o dele una señal en cada paso." : " <b>El robot no está haciendo lo que usted quería.</b> Con este retorno, entregar no es lo que más le conviene. Busque qué está recibiendo en su lugar.") : ""}`;
     };
     usar.addEventListener("click", () => { ctx.borrador = [...ultimo.politica]; escoger(`Va a enviar la ruta que aprendió el robot con: ${numCorto(cfg.paso)} por movimiento, ${numCorto(cfg.caida)} por caída, ${numCorto(cfg.entrega)} por entrega, ${numCorto(cfg.bono)} por pasar por el control, κ = ${numCorto(cfg.kappa)} y ${num(cfg.episodios, 0)} episodios.`); ctx.mostrarFormulario(); });
     const abrir = () => {
@@ -87,15 +87,15 @@ montar({
       const eps = h("select", {id: "eps", onchange: () => { cfg.episodios = Number(eps.value); }}, [50, 300, 1000, 5000].map((v) => h("option", {value: v, selected: v === 300}, num(v, 0))));
       const z = h("div");
       cont.append(h("h3", {}, "El retorno del robot"), h("div", {class: "controles"}, d("Por cada movimiento", "paso", -5, 1, 0.5), d("Por caer en lo mojado", "caida", -50, 0, 1), d("Por entregar", "entrega", 0, 50, 1), d("Por pasar por el control", "bono", 0, 10, 0.5), d("Moldeado con la distancia, κ", "kappa", 0, 3, 0.5), h("div", {class: "control"}, h("label", {for: "eps"}, "Episodios"), eps), h("div", {class: "botones"}, h("button", {type: "button", class: "principal", onclick: entrenar}, "Entrenar"), usar)),
-        parrafo("El control es la esquina de arriba a la derecha. El moldeado suma γΦ(s′) − Φ(s), con Φ(s) igual a −κ veces la distancia hasta la entrega.", "nota"), h("div", {class: "dos"}, g, h("div", {}, curva, lectura)), eleccion,
+        parrafo("El control es la esquina de arriba a la derecha. El moldeado suma γΦ(s′) − Φ(s), con Φ(s) igual a κ · (10 − distancia hasta la entrega) y Φ = 0 en la entrega. Con un potencial así, quedarse quieto o dar vueltas nunca paga.", "nota"), h("div", {class: "dos"}, g, h("div", {}, curva, lectura)), eleccion,
         h("details", {}, h("summary", {class: "nota"}, "Corregir la ruta a mano"), z));
       bodega(g, m, {flechas: ctx.borrador}); editor(z, ctx, ctx.borrador, (p) => { ctx.borrador = p; escoger("Va a enviar la ruta corregida a mano."); ctx.mostrarFormulario(); });
     };
-    const v = -0.98 * 8 + 9;
-    compuerta(cont, ctx, {clave: "moldeado", enunciado: "Con κ = 1, el potencial es Φ(s) = −(distancia hasta la entrega). El robot pasa de una celda a 9 pasos de la entrega a otra a 8 pasos. Con γ = 0,98, ¿cuánto suma el moldeado F = γΦ(s′) − Φ(s)?", respuesta: v, tolerancia: 0.011,
-      solucion: `F = 0,98 · (−8) − (−9) = ${numCorto(v)}. Alejarse de 8 a 9 pasos daría 0,98 · (−9) + 8 = −0,82. El robot recibe una señal en cada paso, sin esperar a la primera entrega.`, alAbrir: abrir});
+    const v = 0.98 * 2 - 1;
+    compuerta(cont, ctx, {clave: "moldeado", enunciado: "Con κ = 1, el potencial es Φ(s) = 10 − (distancia hasta la entrega). El robot pasa de una celda a 9 pasos de la entrega a otra a 8 pasos. Con γ = 0,98, ¿cuánto suma el moldeado F = γΦ(s′) − Φ(s)?", respuesta: v, tolerancia: 0.011,
+      solucion: `F = 0,98 · 2 − 1 = ${numCorto(v)}. Alejarse de 8 a 9 pasos daría 0,98 · 1 − 2 = −1,02, y quedarse a 8 pasos, 0,98 · 2 − 2 = −0,04. El robot recibe una señal en cada paso, sin esperar a la primera entrega.`, alAbrir: abrir});
   },
   metodos: ["Q-learning con el retorno que diseñé", "Q-learning y después corregí la ruta a mano", "Corregí la ruta a mano con lo que vi en el resultado"],
-  preguntas: ["Describa un retorno con el que el robot hizo algo que usted no quería. ¿Por qué, con ese retorno, era lo mejor que podía hacer?", "¿Qué penalización por caída llevó a la ruta que usted envió? ¿Qué pasa con la ruta si la pone en 0 y si la pone en −50?", "Compare el bono del control con el moldeado. Los dos le dan una señal al robot antes de la entrega: ¿por qué solo uno puede cambiar cuál es la mejor ruta?"],
+  preguntas: ["Describa un retorno con el que el robot hizo algo que usted no quería. ¿Por qué, con ese retorno, era lo mejor que podía hacer?", "¿Qué penalización por caída llevó a la ruta que usted envió? ¿Qué pasa con la ruta si la pone en 0 y si la pone en −50? ¿Qué retorno haría que sumar retornos fuera casi lo mismo que contar minutos?", "Compare el bono del control con el moldeado. Los dos le dan una señal al robot antes de la entrega: ¿por qué solo uno puede cambiar cuál es la mejor ruta?"],
   optima(cont, ctx, o) { const g = h("div"); cont.append(g); bodega(g, ctx.m, {flechas: o.politica, calor: ctx.A.analisis(ctx.m, o.politica).visitas}); },
 });

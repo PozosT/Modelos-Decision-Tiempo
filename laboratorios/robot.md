@@ -2,7 +2,7 @@
 
 Un robot cruza una bodega con una franja de piso mojado. Primero usted le dibuja la ruta. Después el robot aprende solo, y lo único que usted controla es cuánto le paga por cada cosa que pasa.
 
-El laboratorio acompaña los capítulos 10 y 11. El objetivo es diseñar un retorno que produzca el comportamiento que se busca, y distinguir un bono de un moldeado con potencial. Dé la primera respuesta antes de leer el método en el capítulo y vuelva después a mejorarla.
+El laboratorio acompaña el capítulo 11. El objetivo es diseñar un retorno que produzca el comportamiento que se busca, y distinguir un bono de un moldeado con potencial. Dé la primera respuesta antes de leer el método en el capítulo y vuelva después a mejorarla.
 
 Mientras juega, observe sus propias decisiones. ¿Va por el camino corto, junto al piso mojado, o da un rodeo? Pregúntese cuánto vale para usted una caída.
 

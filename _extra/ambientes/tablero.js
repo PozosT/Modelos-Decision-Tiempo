@@ -6,14 +6,14 @@ import {el, marcasLineales} from "../simulaciones/graficos.js";
 import {avisarAltura} from "../simulaciones/comun.js";
 
 const $ = (id) => document.getElementById(id), modelos = new Map(), optimos = new Map();
-const modelo = (lab, v) => { const k = lab + v; if (!modelos.has(k)) { const m = AMBIENTES[lab].crear(v); modelos.set(k, m); optimos.set(k, AMBIENTES[lab].optimo(m).valor); } return [modelos.get(k), optimos.get(k)]; };
+const modelo = (lab, v) => { const k = lab + v; if (!modelos.has(k)) { const m = AMBIENTES[lab].crear(v); modelos.set(k, m); optimos.set(k, AMBIENTES[lab].optimo(m)); } return [modelos.get(k), optimos.get(k)]; };
 let entregas = [], actual = null;
 const mediana = (l) => { const o = [...l].sort((a, b) => a - b), n = o.length; return n ? (n % 2 ? o[(n - 1) / 2] : (o[n / 2 - 1] + o[n / 2]) / 2) : NaN; };
 
 /** Convierte un archivo en una entrega revisada; lanza un error con el motivo si no se puede leer. */
 export function revisar(x, archivo) {
   const error = errorDeArchivo(x, AMBIENTES); if (error) throw new Error(error);
-  const A = AMBIENTES[x.laboratorio], [m, optimo] = modelo(x.laboratorio, x.caso), avisos = [];
+  const A = AMBIENTES[x.laboratorio], [m, {valor: optimo, politica: politicaOptima}] = modelo(x.laboratorio, x.caso), avisos = [];
   const envios = x.envios.map((e, i) => {
     if (!A.valida(m, e?.politica)) { avisos.push(`la respuesta ${i + 1} tiene una política que no es válida`); return null; }
     const valor = A.valor(m, e.politica), declarado = typeof e.valor === "number" ? e.valor : NaN;
@@ -25,7 +25,7 @@ export function revisar(x, archivo) {
   const mejor = [...propias].sort((a, b) => signo * (b.valor - a.valor))[0] || null, primera = envios[0];
   const brecha = (v) => Math.max(0, signo * (optimo - v));
   const recorrido = mejor && !Number.isNaN(primera.valor) && brecha(primera.valor) > 1e-9 ? 1 - brecha(mejor.valor) / brecha(primera.valor) : NaN;
-  return {archivo, lab: x.laboratorio, caso: x.caso, nombre: String(x.estudiante?.nombre || "(sin nombre)"), grupo: String(x.estudiante?.grupo || ""), partidas: x.partidas.length, envios, primera, mejor, recorrido, optimo, respuestas: x.respuestas || {}, avisos, m, A};
+  return {archivo, lab: x.laboratorio, caso: x.caso, nombre: String(x.estudiante?.nombre || "(sin nombre)"), grupo: String(x.estudiante?.grupo || ""), partidas: x.partidas.length, envios, primera, mejor, recorrido, optimo, politicaOptima, calculos: Array.isArray(x.calculos) ? x.calculos.filter((c) => c && typeof c === "object") : [], respuestas: x.respuestas || {}, avisos, m, A};
 }
 async function leer(lista) {
   const errores = [];
@@ -53,8 +53,12 @@ function graficoRecorridos(cont, l) {
 function tablaDecisiones(l) {
   const claves = [], cuentas = new Map();
   for (const e of l) for (const [cual, r] of [["primera", e.primera], ["mejor", e.mejor]]) if (r) for (const {clave, decision} of e.A.celdas(e.m, r.politica)) { if (!cuentas.has(clave)) { cuentas.set(clave, {primera: new Map(), mejor: new Map()}); claves.push(clave); } const c = cuentas.get(clave)[cual]; c.set(decision, (c.get(decision) || 0) + 1); }
+  // Cuántos estudiantes cambiaron cada estado entre la primera respuesta y la mejor; los más cambiados van primero
+  const cambiaron = new Map(claves.map((k) => [k, 0])), con = l[0], optima = con.politicaOptima && con.A.valida(con.m, con.politicaOptima) ? new Map(con.A.celdas(con.m, con.politicaOptima).map((c) => [c.clave, c.decision])) : null;
+  for (const e of l) if (e.mejor) { const antes = new Map(e.A.celdas(e.m, e.primera.politica).map((c) => [c.clave, c.decision])); for (const c of e.A.celdas(e.m, e.mejor.politica)) if (antes.get(c.clave) !== c.decision) cambiaron.set(c.clave, cambiaron.get(c.clave) + 1); }
+  claves.sort((a, b) => cambiaron.get(b) - cambiaron.get(a));
   const texto = (c) => [...c].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([d, n]) => `${d} (${n})`).join(", ") + (c.size > 5 ? ", …" : "") || "—";
-  return h("div", {class: "registro", style: "max-height:360px"}, h("table", {class: "historial"}, h("thead", {}, h("tr", {}, h("th", {}, "Estado"), h("th", {class: "izq"}, "Primera respuesta"), h("th", {class: "izq"}, "Mejor respuesta"))), h("tbody", {}, claves.map((k) => h("tr", {}, h("td", {}, k), h("td", {class: "izq"}, texto(cuentas.get(k).primera)), h("td", {class: "izq"}, texto(cuentas.get(k).mejor)))))));
+  return h("div", {class: "registro", style: "max-height:360px"}, h("table", {class: "historial"}, h("thead", {}, h("tr", {}, h("th", {}, "Estado"), h("th", {class: "izq"}, "Primera respuesta"), h("th", {class: "izq"}, "Mejor respuesta"), h("th", {}, "Cambiaron"), optima ? h("th", {}, "Óptima") : null)), h("tbody", {}, claves.map((k) => h("tr", {}, h("td", {}, k), h("td", {class: "izq"}, texto(cuentas.get(k).primera)), h("td", {class: "izq"}, texto(cuentas.get(k).mejor)), h("td", {}, String(cambiaron.get(k))), optima ? h("td", {}, optima.get(k) ?? "—") : null)))));
 }
 function pintar() {
   const T = $("tablero"); T.replaceChildren(); $("csv").disabled = !entregas.length;
@@ -63,10 +67,11 @@ function pintar() {
   const deLab = entregas.filter((e) => e.lab === actual), A = AMBIENTES[actual], casos = [...new Set(deLab.map((e) => e.caso))].sort();
   T.append(h("div", {class: "pestanas"}, labs.map((x) => h("button", {type: "button", "aria-pressed": String(x === actual), onclick: () => { actual = x; pintar(); }}, `${AMBIENTES[x].titulo} (${entregas.filter((e) => e.lab === x).length})`))));
   const rec = deLab.map((e) => e.recorrido).filter(Number.isFinite), err = (r) => (r && !Number.isNaN(r.valor) && !Number.isNaN(r.prediccion) ? 100 * Math.abs(r.prediccion - r.valor) / Math.max(Math.abs(r.valor), 1e-9) : NaN);
+  const cuentas = deLab.flatMap((e) => e.calculos);
   const e1 = deLab.map((e) => err(e.primera)).filter(Number.isFinite), e2 = deLab.map((e) => err(e.envios[e.envios.length - 1])).filter(Number.isFinite);
-  T.append(cifras([{nombre: "Entregas", cifra: String(deLab.length), detalle: `casos ${casos.join(", ")}`}, {nombre: "Distancia al óptimo recorrida", cifra: rec.length ? num(100 * mediana(rec), 0) + " %" : "—", detalle: "mediana, de la primera respuesta a la mejor"}, {nombre: "Error de la predicción", cifra: e1.length ? `${num(mediana(e1), 0)} % → ${num(mediana(e2), 0)} %` : "—", detalle: "mediana, primera y última respuesta"}]));
+  T.append(cifras([{nombre: "Entregas", cifra: String(deLab.length), detalle: `casos ${casos.join(", ")}`}, {nombre: "Distancia al óptimo recorrida", cifra: rec.length ? num(100 * mediana(rec), 0) + " %" : "—", detalle: "mediana, de la primera respuesta a la mejor"}, {nombre: "Error de la predicción", cifra: e1.length ? `${num(mediana(e1), 0)} % → ${num(mediana(e2), 0)} %` : "—", detalle: "mediana, primera y última respuesta"}, {nombre: "Cuenta a mano", cifra: cuentas.length ? `${cuentas.filter((c) => c.acerto).length} de ${cuentas.length}` : "—", detalle: cuentas.length ? `resueltas; ${cuentas.filter((c) => c.acerto && c.intentos === 1).length} al primer intento` : "nadie la ha hecho"}]));
   const g = h("div"); T.append(h("h3", {}, "Distancia al óptimo de cada estudiante"), g); graficoRecorridos(g, deLab);
-  T.append(h("h3", {}, "Lo que decidió la clase en cada estado"), parrafo("Entre paréntesis, cuántos estudiantes. Sirve para abrir la discusión por los estados donde más cambiaron de opinión.", "nota"));
+  T.append(h("h3", {}, "Lo que decidió la clase en cada estado"), parrafo("Entre paréntesis, cuántos estudiantes. Los estados en los que más estudiantes cambiaron de decisión van primero. Cuando hay empates, la óptima que se muestra es una de varias.", "nota"));
   for (const c of casos) T.append(h("div", {class: "nota", style: "margin:8px 0 2px;font-weight:650"}, `Caso ${c}`), tablaDecisiones(deLab.filter((e) => e.caso === c)));
   T.append(h("h3", {}, "Entregas"), ...deLab.map((e) => h("details", {style: "border-bottom:1px solid var(--rejilla);padding:6px 0"}, h("summary", {}, h("b", {}, e.nombre), `${e.grupo ? ", grupo " + e.grupo : ""}. Caso ${e.caso}, ${plural(e.partidas, "partida", "partidas")}, ${plural(e.envios.length, "respuesta", "respuestas")}. ${Number.isNaN(e.primera.valor) ? "Empezó con una no admisible" : `Empezó en ${A.formato(e.primera.valor)}`} y llegó a ${e.mejor ? A.formato(e.mejor.valor) : "ninguna admisible"} (óptimo ${A.formato(e.optimo)}).`, e.avisos.length ? h("span", {class: "pierde"}, " Revise: " + e.avisos.join("; ") + ".") : null),
     h("ol", {}, e.envios.map((r) => h("li", {}, `${Number.isNaN(r.valor) ? "No admisible" : A.formato(r.valor)}, predijo ${A.formato(r.prediccion)}. ${r.metodo}${r.trasOptima ? " (después de ver la óptima)" : ""}. «${r.razon}»`))), Object.keys(e.respuestas).length ? h("div", {}, h("b", {}, "Preguntas de cierre"), h("ol", {}, [0, 1, 2].map((i) => h("li", {}, String(e.respuestas[i] || "(sin responder)"))))) : null)));

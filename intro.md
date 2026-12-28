@@ -4,7 +4,7 @@ Notas de clase del curso *Modelos de Decisión en el Tiempo*, del Departamento d
 
 El recorrido tiene tres partes. La primera estudia las cadenas de Markov a tiempo discreto, que describen cómo evoluciona un sistema cuando nadie interviene. La segunda agrega las decisiones y llega a los procesos de decisión de Markov, que se resuelven con programación dinámica (inducción hacia atrás, iteración de valor, iteración de política y programación lineal) o se aproximan con horizonte rodante y *rollout*. La tercera parte quita el supuesto de que se conoce el modelo y presenta el aprendizaje por refuerzo, en el que la política se aprende a partir de la experiencia, con Monte Carlo, diferencias temporales, SARSA y Q-learning.
 
-## Primero decidir, después calcular
+## Laboratorios de decisión
 
 El libro tiene siete [laboratorios de decisión](laboratorios/laboratorios.md). En ellos usted maneja un sistema (una ferretería, un embalse, una batería, un robot), escribe su propia política antes de conocer el método y recibe su valor exacto. Después de estudiar el capítulo vuelve al laboratorio, mejora la respuesta con lo que aprendió y explica qué cambió. Cada capítulo indica qué laboratorio le corresponde y en qué momento usarlo; el capítulo 3 no tiene uno propio.
 

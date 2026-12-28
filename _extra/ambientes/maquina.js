@@ -78,7 +78,7 @@ montar({
         editor(zb, ctx, ultimo.politica, null, notaQ(ultimo.Q));
         graficoLineas(gb, {series: [{nombre: "Utilidad promedio mientras aprende", color: "#1C2B4A", puntos: ultimo.historia.map((x) => [x.t, x.ganado]), ancho: 2}], x: {etiqueta: "turno"}, y: {etiqueta: "Utilidad promedio mientras aprende"}, formatoX: (v) => num(v, 0), formatoY: (v) => num(v, 1), alto: 170});
         const pocas = ultimo.N.flat().filter((n) => n < 10).length;
-        lb.textContent = `${pocas ? `${plural(pocas, "par tiene", "pares tienen")} menos de 10 turnos. ` : "Todos los pares tienen al menos 10 turnos. "}Entrene otra vez con los mismos valores: si la tabla cambia, todavía no es de fiar.`;
+        lb.textContent = `${pocas ? `${plural(pocas, "par tiene", "pares tienen")} menos de 10 turnos. ` : "Todos los pares tienen al menos 10 turnos. "}Entrene otra vez con los mismos valores: si la tabla cambia, todavía no es de fiar. Que no cambie tampoco basta, porque un par que casi no se ha probado puede quedar mal las dos veces.`;
         botonUsar.disabled = false;
       };
       const botonUsar = h("button", {type: "button", disabled: true, onclick: () => usar(ultimo.politica, `Viene de Q-learning con ε = ${numCorto(cfg.epsilon)}, α = ${numCorto(cfg.alfa)}${cfg.reduce ? " decreciente" : ""} y ${num(cfg.turnos, 0)} turnos.`)}, "Usar esta tabla");

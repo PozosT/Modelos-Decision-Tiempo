@@ -175,9 +175,9 @@ export const transformador = {
   id: "transformador", titulo: "Mantenimiento con un tope a las fallas", capitulos: "7", mayorEsMejor: true,
   medida: "Retorno descontado, si cumple el tope", unidad: "", formato: (v, d = 2) => num(v, d), escala: 1, decimales: 2,
   versiones: {
-    A: {utilidades: [10, 8, 5], mantenimiento: 4, reparacion: 15, deterioro: [[0.8, 0.2, 0, 0], [0, 0.6, 0.3, 0.1], [0, 0, 0.5, 0.5]], tope: 0.1, gamma: 0.9},
+    A: {utilidades: [11, 9, 6], mantenimiento: 6, reparacion: 12, deterioro: [[0.75, 0.25, 0, 0], [0, 0.65, 0.25, 0.1], [0, 0, 0.55, 0.45]], tope: 0.16, gamma: 0.9},
     B: {utilidades: [10, 9, 6], mantenimiento: 5, reparacion: 12, deterioro: [[0.7, 0.25, 0.05, 0], [0, 0.6, 0.35, 0.05], [0, 0, 0.6, 0.4]], tope: 0.07, gamma: 0.9},
-    C: {utilidades: [12, 9, 7], mantenimiento: 6, reparacion: 14, deterioro: [[0.75, 0.2, 0.05, 0], [0, 0.65, 0.2, 0.15], [0, 0, 0.6, 0.4]], tope: 0.2, gamma: 0.9},
+    C: {utilidades: [11, 9, 8], mantenimiento: 9, reparacion: 8, deterioro: [[0.8, 0.2, 0, 0], [0, 0.7, 0.25, 0.05], [0, 0, 0.7, 0.3]], tope: 0.25, gamma: 0.9},
     D: {utilidades: [8, 7, 6], mantenimiento: 3, reparacion: 10, deterioro: [[0.7, 0.3, 0, 0], [0, 0.7, 0.2, 0.1], [0, 0, 0.7, 0.3]], tope: 0.12, gamma: 0.9},
   },
   crear(version) {
@@ -402,7 +402,7 @@ export const maquina = {
 };
 
 // ----------------------------------------------------------------------
-// 7. Un robot que aprende del retorno (capítulos 10 y 11)
+// 7. Un robot que aprende del retorno (capítulo 11)
 // ----------------------------------------------------------------------
 /** S salida, E entrega, # estante, ~ piso mojado, C punto de control. */
 const PLANO = [
@@ -416,7 +416,7 @@ export const DIRECCIONES = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 export const NOMBRES_DIR = ["arriba", "derecha", "abajo", "izquierda"];
 export const FLECHAS = ["↑", "→", "↓", "←"];
 export const robot = {
-  id: "robot", titulo: "Un robot que aprende del retorno", capitulos: "10 y 11", mayorEsMejor: false,
+  id: "robot", titulo: "Un robot que aprende del retorno", capitulos: "11", mayorEsMejor: false,
   medida: "Minutos esperados hasta la entrega", unidad: "min", formato: (v, d = 1) => num(v, d) + " min", escala: 1, decimales: 1,
   tope: 200, minutosCaida: 15,
   versiones: {A: {desliz: 0.1}, B: {desliz: 0.05}, C: {desliz: 0.2}, D: {desliz: 0.15}},
@@ -478,18 +478,29 @@ export const robot = {
     }
     return {politica: pol, valor: this.valor(m, pol), V};
   },
+  /** Con ese retorno y sin errores de aprendizaje, ¿lo mejor es entregar? El moldeado no cuenta, porque no cambia la mejor ruta. */
+  convieneEntregar(m, {paso, caida, entrega, bono, gamma = 0.98}) {
+    const V = new Array(m.celdas.length).fill(0), pol = new Array(m.celdas.length).fill(0);
+    for (let k = 0; k < 1500; k++) for (const s of m.decidibles) {
+      const q = rango(4).map((d) => m.resultados(s, d).reduce((t, o) => t + o.p * (paso + (o.cae ? caida : 0) + (o.destino === m.entrega ? entrega : 0) + (o.destino === m.control && s !== m.control ? bono : 0) + gamma * V[o.destino]), 0));
+      V[s] = Math.max(...q); pol[s] = q.indexOf(V[s]);
+    }
+    return this.analisis(m, pol).llega > 0.5;
+  },
   /**
    * Q-learning con el retorno que diseñó el estudiante: `paso` por minuto de movimiento, `caida`, `entrega`, `bono`
-   * cada vez que entra al punto de control y `kappa` para el moldeado F = γ Φ(s') − Φ(s), con Φ(s) = −κ · distancia.
+   * cada vez que entra al punto de control y `kappa` para el moldeado F = γ Φ(s') − Φ(s), con Φ(s) = κ (10 − distancia) y Φ = 0 en la entrega.
    */
   entrenar(m, {paso, caida, entrega, bono, kappa, episodios, semilla, epsilon = 0.1, alfa = 0.2, gamma = 0.98, maxPasos = 100}) {
     const azar = generador(semilla), n = m.celdas.length, Q = rango(n).map(() => [0, 0, 0, 0]), curva = [];
     const mejorDe = (f) => { let b = 0; for (let d = 1; d < 4; d++) if (f[d] > f[b]) b = d; return b; };
-    const phi = (s) => -kappa * m.distancia[s];
+    // Mientras aprende, los empates se deciden al azar: si no, con la tabla en cero el robot siempre iría hacia arriba
+    const mejorAlAzar = (f) => { const M = Math.max(...f), l = [0, 1, 2, 3].filter((d) => f[d] === M); return l.length === 1 ? l[0] : l[Math.floor(azar() * l.length)]; };
+    const phi = (s) => (s === m.entrega ? 0 : kappa * (10 - m.distancia[s]));  // cero en la entrega, como pide el teorema
     for (let e = 0; e < episodios; e++) {
       let s = m.salida, minutos = 0, G = 0, bonos = 0;
       for (let t = 0; t < maxPasos && s !== m.entrega; t++) {
-        const d = azar() < epsilon ? Math.floor(azar() * 4) : mejorDe(Q[s]);
+        const d = azar() < epsilon ? Math.floor(azar() * 4) : mejorAlAzar(Q[s]);
         const os = m.resultados(s, d), o = os[sortear(os.map((x) => x.p), azar())];
         const r = paso + (o.cae ? caida : 0) + (o.destino === m.entrega ? entrega : 0) + (o.destino === m.control && s !== m.control ? bono : 0);
         if (o.destino === m.control && s !== m.control) bonos++;

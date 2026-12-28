@@ -92,6 +92,8 @@ export function compuerta(cont, ctx, {clave, enunciado, respuesta, tolerancia = 
 // ----------------------------------------------------------------------
 // El laboratorio
 // ----------------------------------------------------------------------
+/** Quien acierta desde el comienzo también puede cerrar: revisa su política con el método y la confirma. */
+const MANTIENE = "La revisé con el método y la mantengo";
 const PASOS = ["Jugar", "Primera respuesta", "Resultado", "Mejorar", "Cierre"];
 
 /**
@@ -170,7 +172,7 @@ export function montar(lab) {
   // ---------- 1. Jugar ----------
   function pasoJugar() {
     const {estado, m} = ctx;
-    cuerpo.append(h("h2", {}, "Juegue antes de calcular"), parrafo(lab.introJuego), lab.caso(m));
+    cuerpo.append(h("h2", {}, "Partidas de prueba"), parrafo(lab.introJuego), lab.caso(m));
     const juego = h("div"), lista = h("div"), pie = h("div");
     ctx.registrarPartida = (p) => { estado.partidas.push({fecha: new Date().toISOString(), ...p}); ctx.guardar(); pintarNav(); pintarLista(); };
     const pintarLista = () => {
@@ -190,7 +192,7 @@ export function montar(lab) {
   // ---------- Formulario de envío, común a los pasos 2 y 4 ----------
   function formulario({primera}) {
     const pred = h("input", {type: "text", inputmode: "decimal", id: "pred"}), razon = h("textarea", {id: "razon", maxlength: 1500}), aviso = h("div", {class: "aviso", role: "alert"});
-    const metodo = primera ? null : h("select", {id: "metodo"}, h("option", {value: ""}, "Escoja…"), [...lab.metodos, "Ajusté a ojo, probando"].map((x) => h("option", {value: x}, x)));
+    const metodo = primera ? null : h("select", {id: "metodo"}, h("option", {value: ""}, "Escoja…"), [...lab.metodos, "Ajusté a ojo, probando", MANTIENE].map((x) => h("option", {value: x}, x)));
     const enviar = (ev) => {
       ev.preventDefault();
       const v = leerNumero(pred.value), texto = razon.value.trim();
@@ -200,7 +202,9 @@ export function montar(lab) {
       if (Number.isNaN(v)) { aviso.textContent = "Escriba su predicción como un número."; return; }
       if (metodo && !metodo.value) { aviso.textContent = "Escoja cómo llegó a esta respuesta."; return; }
       if (texto.length < 25) { aviso.textContent = "Explique su razón en una o dos frases completas."; return; }
-      if (!primera && JSON.stringify(ctx.borrador) === JSON.stringify(ctx.ultimo().politica)) { aviso.textContent = "Es la misma política de su respuesta anterior. Cambie al menos una decisión."; return; }
+      const misma = !primera && JSON.stringify(ctx.borrador) === JSON.stringify(ctx.ultimo().politica);
+      if (misma && metodo.value !== MANTIENE) { aviso.textContent = `Es la misma política de su respuesta anterior. Cambie alguna decisión o, si el método no encontró nada mejor, escoja «${MANTIENE}» y diga cómo lo comprobó.`; return; }
+      if (!primera && !misma && metodo.value === MANTIENE) { aviso.textContent = "La política cambió frente a la respuesta anterior. Escoja cómo llegó a ella."; return; }
       const valor = A.valor(ctx.m, ctx.borrador);
       ctx.estado.envios.push({n: ctx.estado.envios.length + 1, fecha: new Date().toISOString(), politica: ctx.copiar(ctx.borrador), prediccion: v / A.escala, valor: Number.isNaN(valor) ? null : valor,
         metodo: primera ? "Intuición, después de jugar" : metodo.value, razon: texto, trasOptima: !!ctx.estado.vioOptima});
@@ -208,9 +212,9 @@ export function montar(lab) {
     };
     const u = A.unidad ? ` (${A.unidad})` : "";
     return h("form", {class: "formulario", onsubmit: enviar},
-      h("div", {}, h("label", {for: "pred"}, `Su predicción de ${lab.prediccion}${u}`), pred),
+      h("div", {}, h("label", {for: "pred"}, `Su predicción de ${lab.prediccion}${u}`.replace("de el ", "del ")), pred),
       metodo ? h("div", {}, h("label", {for: "metodo"}, "¿Cómo llegó a esta respuesta?"), metodo) : null,
-      h("div", {}, h("label", {for: "razon"}, primera ? "¿Por qué esta política?" : "¿Qué cambió y por qué debería mejorar?"), razon),
+      h("div", {}, h("label", {for: "razon"}, primera ? "¿Por qué esta política?" : "¿Qué cambió y por qué debería mejorar? Si la mantiene, ¿cómo comprobó que no mejora?"), razon),
       aviso, h("div", {class: "botones"}, h("button", {type: "submit", class: "principal"}, primera ? "Enviar mi primera respuesta" : `Enviar la respuesta ${ctx.estado.envios.length + 1}`)));
   }
 
@@ -240,12 +244,13 @@ export function montar(lab) {
     cuerpo.append(cifras(lista));
     const extra = h("div"); cuerpo.append(extra);
     lab.resultado(extra, ctx, e);
-    // Comparación con reglas sencillas; si alguna es óptima no se muestra, para no dar la respuesta
+    // Comparación con reglas sencillas; las que están a menos del 1 % del óptimo esperan a que se vea la óptima, para no dar la respuesta
     const vo = optimo().valor;
-    const reglas = A.simples(m).map((r) => ({...r, valor: A.valor(m, r.politica)})).filter((r) => estado.vioOptima || Number.isNaN(r.valor) || Math.abs(r.valor - vo) > 1e-6 * Math.max(1, Math.abs(vo)));
+    const reglas = A.simples(m).map((r) => ({...r, valor: A.valor(m, r.politica)})).filter((r) => estado.vioOptima || Number.isNaN(r.valor) || Math.abs(r.valor - vo) > 0.01 * Math.abs(vo));
     cuerpo.append(h("h3", {}, "Frente a reglas sencillas"), h("div", {class: "desliza"}, h("table", {class: "historial", style: "max-width:640px"}, h("thead", {}, h("tr", {}, h("th", {}, "Política"), h("th", {}, A.medida))),
       h("tbody", {}, [...reglas.map((r) => [r.nombre, r.valor, false]), [`Su respuesta ${k + 1}`, v, true]].sort((a, b) => (Number.isNaN(a[1]) ? 1 : Number.isNaN(b[1]) ? -1 : signo * (b[1] - a[1])))
         .map(([n, x, propia]) => h("tr", {}, h("td", {html: propia ? `<b>${n}</b>` : n}), h("td", {html: Number.isNaN(x) ? "no admisible" : propia ? `<b>${ctx.formato(x)}</b>` : ctx.formato(x)})))))));
+    if (!estado.vioOptima) cuerpo.append(parrafo("La lista puede estar incompleta: las reglas sencillas que quedan muy cerca de la óptima aparecen después de verla.", "nota"));
     cuerpo.append(siguiente(3, estado.envios.length > 1 ? "Seguir mejorando" : "Mejorar con el método"));
     if (estado.envios.length > 1) cuerpo.lastChild.append(h("button", {type: "button", onclick: () => ir(4)}, "Pasar al cierre"));
   }
@@ -300,7 +305,7 @@ export function montar(lab) {
       h("div", {class: "botones"}, h("button", {type: "button", class: "principal", onclick: () => { estado.vioOptima = new Date().toISOString(); ctx.guardar(); pintarNav(); revelar(); }}, "Ver la política óptima"), h("button", {type: "button", onclick: () => ir(3)}, "Volver a mejorar")));
     const aviso = h("span", {class: "nota", role: "status"});
     zona.append(revelado, h("h3", {}, "Preguntas para la sustentación"), preguntas, h("h3", {}, "Entregar la bitácora"),
-      parrafo("El archivo contiene sus partidas, todas las respuestas en orden, las predicciones, las razones y lo que escribió arriba. Entréguelo donde lo indique su profesor."),
+      parrafo("El archivo contiene sus partidas, todas las respuestas en orden, las predicciones, las razones y lo que escribió arriba. Entréguelo donde se lo indiquen en el curso."),
       h("div", {class: "botones"}, h("button", {type: "button", class: "principal", onclick: () => {
         if (!identidad.nombre) { aviso.textContent = "Escriba antes su nombre o código, arriba en la página."; document.getElementById("id-nombre").focus(); return; }
         B.descargar(B.nombreArchivo(lab.id, version, identidad.nombre), JSON.stringify(B.armarArchivo(lab.id, version, identidad, estado), null, 1)); aviso.textContent = "Bitácora descargada.";

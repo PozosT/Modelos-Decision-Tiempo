@@ -75,6 +75,6 @@ montar({
       solucion: `${numCorto(m.p)} · h(${s + a}) + ${numCorto(1 - m.p)} · h(${s - a}) = ${numCorto(m.p)} · ${num(prob[s + a], 3)} + ${numCorto(1 - m.p)} · ${num(prob[s - a], 3)} = ${num(v, 3)}, frente a h(${s}) = ${num(prob[s], 3)}.`, alAbrir: abrir});
   },
   metodos: ["Análisis del primer paso: cambié las apuestas que suben la probabilidad", "Comparé la duración esperada del juego"],
-  preguntas: ["¿En qué capitales cambió la apuesta entre su primera respuesta y la última? ¿Qué estaba suponiendo al principio?", "Cuando la probabilidad de ganar una ronda es menor que 0,5, ¿por qué conviene que el juego dure pocas rondas? ¿Y si es mayor que 0,5?", "Compare con alguien que haya resuelto otro caso. ¿Qué dato hace que las políticas de los dos sean opuestas?"],
+  preguntas: ["¿En qué capitales cambió la apuesta entre su primera respuesta y la última? ¿Qué estaba suponiendo al principio?", "Cuando la probabilidad de ganar una ronda es menor que 0,5, ¿por qué conviene que el juego dure pocas rondas? ¿Y si es mayor que 0,5?", "Compare con alguien que haya resuelto un caso con la probabilidad de ganar al otro lado de 0,5. ¿En qué capitales deciden distinto y por qué?"],
   optima(cont, ctx, o) { const z = h("div"); cont.append(z); editor(z, ctx, ctx.copiar(o.politica), null); cont.append(parrafo("Puede haber otras políticas igual de buenas: en algunos capitales, varias apuestas dan la misma probabilidad.", "nota")); },
 });

@@ -75,4 +75,12 @@ for (const v of "ABCD") {
   const A = AMBIENTES.robot, m = A.crear(v), o = A.optimo(m).valor, con = (x, s) => A.valor(m, A.entrenar(m, {paso: -1, caida: -15, entrega: 10, bono: 0, kappa: 0, episodios: 300, semilla: s, ...x}).politica);
   comprobar(rango(5).every((s) => con({bono: 5}, 50 + s) > 60), `robot ${v}: con el bono no entrega`); comprobar(rango(5).filter((s) => con({}, 50 + s) < 1.1 * o).length >= 4, `robot ${v}: el retorno bien diseñado sirve`);
 }
+// Con el retorno inicial el robot también aprende a llegar; con κ = 1 aprende antes, y el diagnóstico de la página acierta
+for (const v of "ABCD") {
+  const A = AMBIENTES.robot, m = A.crear(v), base = {paso: 0, caida: 0, entrega: 10, bono: 0, kappa: 0, episodios: 300}, curva = (x, s) => A.entrenar(m, {...base, semilla: s, ...x}).curva;
+  const llega = (c) => c.slice(-50).filter((x) => x.llego).length / 50, inicio = (c) => c.slice(0, 30).reduce((t, x) => t + x.minutos, 0) / 30;
+  comprobar(rango(8).every((s) => llega(curva({}, 1 + s)) > 0.9), `robot ${v}: llega con el retorno inicial`);
+  comprobar(rango(8).every((s) => llega(curva({kappa: 1}, 1 + s)) > 0.9 && inicio(curva({kappa: 1}, 1 + s)) < inicio(curva({}, 1 + s))), `robot ${v}: con moldeado aprende antes`);
+  comprobar(A.convieneEntregar(m, base) && !A.convieneEntregar(m, {...base, bono: 5}) && !A.convieneEntregar(m, {...base, paso: 1}), `robot ${v}: diagnóstico del retorno`);
+}
 console.log(`${pruebas} comprobaciones, ${fallas} fallas`); process.exit(fallas ? 1 : 0);

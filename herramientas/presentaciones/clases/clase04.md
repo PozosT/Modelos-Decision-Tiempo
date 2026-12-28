@@ -30,74 +30,110 @@ La demanda que no se puede atender se pierde.
 | Por unidad en bodega al cierre | 1 |
 | Por venta perdida | 4 |
 :::
-??? **Minuto 0.** Pida las dos respuestas por escrito. La primera se retoma en la lámina 16 y la segunda, en la 13.
+??? **Minuto 0.** Pida las dos respuestas por escrito. La primera se retoma en la lámina 16 y la segunda, en la 14.
 
-=== Un primer cálculo: promedio simple de los cuatro costos || ejemplo=Ferretería
-:::cols 48 52
-El costo esperado de un día depende de cuántas unidades hay al abrir. En la lámina 9 se calcula cada valor.
+=== Costo de un día que empieza con una unidad || ejemplo=Ferretería
+:::cols 52 48
+Con $s=0$ no se pide y se atiende con 1 unidad. Con $s=1$ se piden 2 y se atiende con 3. La tabla da el costo del día.
 
-| Unidades al abrir | 0 | 1 | 2 | 3 |
-|---|---|---|---|---|
-| Costo con $s=0$ | 5,1 | 1,1 | 1,1 | 2,1 |
-| Costo con $s=1$ | 5,1 | 4,1 | 1,1 | 2,1 |
+| Demanda | Prob. | Con $s=0$ | Con $s=1$ |
+|---|---|---|---|
+| 0 | 0,3 | bodega 1 | pedido 2 + bodega 3 = 5 |
+| 1 | 0,5 | 0 | pedido 2 + bodega 2 = 4 |
+| 2 | 0,2 | venta perdida 4 | pedido 2 + bodega 1 = 3 |
+| Promedio | | 1,1 | 4,1 |
 
-El promedio simple da 2,35 para $s=0$ y 3,10 para $s=1$.
+Ese día, no pedir cuesta 3 menos. Pero con $s=0$ la tienda amanece vacía al día siguiente con probabilidad $0{,}5+0{,}2=0{,}7$, y entonces hay que pedir 3 unidades.
 
-Esta cuenta supone que la tienda abre con 0, 1, 2 o 3 unidades con la misma frecuencia. Sin embargo, con $s=1$ la tienda abre sin inventario muchas menos veces, y ese es el estado más costoso. Falta ponderar cada costo por la fracción de los días en que ocurre.
+Para comparar las reglas hay que saber con qué frecuencia se abre con cada inventario.
 |||
 ```python
 import numpy as np
 
-costo_s0 = np.array([5.1, 1.1, 1.1, 2.1])
-costo_s1 = np.array([5.1, 4.1, 1.1, 2.1])
+prob_demanda = np.array([0.3, 0.5, 0.2])
 
-iguales = np.array([0.25, 0.25, 0.25, 0.25])
+costo_no_pedir = np.array([1, 0, 4])
+costo_pedir = np.array([2 + 3, 2 + 2, 2 + 1])
 
-print("s = 0:", round(iguales @ costo_s0, 2))
-print("s = 1:", round(iguales @ costo_s1, 2))
+total_no = 0.0
+total_si = 0.0
+for d in range(3):
+    total_no += prob_demanda[d] * costo_no_pedir[d]
+    total_si += prob_demanda[d] * costo_pedir[d]
+
+print("s = 0:", round(total_no, 2))
+print("s = 1:", round(total_si, 2))
 ```
 :::
 
-=== La impresora: un costo para cada estado || paso=1,2,3,4 || ejemplo=●○○ Impresora
-:::cols 48 52
-{1} Se revisa cada mañana. {2} $X_n$ es la condición de la impresora el día $n$. {3} $\mathcal S=\{F,D\}$. {4} Se daña con probabilidad 0,2 y se repara con probabilidad 0,6.
+=== Una impresora que se daña: enunciado y modelo || paso=1,2,3,4 || ejemplo=●○○ Impresora
+Una oficina revisa su impresora cada mañana. Si hoy funciona, mañana amanece dañada con probabilidad 0,2. Si hoy está dañada, mañana amanece reparada con probabilidad 0,6. Cada día con la impresora dañada cuesta 40 mil pesos en copias por fuera. ¿Cuánto cuesta en promedio un día?
 
-Cada día con la impresora dañada cuesta 40 mil pesos en copias por fuera. Con la impresora en buen estado no hay costo.
+| | Paso del modelo | En la impresora |
+|---|---|---|
+| {1} | Temporalidad: cuándo se observa | cada mañana, $n=0,1,2,\dots$ |
+| {2} | Variable: qué se anota | $X_n$ es la condición de la impresora la mañana del día $n$ |
+| {3} | Espacio: qué valores puede tomar | $\mathcal S=\{F,D\}$, funciona o dañada |
+| {4} | Transiciones: qué puede pasar de un día al siguiente | $p_{ij}$ es la probabilidad de amanecer en $j$ si hoy está en $i$ |
 
-El costo se guarda en un vector con un valor por estado, **en el mismo orden de las filas de $P$**:
-$$P=\begin{pmatrix}0{,}8&0{,}2\\0{,}6&0{,}4\end{pmatrix}\begin{matrix}\leftarrow F\\ \leftarrow D\end{matrix}\qquad \mathbf c=\begin{pmatrix}0\\40\end{pmatrix}\begin{matrix}\leftarrow F\\ \leftarrow D\end{matrix}$$
+La condición de mañana depende solo de la de hoy. Un sistema con esa propiedad se llama **cadena de Markov**. Al modelo se le agrega un costo $c(j)$ por cada día que empieza en el estado $j$.
+??? **Minuto 8.** Pida una cifra para el costo medio. Error frecuente: responder 20, el promedio de 0 y 40.
+
+=== Matriz de transición y vector de costos || paso=3,4 || ejemplo=●○○ Impresora
+![Diagrama de transición de la impresora y su matriz](../../../diagramas/c01_matriz.svg)
+
+:::cols 46 54
+{4} Cada fila suma uno: $p_{FF}=1-0{,}2=0{,}8$ y $p_{DD}=1-0{,}6=0{,}4$.
+
+Los costos van en el mismo orden de las filas de $P$, primero $F$ y después $D$:
+$$c(F)=0,\qquad c(D)=40$$
 |||
 ```python
-estados = ["F", "D"]              #@3
-F, D = 0, 1                       #@3
-
-P = np.array([[0.8, 0.2],         #@4
-              [0.6, 0.4]])        #@4
-
-c = np.array([0.0, 40.0])         # miles de pesos
-
-for i in range(2):
-    print("Un día en", estados[i], "cuesta", c[i])
+estados = ["F", "D"]                  #@3
+F, D = 0, 1                           #@3
+P = np.array([[1 - 0.2, 0.2],         #@4
+              [0.6, 1 - 0.6]])        #@4
+c = np.array([0.0, 40.0])
+print(P)
 ```
 :::
-??? **Minuto 6.** Pregunta: ¿cuánto cuesta en promedio un día? Error frecuente: responder 20, el promedio de 0 y 40.
 
 === Fracción de los días en cada estado || paso=5 || ejemplo=●○○ Impresora
+:::cols 50 50
+El vector $\boldsymbol\pi(n)$ guarda las probabilidades de hallar la impresora en $F$ y en $D$ el día $n$. La de mañana suma las formas de llegar a cada estado:
+$$\pi_F(n+1)=0{,}8\,\pi_F(n)+0{,}6\,\pi_D(n)$$
+
+{5} Con las dos columnas de $P$, esa cuenta es el producto $\boldsymbol\pi(n)\,P$. En la salida, deja de cambiar en $(0{,}75;\ 0{,}25)$.
+
+El vector $\boldsymbol\pi^*$ que se repite es la **distribución estacionaria**. Cumple $\boldsymbol\pi^*=\boldsymbol\pi^*P$ y suma uno:
+$$\pi^*_F=0{,}8\,\pi^*_F+0{,}6\,\pi^*_D\ \Rightarrow\ \pi^*_F=3\,\pi^*_D$$
+$$3\,\pi^*_D+\pi^*_D=1\ \Rightarrow\ \pi^*_D=0{,}25,\quad \pi^*_F=0{,}75$$
+|||
+```python
+prob = np.array([1.0, 0.0])     # hoy funciona
+for n in range(7):
+    print("día", n, np.round(prob, 4))
+    prob = prob @ P                       #@5
+```
+
+Si desde cualquier estado se puede llegar a todos los demás, $\boldsymbol\pi^*$ es única y es también la fracción de los días que se pasa en cada estado. De mil días, la impresora funciona unos 750 y está dañada unos 250.
+:::
+??? **Minuto 16.** Pida $\pi_F(1)=0{,}8$ y $\pi_F(2)=0{,}8\cdot 0{,}8+0{,}2\cdot 0{,}6=0{,}76$ antes de correr el código.
+
+=== Las ecuaciones de $\boldsymbol\pi^*$ en una función || paso=5 || ejemplo=●○○ Impresora
 :::cols 48 52
-{a} La fila de $F$ es su ecuación con todo a la izquierda:
+`np.linalg.solve(A, b)` resuelve $A\,\mathbf x=\mathbf b$. Hay que escribir las ecuaciones de esa forma.
+
+{a} Se pasa todo a la izquierda. La ecuación de cada estado sale de una **columna** de $P$, y por eso se usa la traspuesta, `P.T`. Restar la identidad pone el $-1$:
 $$(0{,}8-1)\,\pi^*_F+0{,}6\,\pi^*_D=0$$
 
-{b} La última fila es $\pi^*_F+\pi^*_D=1$.
+{b} La ecuación de $D$ repite la de $F$. La última fila se cambia por $\pi^*_F+\pi^*_D=1$.
 
-{c} El lado derecho tiene un cero y un uno.
+{c} En $\mathbf b$ van los lados derechos.
 
-{d} `np.linalg.solve` recibe
-$$A=\begin{pmatrix}-0{,}2&0{,}6\\1&1\end{pmatrix},\qquad \mathbf b=\begin{pmatrix}0\\1\end{pmatrix}$$
-
-La impresora funciona el 75 % de los días y está dañada el 25 %.
+{d} Se resuelve el sistema:
+$$\begin{pmatrix}-0{,}2&0{,}6\\1&1\end{pmatrix}\begin{pmatrix}\pi^*_F\\ \pi^*_D\end{pmatrix}=\begin{pmatrix}0\\1\end{pmatrix}$$
 |||
-Es la función de la clase 3. Se vuelve a escribir para usarla en los tres ejemplos.
-
 ```python
 def estacionaria(P):
     n = len(P)
@@ -110,17 +146,20 @@ def estacionaria(P):
 pi = estacionaria(P)
 print("pi* =", np.round(pi, 4))
 ```
+
+El tamaño sale de `len(P)`. La misma función sirve para los cuatro estados de la ferretería y los seis del taller.
 :::
+??? **Minuto 21.** `A[-1, :]` es la última fila. Pregunta: ¿por qué sobra una ecuación? Porque las filas de $P$ suman uno.
 
 === Costo promedio por día de la impresora || paso=6 || ejemplo=●○○ Impresora
 ![El costo promedio pondera el costo de cada estado por la fracción del tiempo](../../../diagramas/c02_metricas.svg)
 
-:::cols 46 54
-{6} El **costo promedio de largo plazo** es
-$$\bar c=\sum_j\pi^*_j\,c(j)=\boldsymbol\pi^*\mathbf c$$
-$$\bar c=0{,}75\cdot 0+0{,}25\cdot 40=10$$
+:::cols 50 50
+De mil días, unos 750 cuestan 0 y unos 250 cuestan 40. El promedio es
+$$\frac{750\cdot 0+250\cdot 40}{1000}=0{,}75\cdot 0+0{,}25\cdot 40=10$$
 
-`pi @ c` hace la suma del ciclo en una sola operación.
+{6} El **costo promedio de largo plazo** pondera cada costo por la fracción de los días en que ocurre:
+$$\bar c=\sum_j\pi^*_j\,c(j)=\boldsymbol\pi^*\mathbf c$$
 |||
 ```python
 total = 0.0
@@ -130,35 +169,9 @@ for j in range(2):
 print("Con el ciclo:", round(total, 2))
 print("Con @:", round(pi @ c, 2))        #@6
 ```
+
+Son 10 mil pesos por día. `pi @ c` hace la misma suma.
 :::
-
-=== Comprobación con mil días simulados || paso=6 || ejemplo=●○○ Impresora
-:::cols 44 56
-Con $\boldsymbol\pi^*$ se esperan $0{,}25\cdot 1000=250$ días con la impresora dañada y un costo de 10 mil pesos por día.
-
-La simulación recorre mil días. Cada día suma el costo del estado de hoy y sortea el de mañana con la fila correspondiente de $P$.
-
-En esta corrida la impresora estuvo dañada 261 días y el costo fue de 10,44 mil por día. La diferencia con 10 se reduce al simular más días.
-
-En una cadena irreducible, el promedio de los costos observados se acerca a $\boldsymbol\pi^*\mathbf c$ cuando el número de días crece.
-|||
-```python
-np.random.seed(2026)
-x = F
-costo_total = 0.0
-dias_danada = 0
-
-for dia in range(1000):
-    costo_total += c[x]                     #@6
-    if x == D:
-        dias_danada += 1
-    x = np.random.choice(2, p=P[x])
-
-print("Días dañada:", dias_danada)
-print("Costo por día:", costo_total / 1000)    #@6
-```
-:::
-??? **Minuto 16.** Este resultado se llama teorema ergódico y no necesita que la cadena sea aperiódica.
 
 === La ferretería: del enunciado al modelo || paso=1,2,3,4 || ejemplo=●●○ Ferretería
 | | Frase del enunciado | Elemento del modelo |
@@ -169,27 +182,25 @@ print("Costo por día:", costo_total / 1000)    #@6
 | {4} | «llena la bodega hasta 3» si $X_n\le s$ | nivel después del pedido: $\ell_i=3$ si $i\le s$, y $\ell_i=i$ si no |
 | {4} | «la demanda que no se puede atender se pierde» | $X_{n+1}=\max(\ell_{X_n}-D_n,\ 0)$ |
 
-El modelo es el de las clases 1 y 2. Respecto a la impresora hay dos dificultades nuevas. El costo de un día depende de la demanda, así que en el vector $\mathbf c$ va un costo **esperado**. Además, la regla de pedido cambia tanto la matriz como los costos.
-??? **Minuto 20.** Pregunta: con $s=1$, ¿cuál es $\ell_1$? Es 3, porque se piden 2 unidades.
+$D_n$ es la demanda del día $n$, independiente de los demás días, así que el inventario de mañana depende solo del de hoy. Hay dos dificultades nuevas respecto a la impresora. El costo de un día depende de la demanda, y en el vector $\mathbf c$ va un costo **esperado**. Además, la regla de pedido cambia tanto la matriz como los costos.
+??? **Minuto 28.** Pregunta: con $s=1$, ¿cuál es $\ell_1$? Es 3, porque se piden 2 unidades.
 
-=== Una fila de la matriz y su costo, a mano || paso=4 || ejemplo=●●○ Ferretería
-Con $s=0$ y una unidad al abrir no se pide, y el nivel es $\ell_1=1$.
+=== Dos filas de la matriz y sus costos, a mano || paso=4 || ejemplo=●●○ Ferretería
+Regla $s=0$. Con 0 unidades al abrir se piden 3 y el nivel es $\ell_0=3$. Con 1 unidad no se pide y $\ell_1=1$.
 
-| Demanda | Probabilidad | Inventario mañana | Bodega | Ventas perdidas | Costo del día |
-|---|---|---|---|---|---|
-| 0 | 0,3 | 1 | 1 | 0 | $1$ |
-| 1 | 0,5 | 0 | 0 | 0 | $0$ |
-| 2 | 0,2 | 0 | 0 | 1 | $4\cdot 1=4$ |
+| | Demanda 0 (0,3) | Demanda 1 (0,5) | Demanda 2 (0,2) |
+|---|---|---|---|
+| Abre con 0: inventario mañana | 3 | 2 | 1 |
+| Abre con 0: costo del día | pedido 3, bodega 3 | pedido 3, bodega 2 | pedido 3, bodega 1 |
+| Abre con 1: inventario mañana | 1 | 0 | 0 |
+| Abre con 1: costo del día | bodega 1 | 0 | una venta perdida, 4 |
 
-{a} **Fila 1 de $P$.** Se suman las probabilidades que llevan al mismo inventario: $p_{10}=0{,}5+0{,}2=0{,}7$ y $p_{11}=0{,}3$.
+{a} **Filas de $P$.** Se suman las probabilidades que llevan al mismo inventario:
+$$\text{fila }0=(0;\ 0{,}2;\ 0{,}5;\ 0{,}3)\qquad \text{fila }1=(0{,}5+0{,}2;\ 0{,}3;\ 0;\ 0)=(0{,}7;\ 0{,}3;\ 0;\ 0)$$
 
-{b} **Costo esperado.** $c(1)=0{,}3\cdot 1+0{,}5\cdot 0+0{,}2\cdot 4=1{,}1$.
-
-Si se abre con 0 unidades, se piden 3 y el nivel es $\ell_0=3$. El pedido cuesta 3 y al cierre quedan 3, 2 o 1 unidades:
-$$c(0)=3+0{,}3\cdot 3+0{,}5\cdot 2+0{,}2\cdot 1=3+2{,}1=5{,}1$$
-
-Con $s=1$ la única cuenta que cambia es la del estado 1. Se piden 2 unidades y $c(1)=2+2{,}1=4{,}1$.
-??? **Minuto 25.** Pida la fila y el costo de $i=2$: $(0{,}2;\ 0{,}5;\ 0{,}3;\ 0)$ y $0{,}3\cdot 2+0{,}5\cdot 1=1{,}1$. Error frecuente: olvidar el costo del pedido en $c(0)$.
+{b} **Costos esperados.** Se pondera cada costo por la probabilidad de la demanda:
+$$c(0)=3+0{,}3\cdot 3+0{,}5\cdot 2+0{,}2\cdot 1=5{,}1\qquad c(1)=0{,}3\cdot 1+0{,}5\cdot 0+0{,}2\cdot 4=1{,}1$$
+??? **Minuto 32.** Pida la fila y el costo de $i=2$: $(0{,}2;\ 0{,}5;\ 0{,}3;\ 0)$ y $0{,}3\cdot 2+0{,}5\cdot 1=1{,}1$. Error frecuente: olvidar el costo del pedido en $c(0)$.
 
 === Matriz y costos de cualquier regla de pedido || paso=4 || ejemplo=●●○ Ferretería
 :::cols 38 62
@@ -199,12 +210,11 @@ Con $s=1$ la única cuenta que cambia es la del estado 1. Se piden 2 unidades y 
 
 {b} El costo empieza con el pedido, $\ell_i-i$, y suma bodega y ventas perdidas, ponderadas por la probabilidad de cada demanda.
 
-La fila 1 de la salida es la que se calculó a mano. Los costos de los estados 0 y 1 también coinciden, 5,1 y 1,1.
+Las filas 0 y 1 de la salida son las que se calcularon a mano, con sus costos 5,1 y 1,1.
 
 El costo de una venta perdida entra como dato para poder cambiarlo después.
 |||
 ```python chico
-prob_demanda = np.array([0.3, 0.5, 0.2])
 def matriz_ferreteria(s, faltante):
     P = np.zeros((4, 4))
     costo = np.zeros(4)
@@ -228,7 +238,7 @@ print("Costos:", np.round(costo_s0, 2))
 
 === Ecuaciones de la regla $s=0$ y solución a mano || paso=5 || ejemplo=●●○ Ferretería
 :::cols 45 55
-Una ecuación por columna de $P$:
+Desde cualquier inventario se llega a todos los demás, así que $\boldsymbol\pi^*$ es única. Hay una ecuación por columna de $P$:
 $$\begin{aligned}\pi^*_0&=0{,}7\,\pi^*_1+0{,}2\,\pi^*_2\\ \pi^*_1&=0{,}2\,\pi^*_0+0{,}3\,\pi^*_1+0{,}5\,\pi^*_2+0{,}2\,\pi^*_3\\ \pi^*_2&=0{,}5\,\pi^*_0+0{,}3\,\pi^*_2+0{,}5\,\pi^*_3\\ \pi^*_3&=0{,}3\,\pi^*_0+0{,}3\,\pi^*_3\end{aligned}$$
 
 Se descarta la de $\pi^*_1$, que es la más larga, y las demás se expresan en función de $\pi^*_0$.
@@ -245,7 +255,7 @@ $$\pi^*_0\,\frac{343+390+350+147}{343}=\pi^*_0\,\frac{1230}{343}=1$$
 $$\boldsymbol\pi^*=\left(\tfrac{343}{1230};\ \tfrac{390}{1230};\ \tfrac{350}{1230};\ \tfrac{147}{1230}\right)$$
 $$\boldsymbol\pi^*=(0{,}2789;\ 0{,}3171;\ 0{,}2846;\ 0{,}1195)$$
 :::
-??? **Minuto 34.** La ecuación descartada sirve de comprobación: $0{,}2\cdot 343+0{,}3\cdot 390+0{,}5\cdot 350+0{,}2\cdot 147=390$.
+??? **Minuto 40.** La ecuación descartada sirve de comprobación: $0{,}2\cdot 343+0{,}3\cdot 390+0{,}5\cdot 350+0{,}2\cdot 147=390$.
 
 === El sistema de la ferretería en `np.linalg.solve` || paso=5 || ejemplo=●●○ Ferretería
 :::cols 50 50
@@ -305,43 +315,11 @@ print("Días sin inventario:",
 
 Compare el 27,9 % con la fracción que escribió al comienzo.
 :::
-??? **Minuto 42.** Los aportes se calculan con todos los decimales de $\boldsymbol\pi^*$ y su suma es 2,3350. Pregunta: ¿qué estado aporta más y por qué? El 0, que ocurre en más de la cuarta parte de los días y es el más costoso.
-
-=== Otras medidas de largo plazo con el mismo $\boldsymbol\pi^*$ || paso=6 || ejemplo=●●○ Ferretería
-:::cols 50 50
-{6} Se cambia el vector que multiplica a $\boldsymbol\pi^*$.
-
-| Medida | Vector | Resultado |
-|---|---|---|
-| Fracción de días con pedido | $(1;\ 0;\ 0;\ 0)$ | 0,2789 |
-| Inventario medio al abrir | $(0;\ 1;\ 2;\ 3)$ | 1,2447 |
-| Ventas perdidas por día | $(0;\ 0{,}2;\ 0;\ 0)$ | 0,0634 |
-
-Se pierde una venta solo si se abre con una unidad y llegan dos clientes, lo que tiene probabilidad 0,2.
-
-La demanda media es $0{,}5\cdot 1+0{,}2\cdot 2=0{,}9$. Se pierde $0{,}0634/0{,}9=7{,}0\,\%$ de la demanda.
-|||
-```python
-con_pedido = np.array([1, 0, 0, 0])
-unidades = np.array([0, 1, 2, 3])
-perdidas = np.array([0, 0.2, 0, 0])
-
-print("Días con pedido:",
-      round(pi_s0 @ con_pedido, 4))        #@6
-print("Inventario medio:",
-      round(pi_s0 @ unidades, 4))          #@6
-
-por_dia = pi_s0 @ perdidas                 #@6
-print("Ventas perdidas por día:",
-      round(por_dia, 4))
-print("Fracción de la demanda:",
-      round(por_dia / 0.9, 4))
-```
-:::
+??? **Minuto 46.** Los aportes se calculan con todos los decimales de $\boldsymbol\pi^*$ y su suma es 2,3350. Pregunta: ¿qué estado aporta más y por qué? El 0, que ocurre en más de la cuarta parte de los días y es el más costoso.
 
 === La regla $s=1$: matriz, sistema y solución || paso=4,5 || ejemplo=●●○ Ferretería
 :::cols 50 50
-{4} Cambia la fila 1 de $P$, que ahora es igual a las filas 0 y 3. En el sistema, esa fila es la **columna** 1 de $A$.
+{4} Con 1 unidad al abrir se piden 2 y el nivel es 3, como en las filas 0 y 3. La fila 1 queda igual a ellas. En el sistema, esa fila es la **columna** 1 de $A$.
 
 $$\begin{array}{c|cccc} P & 0&1&2&3\\ \hline 0&0&0{,}2&0{,}5&0{,}3\\ 1&0&0{,}2&0{,}5&0{,}3\\ 2&0{,}2&0{,}5&0{,}3&0\\ 3&0&0{,}2&0{,}5&0{,}3\end{array}$$
 
@@ -375,9 +353,12 @@ $$\bar c_1=\frac{5{,}1+3{,}9\cdot 4{,}1+5\cdot 1{,}1+2{,}1\cdot 2{,}1}{12}=\frac
 
 Conviene $s=0$, que cuesta 2,335 por día frente a 2,583 con $s=1$. La diferencia es de 0,248 por día.
 
-Con $s=1$ se deja de perder el 7 % de la demanda. A cambio se pide el 41 % de los días en lugar del 28 % y se guarda más inventario.
+Con $s=0$ se pierde una venta si se abre con 1 unidad y llegan 2 clientes, $0{,}2\cdot 0{,}3171=0{,}0634$ por día. La demanda media es $0{,}5\cdot 1+0{,}2\cdot 2=0{,}9$, así que se pierde el 7 %.
+
+Con $s=1$ no se pierde ninguna, pero se pide más y se guarda más inventario.
 |||
 ```python
+unidades = np.array([0, 1, 2, 3])
 for s in range(3):
     P_s, costo_s = matriz_ferreteria(s, 4)    #@6
     pi_s = estacionaria(P_s)                  #@6
@@ -393,9 +374,9 @@ for s in range(3):
           "| inventario", round(pi_s @ unidades, 4))
 ```
 
-Compare con la regla que escogió al comienzo. El promedio simple exageraba la diferencia, 0,75 por día.
+Compare con la regla que escogió al comienzo. Los pedidos son la fracción de los días en que se pide.
 :::
-??? **Minuto 52.** La diferencia del promedio simple era $3{,}10-2{,}35=0{,}75$. Con $s=2$ tampoco se pierden ventas y se paga más bodega, así que siempre cuesta más que $s=1$.
+??? **Minuto 52.** Con $s=2$ tampoco se pierden ventas y se paga más bodega, así que siempre cuesta más que $s=1$.
 
 === Costo promedio en 3000 días simulados || paso=6 || ejemplo=●●○ Ferretería
 :::cols 52 48
@@ -435,9 +416,8 @@ eje.set_xticks([1, 10, 100, 1000]); eje.set_xticklabels(["1", "10", "100", "1000
 eje.set_xlabel("Días simulados (escala logarítmica)"); eje.set_ylabel("Costo promedio acumulado")
 ```
 
-La simulación usa la regla y las demandas, sin la matriz $P$. Los promedios se acercan a 2,335 y a 2,583, que son las líneas punteadas.
+La simulación sortea la demanda de cada día y aplica la regla, sin usar $P$. Los promedios se acercan a 2,335 y a 2,583, que son las líneas punteadas.
 :::
-??? En los primeros cien días el promedio todavía cambia mucho. Pregunta: ¿qué decisión se tomaría con solo diez días de datos?
 
 === Ejercicio: una venta perdida más costosa || paso=4,6 || ejemplo=●●○ Ferretería
 :::cols 44 56
@@ -467,7 +447,7 @@ print("k =", round(4 + diferencia / (0.2 * pi_s0[1]), 3))
 
 </details>
 :::
-??? **Minuto 58.** Seis minutos en parejas. Con $k=7{,}917$ las dos cuestan lo mismo. Por debajo conviene $s=0$ y por encima, $s=1$.
+??? **Minuto 59.** Seis minutos en parejas. Con $k=7{,}917$ las dos cuestan lo mismo. Por debajo conviene $s=0$ y por encima, $s=1$.
 
 === Un taller con cinco máquinas || ejemplo=●●● Taller
 :::cols 52 48
@@ -508,7 +488,7 @@ Respecto a la ferretería hay una dificultad nueva. La probabilidad de falla cam
 | 4 | 1 | $1\cdot 0{,}02=0{,}02$ | 0,15 | $1-0{,}02-0{,}15=0{,}83$ |
 | 5 | 0 | 0 | 0,15 | $1-0{,}15=0{,}85$ |
 
-Una cadena que solo sube o baja de a una unidad se llama **de nacimiento y muerte**. Desde cualquier estado se llega a todos los demás y $p_{00}>0$, de modo que es irreducible y aperiódica.
+Una cadena que solo sube o baja de a una unidad se llama **de nacimiento y muerte**. Desde cualquier estado se llega a todos los demás, de modo que $\boldsymbol\pi^*$ es única y mide la fracción de las horas en cada estado.
 ??? Pida la fila $i=2$ antes de mostrarla. Error frecuente: usar $i\cdot 0{,}02$, que cuenta las máquinas dañadas en lugar de las que funcionan.
 
 === La matriz del taller en Python || paso=3,4 || ejemplo=●●● Taller
@@ -540,9 +520,8 @@ print(np.round(P_1, 2))
 === Balance entre dos estados vecinos || paso=5 || ejemplo=●●● Taller
 ![Balance de flujos en la impresora y corte de una cadena de tres estados](../../../diagramas/c02_balance.svg)
 
-A la larga, la cadena pasa de $i$ a $i+1$ tantas veces como regresa de $i+1$ a $i$, porque para volver a subir primero tiene que bajar. En la figura de la derecha, el corte entre 0 y 1 da $0{,}25\cdot 0{,}4=0{,}50\cdot 0{,}2$. En general,
+A la larga, la cadena pasa de $i$ a $i+1$ tantas veces como regresa, porque para volver a subir primero tiene que bajar. En la cadena de tres estados de la derecha, $0{,}4\,\pi^*_0=0{,}2\,\pi^*_1$ y $0{,}2\,\pi^*_1=0{,}4\,\pi^*_2$. De ahí salen $\pi^*_1=2\,\pi^*_0$ y $\pi^*_2=\pi^*_0$, y al dividir por la suma, $(0{,}25;\ 0{,}50;\ 0{,}25)$. En general,
 $$\pi^*_i\,p_{i,i+1}=\pi^*_{i+1}\,p_{i+1,i}\quad\Rightarrow\quad \pi^*_{i+1}=\pi^*_i\,\frac{p_{i,i+1}}{p_{i+1,i}}$$
-??? **Minuto 72.** En la impresora, de cada cien días en unos 15 se daña y en unos 15 se repara.
 
 === Balance del taller, a mano || paso=5 || ejemplo=●●● Taller
 {a} Se empieza con un peso de 1 para el estado 0. {b} Cada peso es el anterior por la probabilidad de subir sobre la de bajar. {c} Se divide por la suma.
@@ -602,7 +581,7 @@ En cada fila hay a lo sumo tres números distintos de cero, porque a un estado s
 
 {b} La última fila es la normalización.
 
-El balance sirve solo en cadenas de nacimiento y muerte. El sistema sirve también para la ferretería y la red de páginas.
+El balance sirve solo en cadenas de nacimiento y muerte. El sistema sirve también para la ferretería, donde el inventario puede cambiar en dos o tres unidades.
 |||
 ```python
 A = P_1.T - np.eye(6)             #@a

@@ -7,156 +7,125 @@ Modelos de decisión en el tiempo · Semana 5, segunda clase
 
 Al terminar, usted escribe una regla de decisión como una tabla, calcula su valor a mano y en Python, y dice cuánto pierde frente a la política óptima y en qué semana lo pierde.
 
-=== El problema: qué regla usar en el embalse || ejemplo=Embalse
-:::cols 48 52
-En la clase 9 se calculó la política óptima del embalse. Con el embalse lleno vale 345,12, y turbinar todo cada semana vale 296. La diferencia es 49,12.
+=== El problema: qué regla usar en un embalse || ejemplo=Embalse
+:::cols 50 50
+Una central hidroeléctrica guarda hasta 3 unidades de agua. Al empezar cada semana, la operadora mira el nivel y decide cuántas unidades turbinar, es decir, convertir en energía y vender al precio de esa semana.
 
-La operadora de la central prefiere una regla que se pueda recordar sin mirar una tabla, y tiene tres candidatas.
+Después llega un aporte $I$ de 0, 1 o 2 unidades. Lo que no cabe se vierte y se pierde. El plan dura cuatro semanas y hoy el embalse está lleno.
 
-Ordene las tres reglas de mejor a peor. ¿Cuánto cree que pierde cada una frente a 345,12?
+La operadora quiere una regla fácil de recordar. Ordene las tres candidatas de mejor a peor. ¿Cuánto cree que recibe con cada una?
 |||
+| Semana | Precio | $P(I=0)$ | $P(I=1)$ | $P(I=2)$ |
+|---|---|---|---|---|
+| 1 | 40 | 0,2 | 0,5 | 0,3 |
+| 2 | 40 | 0,2 | 0,5 | 0,3 |
+| 3 | 70 | 0,6 | 0,3 | 0,1 |
+| 4 | 80 | 0,6 | 0,3 | 0,1 |
+
+El agua que queda al final vale 30 por unidad.
+
 | Regla | Semanas 1 a 3 | Semana 4 |
 |---|---|---|
 | Turbinar todo | todo | todo |
 | Guardar todo | nada | todo |
-| Dejar un espacio | 1 unidad si está lleno; si no, nada | todo |
-
-| Semana | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
-| Precio | 40 | 40 | 70 | 80 |
-| Aporte medio | 1,1 | 1,1 | 0,5 | 0,5 |
-
-El agua que queda al final vale 30 por unidad.
+| Dejar un espacio | 1 si está lleno; si no, nada | todo |
 :::
-??? **Minuto 0.** Pida que cada estudiante escriba el orden y una cifra para la segunda y la tercera regla. Se responde en la lámina 12.
+??? **Minuto 0.** Pida que cada estudiante escriba el orden y una cifra por regla. Se responde en la lámina 17. Las semanas 1 y 2 son de lluvia y las semanas 3 y 4, de la temporada seca.
 
-=== El modelo del embalse que se escribió en la clase 9 || paso=1,2,3,4,5,6 || ejemplo=Embalse
-```python oculto
-def induccion_hacia_atras(P, r, contorno):
-    T = len(r)
-    S, A = r[0].shape
-    V = np.zeros((T + 1, S))
-    Q = np.full((T, S, A), np.nan)
-    politica = np.zeros((T, S), dtype=int)
-    V[T] = contorno
-    for t in range(T - 1, -1, -1):
-        for s in range(S):
-            for a in range(A):
-                if np.isnan(r[t][s, a]):
-                    continue
-                futuro = 0.0
-                for s2 in range(S):
-                    futuro += P[t][a][s, s2] * V[t + 1, s2]
-                Q[t, s, a] = r[t][s, a] + futuro
-            V[t, s] = np.nanmax(Q[t, s])
-            politica[t, s] = np.nanargmax(Q[t, s])
-    return V, politica, Q
+=== Una bicicleta que se usa o se repara || ejemplo=●○○ Bicicleta
+![La bicicleta con sus estados buena y mala y las transiciones de usar y reparar](../../../diagramas/c05_bicicleta.svg)
 
-def matrices_embalse(aporte):
-    matrices = []
-    for a in range(S):
-        P_a = np.eye(S)
-        for s in range(a, S):
-            P_a[s] = 0.0
-            for i in range(3):
-                siguiente = min(s - a + i, CAPACIDAD)
-                P_a[s, siguiente] += aporte[i]
-        matrices.append(P_a)
-    return matrices
+Una tienda alquila una bicicleta durante tres semanas. Al empezar cada semana decide qué hacer con ella. Si está buena, usarla deja 22 mil pesos; si está mala, deja mil. La buena que se usa amanece mala la semana siguiente con probabilidad 0,5. Reparar la mala cuesta 8 mil, toma la semana completa y la deja buena. Al final de la temporada la bicicleta no vale nada.
 
-import numpy as np
-precios = [40, 40, 70, 80]
-CAPACIDAD = 3
-S = CAPACIDAD + 1
-r_emb = []
-for t in range(4):
-    tabla = np.full((S, S), np.nan)
-    for s in range(S):
-        for a in range(s + 1):
-            tabla[s, a] = precios[t] * a
-    r_emb.append(tabla)
-contorno_emb = 30.0 * np.arange(S)
-lluvia = matrices_embalse([0.2, 0.5, 0.3])
-seca = matrices_embalse([0.6, 0.3, 0.1])
-P_emb = [lluvia, lluvia, seca, seca]
-```
-:::cols 50 50
-| | Nombre | Contenido |
+La dueña propone usarla siempre y no gastar en reparaciones. Se quiere saber cuánto recibe con esa regla y cuánto deja de recibir.
+??? **Minuto 5.** Este ejemplo se desarrolló en la clase 9 y aquí se repite completo, más rápido. Pregunta: si la bicicleta está mala en la última semana, ¿la repararía?
+
+=== Épocas, estados, decisiones y retornos de la bicicleta || paso=1,2,3,4 || ejemplo=●○○ Bicicleta
+:::cols 46 54
+{1} Se decide al empezar cada semana, $t=1,2,3$.
+
+{2} Para decidir basta saber cómo está la bicicleta, buena o mala, $\mathcal S=\{B,M\}$.
+
+{3} La buena solo se usa. La mala se puede usar o reparar.
+
+{4} El retorno es lo que se gana en la semana. Un costo lleva signo menos.
+
+| $r(s,a)$ | usar | reparar |
 |---|---|---|
-| {1} | `precios` | precio de cada semana |
-| {2} | `S` | 4 niveles, de 0 a 3 |
-| {3} | `np.nan` en `r_emb` | decisiones no factibles |
-| {4} | `r_emb[t][s, a]` | $p_t\,a$ |
-| {5} | `P_emb[t][a]` | matriz de turbinar $a$ |
-| {6} | `contorno_emb` | $30\,s$ |
+| buena | 22 | no factible |
+| mala | 1 | −8 |
 
-Para correr esta clase, ejecute primero las celdas del embalse y la función `induccion_hacia_atras` de la clase 9. Como allá, la posición `t = 0` es la semana 1.
+El número en círculo indica qué elemento del modelo escribe cada línea de código.
 |||
 ```python
 import numpy as np
 
-V_emb, pol_emb, Q_emb = induccion_hacia_atras(
-    P_emb, r_emb, contorno_emb)
+T = 3                               #@1
 
-print("Política óptima (filas: semanas,")
-print("columnas: niveles 0 a 3)")
-print(pol_emb)
-print("Valor con el embalse lleno:",
-      round(V_emb[0, 3], 2))
+estados = ["buena", "mala"]         #@2
+B, M = 0, 1                         #@2
+
+acciones = ["usar", "reparar"]      #@3
+USAR, REPARAR = 0, 1                #@3
+
+r = np.array([
+    [22.0, np.nan],                 #@4
+    [ 1.0,   -8.0],                 #@4
+])
+
+print("r(mala, reparar) =", r[M, REPARAR])
+print("r(buena, reparar) =", r[B, REPARAR])
+```
+
+`np.nan` marca la decisión que no es factible.
+:::
+??? Error frecuente: poner 0 en la casilla no factible. Al buscar el máximo se podría escoger esa decisión.
+
+=== Transiciones y contorno de la bicicleta || paso=5,6 || ejemplo=●○○ Bicicleta
+:::cols 46 54
+{5} Hay una matriz por decisión. La fila es el estado de hoy y la columna, el de la próxima semana.
+
+$$P^{\text{usar}}=\ \begin{array}{c|cc} & B & M\\ \hline B&0{,}5&0{,}5\\ M&0&1\end{array}$$
+$$P^{\text{reparar}}=\ \begin{array}{c|cc} & B & M\\ \hline B&-&-\\ M&1&0\end{array}$$
+
+La fila $M$ de «usar» es $(0;\ 1)$ porque la bicicleta mala no mejora sola. La fila $M$ de «reparar» es $(1;\ 0)$ porque el taller la entrega buena.
+
+{6} El contorno es lo que vale terminar en cada estado. Aquí $V_4(B)=V_4(M)=0$.
+|||
+```python
+P_usar = np.array([
+    [0.5, 0.5],                 #@5
+    [0.0, 1.0],                 #@5
+])
+P_reparar = np.array([
+    [1.0, 0.0],     # no factible, no se usa
+    [1.0, 0.0],                 #@5
+])
+P = [P_usar, P_reparar]         #@5
+
+contorno = np.array([0.0, 0.0])      #@6
+
+print("Desde mala, si se usa:   ", P[USAR][M])
+print("Desde mala, si se repara:", P[REPARAR][M])
+print("Sumas:", P_usar.sum(axis=1),
+      P_reparar.sum(axis=1))
 ```
 :::
 
-=== La regla «usar siempre» en la bicicleta || ejemplo=●○○ Bicicleta
+=== Política y valor de «usar siempre» || paso=3,7 || ejemplo=●○○ Bicicleta
 ![Al fijar la política usar siempre queda una cadena de Markov, y su valor se calcula de la última semana a la primera](../../../diagramas/c05_politica.svg)
 
-Una **política** $\pi$ asigna una decisión factible a cada época y a cada estado. Al fijarla ya no se escoge nada, y la bicicleta se mueve como una cadena de Markov. Con «usar siempre», la bicicleta que se daña queda mala el resto de la temporada.
+Una **política** $\pi$ asigna una decisión factible a cada semana y a cada estado. Al fijarla ya no se escoge nada, y el estado cambia solo por azar. Con «usar siempre», la bicicleta que se daña queda mala el resto de la temporada.
 
-El **valor** de la política, $V^\pi_t(s)$, es el retorno total esperado desde la semana $t$ si se sigue la regla.
-??? **Minuto 6.** Recuerde los datos: usar deja 22 si está buena y 1 si está mala; reparar cuesta 8 y la deja buena. La temporada dura tres semanas.
+El **valor** de la política, $V^\pi_t(s)$, es el retorno total que se espera desde la semana $t$ si hoy el estado es $s$ y se sigue la regla.
 
-=== La regla como una tabla de decisiones || paso=3,4,5 || ejemplo=●○○ Bicicleta
-:::cols 42 58
-{3} La regla se escribe como la política óptima, con una fila por semana y una columna por estado. En cada casilla va el índice de la decisión.
+=== Valor de «usar siempre» semana por semana || paso=3,6,7 || ejemplo=●○○ Bicicleta
+:::cols 48 52
+{3} La regla se escribe como una tabla, con una fila por semana y una columna por estado.
 
-Con la decisión fija, de cada tabla del modelo se usa una sola fila por estado:
+{7} Se empieza por la última semana. Cada valor es el retorno de hoy más el promedio de la semana siguiente.
 
-{4} el retorno $r^\pi(s)=r(s,\pi(s))$
-
-{5} la fila $P^\pi(\,\cdot\mid s)=P(\,\cdot\mid s,\pi(s))$
-
-$$r^\pi=\ \begin{array}{c|c} B&22\\ M&1\end{array}\qquad P^\pi=\ \begin{array}{c|cc} & B & M\\ \hline B&0{,}5&0{,}5\\ M&0&1\end{array}$$
-|||
-```python chico
-T = 3
-B, M = 0, 1
-USAR, REPARAR = 0, 1
-r = np.array([[22.0, np.nan], [1.0, -8.0]])
-P = [np.array([[0.5, 0.5], [0.0, 1.0]]),     # usar
-     np.array([[1.0, 0.0], [1.0, 0.0]])]     # reparar
-
-usar_siempre = np.full((T, 2), USAR)         #@3
-
-r_pi = np.zeros(2)
-P_pi = np.zeros((2, 2))
-for s in range(2):
-    a = usar_siempre[0, s]
-    r_pi[s] = r[s, a]                        #@4
-    P_pi[s] = P[a][s]                        #@5
-
-print(usar_siempre)
-print("r_pi =", r_pi)
-print("P_pi =", P_pi[B], P_pi[M])
-```
-:::
-??? `usar_siempre[0, s]` lee la semana 1. Como la regla es igual todas las semanas, basta una matriz. Error frecuente: escribir el nombre de la decisión en la tabla en lugar de su índice.
-
-=== Valor de «usar siempre» semana por semana || paso=6,7 || ejemplo=●○○ Bicicleta
-:::cols 50 50
-{6} Al final la bicicleta no vale nada, $V^\pi_4=(0;\ 0)$.
-
-{7} Cada semana se suma el retorno de hoy y el promedio de la semana siguiente. No hay máximo.
-
-$$V^\pi_3(B)=22\qquad V^\pi_3(M)=1$$
+$$V^\pi_3(B)=22+0=22\qquad V^\pi_3(M)=1+0=1$$
 
 $$V^\pi_2(B)=22+0{,}5\cdot 22+0{,}5\cdot 1=33{,}5$$
 $$V^\pi_2(M)=1+1=2$$
@@ -165,21 +134,25 @@ $$V^\pi_1(B)=22+0{,}5\cdot 33{,}5+0{,}5\cdot 2=39{,}75$$
 $$V^\pi_1(M)=1+2=3$$
 |||
 ```python
-V4 = np.zeros(2)                 #@6
-V3 = r_pi + P_pi @ V4            #@7
-V2 = r_pi + P_pi @ V3            #@7
-V1 = r_pi + P_pi @ V2            #@7
+usar_siempre = np.array([[USAR, USAR],     #@3
+                         [USAR, USAR],     #@3
+                         [USAR, USAR]])    #@3
 
-print("       buena  mala")
+V4 = contorno                              #@6
+V3 = r[:, USAR] + P_usar @ V4              #@7
+V2 = r[:, USAR] + P_usar @ V3              #@7
+V1 = r[:, USAR] + P_usar @ V2              #@7
+
+print("     [buena mala]")
 print("V3 =", V3)
 print("V2 =", V2)
 print("V1 =", V1)
 ```
 
-`P_pi @ V4` calcula la suma de los dos estados a la vez. La primera posición es el promedio desde B y la segunda, desde M.
+`P_usar @ V4` multiplica cada fila de la matriz por los valores de la semana siguiente y suma. Da los dos promedios a la vez.
 :::
 
-=== Evaluación de una política: del algoritmo a la función || paso=7
+=== Evaluación de una política: del algoritmo a la función || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 42 58
 **Datos.** $P$, $r$, el contorno y la política $\pi$.
 
@@ -192,7 +165,7 @@ print("V1 =", V1)
 {d} Calcular
 $$V^\pi_t(s)=r_t(s,a)+\sum_{s'}P_t(s'\mid s,a)\,V^\pi_{t+1}(s')$$
 
-Frente a `induccion_hacia_atras` desaparecen el ciclo de decisiones y el máximo. La decisión se lee de la tabla.
+El ciclo de `s2` es la suma. `P[t][a]` y `r[t]` llevan la semana, para poder usar la función cuando los datos cambian. La posición `t = 0` es la semana 1.
 |||
 ```python
 def evaluar_politica(P, r, contorno, politica):
@@ -210,11 +183,84 @@ def evaluar_politica(P, r, contorno, politica):
     return V
 
 V_usar = evaluar_politica([P] * T, [r] * T,
-                          np.zeros(2), usar_siempre)
+                          contorno, usar_siempre)
 print(V_usar)
 ```
 :::
-??? **Minuto 16.** Pida que comparen esta función con la de la clase 9 y digan qué líneas faltan. La salida tiene la semana 1 arriba y el contorno en la última fila.
+??? **Minuto 20.** Pida que señalen en el código cada símbolo de la fórmula. `[P] * T` repite las mismas matrices en las tres semanas. La salida tiene la semana 1 arriba y el contorno en la última fila.
+
+=== La mejor decisión en cada semana, a mano || paso=7 || ejemplo=●○○ Bicicleta
+:::cols 48 52
+Para saber cuánto pierde la regla hace falta el mayor valor posible, $V_t(s)$. Se calcula también desde la última semana. En cada estado se compara lo que vale cada decisión y se guarda el máximo.
+
+{a} Usar la mala: 1 más el valor de mañana en $M$.
+
+{b} Reparar la mala: $-8$ más el valor de mañana en $B$.
+
+| Semana | $V_t(B)$ | usar en $M$ | reparar en $M$ | $V_t(M)$ |
+|---|---|---|---|---|
+| 3 | 22 | $1+0$ | $-8+0$ | 1 |
+| 2 | 33,5 | $1+1$ | $-8+22=14$ | 14 |
+| 1 | 45,75 | $1+14$ | $-8+33{,}5=25{,}5$ | 25,5 |
+
+{c} La buena solo se usa. En la semana 1, $22+0{,}5\cdot 33{,}5+0{,}5\cdot 14=45{,}75$.
+|||
+```python
+manana = contorno
+for semana in [3, 2, 1]:
+    usar = r[M, USAR] + P_usar[M] @ manana       #@a
+    reparar = (r[M, REPARAR]                     #@b
+               + P_reparar[M] @ manana)          #@b
+    buena = r[B, USAR] + P_usar[B] @ manana      #@c
+    print("Semana", semana, "| buena", buena,
+          "| mala: usar", usar,
+          "reparar", reparar)
+    manana = np.array([buena, max(usar, reparar)])
+```
+
+La mala se repara en las semanas 1 y 2 y se usa en la 3, cuando ya no queda tiempo de recuperar los 8 mil.
+:::
+
+=== Inducción hacia atrás: del algoritmo a la función || paso=7,8 || ejemplo=●○○ Bicicleta
+:::cols 40 60
+Este procedimiento se llama **inducción hacia atrás** y resuelve la ecuación de Bellman:
+
+$$Q_t(s,a)=r_t(s,a)+\sum_{s'}P_t(s'\mid s,a)\,V_{t+1}(s')$$
+$$V_t(s)=\max_{a}\,Q_t(s,a)$$
+
+{a} Empezar con el contorno.
+
+{b} Retroceder semana por semana y recorrer los estados.
+
+{c} Calcular $Q_t(s,a)$ para cada decisión factible y saltar las que tienen `nan`.
+
+{d} Guardar el máximo y la decisión que lo logra, que es la **política óptima**.
+
+`evaluar_politica` lee la decisión de una tabla. Esta función la busca.
+|||
+```python chico
+def induccion_hacia_atras(P, r, contorno):
+    T = len(r)
+    S, A = r[0].shape
+    V = np.zeros((T + 1, S))
+    Q = np.full((T, S, A), np.nan)
+    politica = np.zeros((T, S), dtype=int)
+    V[T] = contorno                                   #@a
+    for t in range(T - 1, -1, -1):                    #@b
+        for s in range(S):                            #@b
+            for a in range(A):                        #@c
+                if np.isnan(r[t][s, a]):              #@c
+                    continue                          #@c
+                futuro = 0.0                          #@c
+                for s2 in range(S):                   #@c
+                    futuro += P[t][a][s, s2] * V[t + 1, s2]   #@c
+                Q[t, s, a] = r[t][s, a] + futuro      #@c
+            V[t, s] = np.nanmax(Q[t, s])              #@d
+            politica[t, s] = np.nanargmax(Q[t, s])    #@d
+    return V, politica, Q
+```
+:::
+??? **Minuto 31.** Compare esta función con `evaluar_politica` línea por línea. Aparecen el ciclo de decisiones y el máximo. `np.nanmax` busca el máximo sin contar los `nan`, y `np.nanargmax` devuelve su posición.
 
 === «Usar siempre» frente a la política óptima || paso=8 || ejemplo=●○○ Bicicleta
 :::cols 44 56
@@ -229,19 +275,129 @@ Si la bicicleta empieza mala, usarla siempre pierde 22,5 mil pesos de los 25,5 p
 Reparar siempre pierde menos. Solo se equivoca en la semana 3, cuando ya no hay tiempo de recuperar los 8 mil.
 |||
 ```python
-reparar_siempre = np.full((T, 2), USAR)
-reparar_siempre[:, M] = REPARAR
+reparar_siempre = np.array([[USAR, REPARAR],
+                            [USAR, REPARAR],
+                            [USAR, REPARAR]])
 
 V_reparar = evaluar_politica([P] * T, [r] * T,
-                    np.zeros(2), reparar_siempre)
+                    contorno, reparar_siempre)
 V_opt, pol_opt, Q_opt = induccion_hacia_atras(
-    [P] * T, [r] * T, np.zeros(2))
+    [P] * T, [r] * T, contorno)
 
+print("Óptima si está mala:", pol_opt[:, M])    #@8
 print("Usar siempre:   ", V_usar[0])
 print("Reparar siempre:", V_reparar[0])
 print("Óptima:         ", V_opt[0])
 print("Pierde usar siempre:", V_opt[0] - V_usar[0])  #@8
 ```
+
+La primera línea trae la decisión óptima en las semanas 1, 2 y 3, con 1 para reparar y 0 para usar.
+:::
+
+=== El modelo del embalse: decisiones, retornos y contorno || paso=1,2,3,4,6 || ejemplo=●●○ Embalse
+:::cols 46 54
+Hay dos dificultades nuevas. Lo que se puede turbinar depende del nivel, y los precios y los aportes cambian cada semana.
+
+{1} Las cuatro semanas, $t=1,2,3,4$.
+
+{2} El nivel al empezar la semana, $s\in\{0,1,2,3\}$.
+
+{3} Las unidades que se turbinan, $a\in\{0,1,\dots,s\}$.
+
+{4} La venta de la semana, $r_t(s,a)=p_t\,a$. Con $s=2$ en la semana 3 se puede ganar 0, 70 o 140.
+
+{6} El agua que queda vale 30 por unidad, $V_5(s)=30\,s$.
+|||
+```python
+precios = [40, 40, 70, 80]                  #@1
+CAPACIDAD = 3
+S = CAPACIDAD + 1                           #@2
+
+r_emb = []
+for t in range(4):
+    tabla = np.full((S, S), np.nan)
+    for s in range(S):
+        for a in range(s + 1):              #@3
+            tabla[s, a] = precios[t] * a    #@4
+    r_emb.append(tabla)
+
+contorno_emb = 30.0 * np.arange(S)          #@6
+
+print(r_emb[2])         # semana 3
+print("Contorno:", contorno_emb)
+```
+:::
+??? **Minuto 40.** `range(s + 1)` recorre 0, 1, …, s. Las casillas con $a>s$ se quedan en `nan` y ninguna función las escoge.
+
+=== Transiciones del embalse || paso=5 || ejemplo=●●○ Embalse
+:::cols 45 55
+{5} Quedan $s-a$ unidades, llega el aporte y lo que pasa de 3 se vierte, $s'=\min(s-a+I_t,\,3)$.
+
+En una semana de lluvia, con $s=3$ y $a=1$, quedan 2:
+
+| $I$ | Prob. | $2+I$ | $s'$ | Se vierte |
+|---|---|---|---|---|
+| 0 | 0,2 | 2 | 2 | 0 |
+| 1 | 0,5 | 3 | 3 | 0 |
+| 2 | 0,3 | 4 | 3 | 1 |
+
+La fila es $(0;\ 0;\ 0{,}2;\ 0{,}8)$. Dos aportes llevan al nivel 3 y sus probabilidades se suman.
+
+{a} Una matriz por decisión y una fila por nivel con $s\ge a$.
+
+{b} Cada aporte **acumula** su probabilidad en la columna $s'$, por eso se usa `+=`.
+|||
+```python chico
+aportes = [[0.2, 0.5, 0.3], [0.2, 0.5, 0.3],
+           [0.6, 0.3, 0.1], [0.6, 0.3, 0.1]]
+
+P_emb = []
+for t in range(4):
+    matrices = []
+    for a in range(S):                             #@a
+        P_a = np.eye(S)        # filas no factibles
+        for s in range(a, S):                      #@a
+            P_a[s] = 0.0
+            for i in range(3):                     #@b
+                siguiente = min(s - a + i, CAPACIDAD)   #@b
+                P_a[s, siguiente] += aportes[t][i]      #@b
+        matrices.append(P_a)
+    P_emb.append(matrices)
+
+print(P_emb[0][1])     # semana 1, turbinar 1
+```
+
+La última fila es la que se calculó a mano. La primera no es factible y nunca se usa.
+:::
+
+=== Política óptima del embalse || paso=7,8 || ejemplo=●●○ Embalse
+:::cols 54 46
+En la semana 4 conviene vender todo, porque 80 es más que 30. El aporte que llega después deja en promedio $0{,}3\cdot 30+0{,}1\cdot 60=15$. Entonces $V_4(s)=80\,s+15$, es decir, $(15;\ 95;\ 175;\ 255)$.
+
+{7} En la semana 3, con el embalse lleno, se comparan cuatro decisiones:
+
+| $a$ | $70\,a$ | Futuro $\sum_{s'}P\,V_4(s')$ | $Q_3(3,a)$ |
+|---|---|---|---|
+| 0 | 0 | $0{,}6\cdot 255+0{,}3\cdot 255+0{,}1\cdot 255=255$ | 255 |
+| 1 | 70 | $0{,}6\cdot 175+0{,}3\cdot 255+0{,}1\cdot 255=207$ | **277** |
+| 2 | 140 | $0{,}6\cdot 95+0{,}3\cdot 175+0{,}1\cdot 255=135$ | 275 |
+| 3 | 210 | $0{,}6\cdot 15+0{,}3\cdot 95+0{,}1\cdot 175=55$ | 265 |
+
+Conviene turbinar una sola unidad. La función repite esta cuenta en todas las semanas y niveles.
+|||
+```python
+V_emb, pol_emb, Q_emb = induccion_hacia_atras(
+    P_emb, r_emb, contorno_emb)            #@7
+
+print("Q semana 3, lleno:", Q_emb[2, 3])
+print("nivel      0 1 2 3")
+for t in range(4):
+    print("semana", t + 1, "", pol_emb[t])   #@8
+print("Valor con el embalse lleno:",
+      round(V_emb[0, 3], 2))               #@8
+```
+
+{8} Con el embalse lleno, lo mejor que se puede esperar es 345,12. En las semanas 2 y 3 solo se turbina si está lleno, y una sola unidad.
 :::
 
 === Las tres reglas del embalse escritas como tablas || paso=3 || ejemplo=●●○ Embalse
@@ -254,7 +410,7 @@ print("Pierde usar siempre:", V_opt[0] - V_usar[0])  #@8
 
 {c} Dejar un espacio: $\pi_t(3)=1$ en las semanas 1 a 3, cero en los demás niveles y $\pi_4(s)=s$.
 
-Respecto a la bicicleta hay una dificultad nueva. Los precios y los aportes cambian cada semana, así que el valor depende de **cuándo** se vende el agua.
+Las tres venden todo en la semana 4. Se diferencian en cuánta agua guardan para las semanas de 70 y 80.
 |||
 ```python chico
 todo = np.zeros((4, S), dtype=int)          #@3
@@ -275,56 +431,24 @@ for t in range(4):
     print(t + 1, "    ", todo[t], guardar[t], espacio[t])
 ```
 :::
-??? **Minuto 26.** `espacio[:3, 3] = 1` escribe en las filas 0, 1 y 2 (semanas 1 a 3) de la columna del nivel 3. Pregunta: ¿qué falla si una regla pone $a>s$? El retorno es `nan` y el valor también.
+??? `espacio[:3, 3] = 1` escribe en las filas 0, 1 y 2 (semanas 1 a 3) de la columna del nivel 3. Pregunta: ¿qué falla si una regla pone $a>s$? El retorno es `nan` y el valor también.
 
-=== Turbinar todo: semanas 4 y 3 a mano || paso=7 || ejemplo=●●○ Embalse
-Con esta regla quedan $s-a=0$ unidades. El nivel siguiente es el aporte, $s'=I_t$, y el futuro es el mismo para los cuatro niveles.
+=== Valor de turbinar todo, a mano y con la función || paso=7,8 || ejemplo=●●○ Embalse
+Con esta regla quedan 0 unidades. El nivel siguiente es el aporte, y el futuro es el mismo para los cuatro niveles.
 
 | Semana | Futuro $\sum_{i}P(I_t=i)\,V^\pi_{t+1}(i)$ | $V^\pi_t(s)$ | $s=0$ | $s=1$ | $s=2$ | $s=3$ |
 |---|---|---|---|---|---|---|
 | 4 | $0{,}6\cdot 0+0{,}3\cdot 30+0{,}1\cdot 60=15$ | $80\,s+15$ | 15 | 95 | 175 | 255 |
 | 3 | $0{,}6\cdot 15+0{,}3\cdot 95+0{,}1\cdot 175=55$ | $70\,s+55$ | 55 | 125 | 195 | 265 |
+| 2 | $0{,}2\cdot 55+0{,}5\cdot 125+0{,}3\cdot 195=132$ | $40\,s+132$ | 132 | 172 | 212 | 252 |
+| 1 | $0{,}2\cdot 132+0{,}5\cdot 172+0{,}3\cdot 212=176$ | $40\,s+176$ | 176 | 216 | 256 | **296** |
 
 ```python
-t, s = 2, 3                             # semana 3, embalse lleno
-a = todo[t, s]
-futuro = 0.6 * 15 + 0.3 * 95 + 0.1 * 175     #@7
-print("Turbina", a, "| retorno", r_emb[t][s, a], "| futuro", round(futuro, 2),
-      "| valor", round(r_emb[t][s, a] + futuro, 2))
+V_todo = evaluar_politica(P_emb, r_emb, contorno_emb, todo)     #@7
+for t in [3, 2, 1, 0]:
+    print("semana", t + 1, V_todo[t].round(2))
+print("Turbinar todo con el embalse lleno:", round(V_todo[0, 3], 2))     #@8
 ```
-
-En la semana 3 la óptima vale 277 con el embalse lleno, 12 más que esta regla. La óptima turbina una unidad y guarda dos para venderlas a 80.
-
-=== Turbinar todo: semanas 2 y 1, y las cuatro con la función || paso=7,8 || ejemplo=●●○ Embalse
-:::cols 47 53
-{7} En las semanas 2 y 1 los aportes son los de lluvia.
-
-**Semana 2.** El futuro es
-$$0{,}2\cdot 55+0{,}5\cdot 125+0{,}3\cdot 195=132$$
-y $V^\pi_2(s)=40\,s+132$, es decir, $(132;\ 172;\ 212;\ 252)$.
-
-**Semana 1.** El futuro es
-$$0{,}2\cdot 132+0{,}5\cdot 172+0{,}3\cdot 212=176$$
-{8} y con el embalse lleno
-$$V^\pi_1(3)=40\cdot 3+176=296$$
-
-Es el mismo 296 de la clase 9, que se había obtenido sumando ventas medias.
-|||
-```python
-V_todo = evaluar_politica(
-    P_emb, r_emb, contorno_emb, todo)      #@7
-
-print("nivel         0    1    2    3")
-for t in range(4):
-    print("semana", t + 1, " ", V_todo[t].round(1))
-print("final     ", V_todo[4])
-print()
-print("Turbinar todo desde el nivel 3:",
-      round(V_todo[0, 3], 2))              #@8
-```
-
-La función entrega el valor de la regla en todos los niveles y en todas las semanas. La suma de ventas medias solo servía para el embalse lleno en la semana 1.
-:::
 
 === Pérdida de cada regla frente a la óptima || paso=8 || ejemplo=●●○ Embalse
 :::cols 44 56
@@ -399,115 +523,54 @@ print("Corregir solo la 2:", round(V_solo[0, 3], 2))
 :::
 ??? Las cuatro pérdidas suman 49,12. Corregir solo la semana 3 da 304,60, y corregir solo la 1 o solo la 4 deja 296. Error frecuente: escribir `mezcla = pol_emb` sin `.copy()`, que cambia también la política óptima.
 
-=== Simulación de una temporada con la política óptima || paso=1,2,3,4,5,6 || ejemplo=●●○ Embalse
-:::cols 40 60
-El valor es un promedio. Una temporada concreta puede dar más o menos. Para verlo se sigue el embalse semana por semana.
-
-{a} Observar el nivel y leer la decisión en la tabla.
-
-{b} Cobrar $p_t\,a$.
-
-{c} Sortear el aporte con las probabilidades de esa semana.
-
-{d} Actualizar el nivel, $s'=\min(s-a+I_t,3)$. Lo que pasa de 3 se vierte.
-
-{e} Al final, cobrar 30 por cada unidad que quede.
-|||
-```python chico
-aportes = [[0.2, 0.5, 0.3], [0.2, 0.5, 0.3],
-           [0.6, 0.3, 0.1], [0.6, 0.3, 0.1]]
-np.random.seed(2026)
-
-s = 3
-ingreso = 0
-for t in range(4):
-    a = pol_emb[t, s]                               #@a
-    ingreso += precios[t] * a                       #@b
-    i = np.random.choice(3, p=aportes[t])           #@c
-    vertido = max(s - a + i - CAPACIDAD, 0)         #@d
-    siguiente = min(s - a + i, CAPACIDAD)           #@d
-    print("Semana", t + 1, "| nivel", s, "| turbina", a,
-          "| aporte", i, "| vierte", vertido)
-    s = siguiente                                   #@d
-ingreso += 30 * s                                   #@e
-print("Queda", s, "| ingreso de la temporada:", ingreso)
-```
-:::
-??? **Minuto 46.** Recorra la salida con el curso y pida el ingreso a mano antes de mostrar la última línea. `np.random.choice(3, p=...)` devuelve 0, 1 o 2 con esas probabilidades.
-
 === Simulación de 10 000 temporadas || paso=7,8 || ejemplo=●●○ Embalse
 :::cols 40 60
-{a} La función repite la temporada `n` veces y guarda el ingreso y el agua vertida de cada una.
+El valor es un promedio. Para comprobarlo se simulan temporadas desde el embalse lleno.
 
-{b} La semilla está dentro de la función. Así las dos políticas reciben los mismos aportes, y la diferencia se debe solo a las decisiones.
+{a} Leer la decisión en la tabla y cobrar $p_t\,a$.
 
-{8} Los promedios quedan cerca de los valores exactos:
+{b} Sortear el aporte con las probabilidades de la semana.
 
-| | Exacto | Simulado |
-|---|---|---|
-| Óptima | 345,12 | 345,4 |
-| Turbinar todo | 296,00 | 296,2 |
+{c} Anotar lo que se vierte y pasar al nivel siguiente.
 
-La óptima vierte 0,34 unidades por temporada y turbinar todo no vierte nada. Guardar agua para las semanas caras implica aceptar algo de vertimiento.
+{d} Al final, cobrar 30 por cada unidad que quede.
+
+| | Exacto | Simulado | Vierte |
+|---|---|---|---|
+| Óptima | 345,12 | 345,4 | 0,34 |
+| Turbinar todo | 296,00 | 296,2 | 0 |
+
+La óptima vierte algo de agua. Es el costo de guardarla para las semanas caras.
 |||
 ```python chico
 def simular_embalse(politica, n):
-    np.random.seed(2026)                              #@b
-    ingresos = np.zeros(n)                            #@a
-    vertidos = np.zeros(n)                            #@a
-    for k in range(n):                                #@a
+    np.random.seed(2026)
+    ingresos = np.zeros(n)
+    vertidos = np.zeros(n)
+    for k in range(n):
         s = 3
         for t in range(4):
-            a = politica[t, s]
-            ingresos[k] += precios[t] * a
-            i = np.random.choice(3, p=aportes[t])
-            vertidos[k] += max(s - a + i - CAPACIDAD, 0)
-            s = min(s - a + i, CAPACIDAD)
-        ingresos[k] += 30 * s
+            a = politica[t, s]                           #@a
+            ingresos[k] += precios[t] * a                #@a
+            i = np.random.choice(3, p=aportes[t])        #@b
+            vertidos[k] += max(s - a + i - CAPACIDAD, 0)   #@c
+            s = min(s - a + i, CAPACIDAD)                #@c
+        ingresos[k] += 30 * s                            #@d
     return ingresos, vertidos
 
 ing_opt, ver_opt = simular_embalse(pol_emb, 10000)
 ing_todo, ver_todo = simular_embalse(todo, 10000)
 
-print("Óptima: ", round(ing_opt.mean(), 1),          #@8
+print("Óptima: ", round(ing_opt.mean(), 1),
       "| vierte", round(ver_opt.mean(), 2))
-print("Todo:   ", round(ing_todo.mean(), 1),         #@8
+print("Todo:   ", round(ing_todo.mean(), 1),
       "| vierte", round(ver_todo.mean(), 2))
 ```
 :::
-
-=== Diferencia entre las dos políticas en cada temporada || paso=8 || ejemplo=●●○ Embalse
-:::cols 52 48
-```python oculto alt="Histograma de la diferencia de ingreso entre la política óptima y turbinar todo en 10 000 temporadas"
-import matplotlib.pyplot as plt
-fig, eje = plt.subplots(figsize=(6.4, 4.2))
-dif = ing_opt - ing_todo
-valores, veces = np.unique(dif, return_counts=True)
-colores = [VINO if v < 0 else (GRIS if v == 0 else AZUL) for v in valores]
-eje.bar(valores, veces / 100, width=7, color=colores)
-eje.axvline(dif.mean(), color=DORADO, linestyle="--")
-arriba = veces.max() / 100
-eje.set_ylim(0, arriba * 1.25)
-eje.text(dif.mean() + 3, arriba * 1.16, f"promedio {dif.mean():.1f}".replace(".", ","), color=DORADO)
-eje.set_xlabel("Ingreso de la óptima menos ingreso de turbinar todo")
-eje.set_ylabel("Temporadas (%)")
-```
-|||
-Con los mismos aportes, la óptima gana en el 90,6 % de las temporadas, empata en el 5,2 % y pierde en el 4,2 %.
-
-Pierde cuando llueve mucho, porque parte del agua que guardó se vierte. Una política se juzga por el promedio de muchas temporadas.
-
-```python chico
-dif = ing_opt - ing_todo
-print("Gana: ", round((dif > 0).mean() * 100, 1), "%")
-print("Empata:", round((dif == 0).mean() * 100, 1), "%")
-print("Pierde:", round((dif < 0).mean() * 100, 1), "%")
-print("Diferencia media:", round(dif.mean(), 1))
-```
-:::
+??? **Minuto 64.** La semilla va dentro de la función para que las dos políticas reciban los mismos aportes. `np.random.choice(3, p=...)` devuelve 0, 1 o 2 con esas probabilidades.
 
 === Valor del agua en la semana 1, a mano || paso=7 || ejemplo=●●○ Embalse
-Sea $W_t(y)$ el valor esperado de dejar $y$ unidades después de turbinar. El **valor del agua** de la unidad $y$ es lo que agrega guardarla, $W_t(y)-W_t(y-1)$. En la semana 1 se usa $V_2=(140{,}6;\ 213{,}6;\ 263;\ 303)$.
+Sea $W_t(y)$ el valor esperado de dejar $y$ unidades después de turbinar. El **valor del agua** de la unidad $y$ es lo que agrega guardarla, $W_t(y)-W_t(y-1)$. En la semana 1 se usan los valores óptimos de la semana 2, $V_2=(140{,}6;\ 213{,}6;\ 263;\ 303)$.
 
 | $y$ | $W_1(y)$ | Valor de la unidad $y$ | Precio 40 |
 |---|---|---|---|
@@ -516,12 +579,18 @@ Sea $W_t(y)$ el valor esperado de dejar $y$ unidades después de turbinar. El **
 | 2 | $0{,}2\cdot 263+0{,}5\cdot 303+0{,}3\cdot 303=295$ | $295-265{,}12=29{,}88$ | se turbina |
 | 3 | $0{,}2\cdot 303+0{,}5\cdot 303+0{,}3\cdot 303=303$ | $303-295=8$ | se turbina |
 
-Cada unidad adicional vale menos, porque es más probable que se vierta. Se turbinan las unidades cuyo valor es menor que el precio. Con el embalse lleno son la tercera y la segunda, es decir, 2 unidades, la misma decisión de la política óptima.
-??? **Minuto 56.** Pregunta: con el embalse en 2, ¿cuántas se turbinan? Solo la segunda, una unidad.
+Cada unidad adicional vale menos, porque es más probable que se vierta. Se turbinan las unidades cuyo valor es menor que el precio. Con el embalse lleno son dos, la tercera y la segunda, igual que en la política óptima.
+
+```python
+W1 = P_emb[0][0] @ V_emb[1]        # semana 1, sin turbinar     #@7
+print("V2 =", V_emb[1].round(2), "| W1 =", W1.round(2))
+print("Valor de cada unidad:", (W1[1:] - W1[:-1]).round(2))     #@7
+```
 
 === Valor del agua en las cuatro semanas || paso=7,8 || ejemplo=●●○ Embalse
 :::cols 48 52
 ```python oculto alt="Valor de guardar cada unidad de agua por semana comparado con el precio"
+import matplotlib.pyplot as plt
 fig, eje = plt.subplots(figsize=(6.4, 4.3))
 semanas = np.arange(1, 5)
 W = np.array([P_emb[t][0] @ V_emb[t + 1] for t in range(4)])
@@ -577,25 +646,28 @@ Un cupo que no se vende antes de la salida no vale nada.
 :::
 
 Respecto al embalse hay una dificultad nueva. Al decidir todavía no se sabe si habrá venta, y el precio cambia la probabilidad de vender. El retorno es un ingreso **esperado**.
-??? **Minuto 63.** Dos minutos para llenar las seis casillas con A o B. Pregunta: ¿qué empuja el precio hacia abajo, que queden muchos cupos o que quede poco tiempo?
+??? **Minuto 73.** Dos minutos para llenar las seis casillas con A o B. Pregunta: ¿qué empuja el precio hacia abajo, que queden muchos cupos o que quede poco tiempo?
 
-=== Épocas, estados y decisiones del vuelo || paso=1,2,3 || ejemplo=●●● Vuelo
-:::cols 44 56
-{1} Los períodos $t=1,2,3$.
+=== Épocas, estados, decisiones y retornos del vuelo || paso=1,2,3,4 || ejemplo=●●● Vuelo
+:::cols 46 54
+{1} Los períodos $t=1,2,3$. {2} Los cupos que quedan, $c\in\{0,1,2\}$. {3} Cobrar alto o bajo.
 
-{2} Los cupos que quedan al comenzar el período, $\mathcal S=\{0,1,2\}$.
-
-{3} $\mathcal A(c)=\{\text{alto},\text{bajo}\}$. Con $c=0$ no hay nada que vender y las dos decisiones dan 0.
-
-{a} Se vende si llega un cliente **y** acepta el precio. Las dos probabilidades se multiplican:
+{a} Se vende si llega un cliente **y** acepta. Las dos probabilidades se multiplican:
 
 $$q(\text{alto})=0{,}6\cdot 0{,}4=0{,}24$$
 $$q(\text{bajo})=0{,}6\cdot 0{,}9=0{,}54$$
+
+{4} El retorno es el ingreso esperado del período, la probabilidad de vender por el precio:
+
+| $r(c,a)$ | alto | bajo |
+|---|---|---|
+| $c=0$ | 0 | 0 |
+| $c=1$ | $0{,}24\cdot 200=48$ | $0{,}54\cdot 120=64{,}8$ |
+| $c=2$ | 48 | 64,8 |
 |||
 ```python
 T = 3                                      #@1
-CUPOS = 2
-n = CUPOS + 1                              #@2
+CUPOS = 2                                  #@2
 
 acciones = ["alto", "bajo"]                #@3
 ALTO, BAJO = 0, 1                          #@3
@@ -605,66 +677,47 @@ llegada = 0.6
 acepta = np.array([0.4, 0.9])
 prob_venta = llegada * acepta              #@a
 
-print("Estados:", list(range(n)))
-for a in range(2):
-    print("Precio", acciones[a], precios_vuelo[a],
-          "-> vende con", round(prob_venta[a], 2))
+print("Probabilidad de vender:", prob_venta)
+print("Ingreso esperado con un cupo:",
+      (prob_venta * precios_vuelo).round(1))   #@4
 ```
-:::
-
-=== Retornos y contorno del vuelo || paso=4,6 || ejemplo=●●● Vuelo
-:::cols 44 56
-{4} El retorno es el ingreso esperado del período, $r(c,a)=q(a)\cdot\text{precio}(a)$ si queda algún cupo.
-
-| $r(c,a)$ | alto | bajo |
-|---|---|---|
-| $c=0$ | 0 | 0 |
-| $c=1$ | $0{,}24\cdot 200=48$ | $0{,}54\cdot 120=64{,}8$ |
-| $c=2$ | 48 | 64,8 |
-
-{6} Los cupos que quedan después del período 3 no valen nada, $V_4(c)=0$.
 
 En un solo período el precio bajo deja más dinero. El alto puede convenir porque conserva el cupo para después.
-|||
-```python
-r_vue = np.zeros((n, 2))                     #@4
-for c in range(1, n):                        #@4
-    for a in range(2):                       #@4
-        r_vue[c, a] = prob_venta[a] * precios_vuelo[a]  #@4
-
-contorno_vue = np.zeros(n)                   #@6
-
-print("    alto   bajo")
-print(r_vue)
-print("V4 =", contorno_vue)
-```
 :::
 ??? Error frecuente: poner 200 y 120 como retornos. Ese ingreso solo se recibe si hay venta.
 
-=== Transiciones del vuelo || paso=5 || ejemplo=●●● Vuelo
-:::cols 44 56
-{5} Con venta se pasa de $c$ a $c-1$; sin venta se sigue en $c$.
+=== Transiciones y contorno del vuelo || paso=2,4,5,6 || ejemplo=●●● Vuelo
+:::cols 40 60
+{5} Con venta se pasa de $c$ a $c-1$, y sin venta se sigue en $c$. Con cero cupos no hay cambio.
 
 $$P^{\text{alto}}=\ \begin{array}{c|ccc} & 0&1&2\\ \hline 0&1&0&0\\ 1&0{,}24&0{,}76&0\\ 2&0&0{,}24&0{,}76\end{array}$$
 
 $$P^{\text{bajo}}=\ \begin{array}{c|ccc} & 0&1&2\\ \hline 0&1&0&0\\ 1&0{,}54&0{,}46&0\\ 2&0&0{,}54&0{,}46\end{array}$$
 
-Con cero cupos el estado ya no cambia. El precio bajo mueve más rápido la cadena hacia ese estado.
-|||
-```python
-P_vue = []
-for a in range(2):
-    P_a = np.zeros((n, n))
-    P_a[0, 0] = 1.0                          #@5
-    for c in range(1, n):
-        P_a[c, c - 1] = prob_venta[a]        #@5
-        P_a[c, c] = 1 - prob_venta[a]        #@5
-    P_vue.append(P_a)
+{6} Los cupos que sobran no valen nada, $V_4(c)=0$.
 
-print("Precio alto:")
-print(P_vue[ALTO])
-print("Precio bajo:")
-print(P_vue[BAJO])
+El modelo se escribe en una función para cambiar después el número de cupos y de períodos.
+|||
+```python chico
+def modelo_vuelo(cupos, periodos, prob_venta):
+    n = cupos + 1                                       #@2
+    r = np.zeros((n, 2))
+    P = []
+    for a in range(2):
+        P_a = np.zeros((n, n))
+        P_a[0, 0] = 1.0                                 #@5
+        for c in range(1, n):
+            r[c, a] = prob_venta[a] * precios_vuelo[a]  #@4
+            P_a[c, c - 1] = prob_venta[a]               #@5
+            P_a[c, c] = 1 - prob_venta[a]               #@5
+        P.append(P_a)
+    contorno = np.zeros(n)                              #@6
+    return [P] * periodos, [r] * periodos, contorno
+
+P_vue, r_vue, contorno_vue = modelo_vuelo(
+    CUPOS, T, prob_venta)
+print("Fila de 2 cupos, alto:", P_vue[0][ALTO][2])
+print("Fila de 2 cupos, bajo:", P_vue[0][BAJO][2])
 ```
 :::
 
@@ -679,13 +732,13 @@ print(P_vue[BAJO])
 | 2 | $48+0{,}24\cdot 64{,}8+0{,}76\cdot 64{,}8=112{,}8$ | $64{,}8+0{,}54\cdot 64{,}8+0{,}46\cdot 64{,}8=129{,}6$ | 129,6 | bajo |
 
 ```python
-V_vue, pol_vue, Q_vue = induccion_hacia_atras([P_vue] * T, [r_vue] * T, contorno_vue)   #@7
+V_vue, pol_vue, Q_vue = induccion_hacia_atras(P_vue, r_vue, contorno_vue)   #@7
 print("Período 3, un cupo:", Q_vue[2, 1].round(3), "| dos cupos:", Q_vue[2, 2].round(3))
 print("Período 2, un cupo:", Q_vue[1, 1].round(3), "| dos cupos:", Q_vue[1, 2].round(3))
 ```
 
 Con un cupo conviene esperar al cliente que paga 200, porque todavía queda otro período para venderlo a 120. Con dos cupos vender uno no reduce el futuro: en el período 3 vale lo mismo tener uno que dos.
-??? **Minuto 72.** La función es la de la clase 9. Pida que calculen la fila de $c=2$ antes de mostrarla.
+??? **Minuto 79.** Pida que calculen la fila de $c=2$ antes de mostrarla. La función es la misma de la bicicleta y del embalse.
 
 === Período 1 y política óptima con dos cupos || paso=7,8 || ejemplo=●●● Vuelo
 :::cols 50 50
@@ -730,12 +783,12 @@ $$0{,}30\,\Delta\ \ge\ 16{,}8\quad\Rightarrow\quad \Delta\ge 56$$
 | 3 | 0 (bajo) | 0 (bajo) |
 |||
 ```python
-umbral = ((r_vue[1, BAJO] - r_vue[1, ALTO])      #@a
+umbral = ((r_vue[0][1, BAJO] - r_vue[0][1, ALTO])      #@a
           / (prob_venta[BAJO] - prob_venta[ALTO]))  #@a
 print("Umbral:", round(umbral, 2))
 
 for t in range(T):
-    for c in range(1, n):
+    for c in [1, 2]:
         delta = V_vue[t+1, c] - V_vue[t+1, c-1]  #@b
         if delta >= umbral:
             precio = "alto"
@@ -747,13 +800,13 @@ for t in range(T):
 :::
 
 === Ejercicio: más clientes aceptan el precio alto || ejemplo=●●● Vuelo
-:::cols 40 60
+:::cols 44 56
 La probabilidad de aceptar 200 sube de 0,4 a 0,5. Lo demás sigue igual.
 
 1. Calcule $q(\text{alto})$ y el retorno del precio alto.
 2. Calcule el nuevo umbral de $\Delta$.
 3. En el período 2 con dos cupos, ¿qué precio conviene?
-4. ¿Qué línea del código cambia?
+4. ¿Qué dato del código cambia?
 |||
 <details>
 <summary>Respuesta (tecla R)</summary>
@@ -762,136 +815,64 @@ $q(\text{alto})=0{,}6\cdot 0{,}5=0{,}30$ y el retorno es $0{,}30\cdot 200=60$. E
 
 En el período 2, $\Delta_3(2)=64{,}8-64{,}8=0$ y conviene el bajo.
 
-```python chico
-q5 = llegada * np.array([0.5, 0.9])
-r5 = np.zeros((3, 2))
-P5 = [np.eye(3), np.eye(3)]
-for a in range(2):
-    for c in [1, 2]:
-        r5[c, a] = q5[a] * precios_vuelo[a]
-        P5[a][c, c - 1] = q5[a]
-        P5[a][c, c] = 1 - q5[a]
-V5, pol5, Q5 = induccion_hacia_atras([P5]*3, [r5]*3, np.zeros(3))
+```python
+nueva = llegada * np.array([0.5, 0.9])
+P5, r5, contorno5 = modelo_vuelo(2, 3, nueva)
+V5, pol5, Q5 = induccion_hacia_atras(
+    P5, r5, contorno5)
 for t in range(3):
-    print("Período", t + 1, "| 1 cupo:", acciones[pol5[t, 1]],
+    print("Período", t + 1,
+          "| 1 cupo:", acciones[pol5[t, 1]],
           "| 2 cupos:", acciones[pol5[t, 2]])
 ```
 
-Cambia la línea de `acepta`. Con dos cupos en el período 1 ahora se cobra 200, porque $\Delta_2(2)=24{,}24$ supera 20.
+Solo cambia la probabilidad de aceptar. Con dos cupos en el período 1 ahora se cobra 200, porque $\Delta_2(2)=24{,}24$ supera 20.
 
 </details>
 :::
-??? **Minuto 78.** Cinco minutos en parejas. La respuesta se abre con la tecla R o con un clic.
+??? **Minuto 83.** Cinco minutos en parejas. La respuesta se abre con la tecla R o con un clic. $\Delta_2(2)=129{,}6-105{,}36$.
 
-=== El modelo del vuelo para cualquier número de cupos || paso=1,2,4,5,6,7 || ejemplo=●●● Vuelo
-:::cols 38 62
-Con 10 cupos y 40 períodos no conviene hacer la cuenta a mano. Las líneas de las láminas anteriores se juntan en una función que recibe los dos tamaños.
-
-{2} Los estados van de 0 a `cupos`.
-
-{4} {5} Se llenan los retornos y las matrices.
-
-{1} {6} Se repiten los datos en cada período y se agrega el contorno.
-
-{7} Se resuelve con la misma función.
-
-El problema tiene 40 períodos, 11 estados y 2 decisiones. El valor óptimo con 10 cupos es 1790,73.
-|||
-```python chico
-def modelo_vuelo(cupos, periodos):
-    n = cupos + 1                                     #@2
-    r = np.zeros((n, 2))
-    P = []
-    for a in range(2):
-        P_a = np.zeros((n, n))
-        P_a[0, 0] = 1.0                               #@5
-        for c in range(1, n):
-            r[c, a] = prob_venta[a] * precios_vuelo[a]   #@4
-            P_a[c, c - 1] = prob_venta[a]             #@5
-            P_a[c, c] = 1 - prob_venta[a]             #@5
-        P.append(P_a)
-    return [P] * periodos, [r] * periodos, np.zeros(n)   #@6
-
-P_10, r_10, contorno_10 = modelo_vuelo(10, 40)        #@1
-V_10, pol_10, Q_10 = induccion_hacia_atras(           #@7
-    P_10, r_10, contorno_10)                          #@7
-
-P_2, r_2, contorno_2 = modelo_vuelo(2, 3)
-V_2, pol_2, Q_2 = induccion_hacia_atras(P_2, r_2, contorno_2)
-print("2 cupos,  3 períodos:", round(V_2[0, 2], 2))
-print("10 cupos, 40 períodos:", round(V_10[0, 10], 2))
-```
-:::
-??? El caso de 2 cupos y 3 períodos vuelve a dar 176,93. Conviene probar toda función con el ejemplo que ya se hizo a mano antes de usarla con uno grande.
-
-=== Precio óptimo según los cupos y el período || paso=8 || ejemplo=●●● Vuelo
-:::cols 54 46
-```python oculto alt="Mapa del precio óptimo por período y cupos: alto a la izquierda y bajo a la derecha"
+=== Diez cupos y cuarenta períodos frente a un precio fijo || paso=7,8 || ejemplo=●●● Vuelo
+:::cols 48 52
+```python oculto alt="Mapa del precio óptimo por período y cupos: 200 a la izquierda y 120 a la derecha"
+import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap
-fig, eje = plt.subplots(figsize=(6.6, 4.3))
-mapa = np.where(pol_10[:, 1:].T == ALTO, 1, 0)
+Pg, rg, gg = modelo_vuelo(10, 40, prob_venta)
+polg = induccion_hacia_atras(Pg, rg, gg)[1]
+fig, eje = plt.subplots(figsize=(6.4, 4.4))
+mapa = np.where(polg[:, 1:].T == ALTO, 1, 0)
 eje.imshow(mapa, origin="lower", aspect="auto", cmap=ListedColormap(["#e6ebf5", AZUL]), extent=[0.5, 40.5, 0.5, 10.5])
 eje.text(11, 4, "200", color="white", fontsize=16, ha="center", va="center")
 eje.text(33, 8.5, "120", color=AZUL, fontsize=16, ha="center", va="center")
 eje.set_xticks([1, 10, 20, 30, 40]); eje.set_yticks(range(1, 11))
 eje.set_xlabel("Período"); eje.set_ylabel("Cupos que quedan"); eje.grid(False)
 ```
+
+El mapa es la política óptima. Si todavía quedan los 10 cupos, se cobra 200 hasta el período 16; con uno solo, hasta el 39. Un precio fijo es otra política, con la misma decisión en todas las casillas.
 |||
-Cada casilla es una decisión. La frontera es el punto en que $\Delta_{t+1}(c)$ baja de 56.
+```python chico
+P_10, r_10, contorno_10 = modelo_vuelo(10, 40, prob_venta)
+V_10, pol_10, Q_10 = induccion_hacia_atras(
+    P_10, r_10, contorno_10)                       #@7
+print("Períodos a 200 con 10 cupos:",
+      (pol_10[:, 10] == ALTO).sum(),
+      "| con 1:", (pol_10[:, 1] == ALTO).sum())
 
-Si todavía quedan los 10 cupos, se cobra 200 hasta el período 16. Con 5 cupos se sostiene hasta el 29 y con uno solo, hasta el 39.
-
-```python
-for c in [10, 5, 1]:
-    ultimo = 0
-    for t in range(40):
-        if pol_10[t, c] == ALTO:       #@8
-            ultimo = t + 1             #@8
-    print(c, "cupos: 200 hasta el", ultimo)
-```
-:::
-
-Para operar basta esta tabla. Al comenzar cada período se cuentan los cupos y se lee el precio.
-
-=== El precio variable frente a dos precios fijos || paso=8 || ejemplo=●●● Vuelo
-:::cols 48 52
-```python oculto alt="Ingreso esperado con precio óptimo, siempre 200 y siempre 120, para 1 a 30 cupos"
-fig, eje = plt.subplots(figsize=(6.4, 4.4))
-cupos = np.arange(1, 31)
-opt, alt, baj = [], [], []
-for c0 in cupos:
-    Pc, rc, gc = modelo_vuelo(c0, 40)
-    opt.append(induccion_hacia_atras(Pc, rc, gc)[0][0, c0])
-    alt.append(evaluar_politica(Pc, rc, gc, np.full((40, c0 + 1), ALTO))[0, c0])
-    baj.append(evaluar_politica(Pc, rc, gc, np.full((40, c0 + 1), BAJO))[0, c0])
-opt, alt, baj = np.array(opt), np.array(alt), np.array(baj)
-eje.plot(cupos, opt, color=AZUL); eje.plot(cupos, alt, color=VINO, linestyle="--"); eje.plot(cupos, baj, color=VERDE, linestyle="--")
-eje.text(30, 2440, "óptima", color=AZUL, ha="right"); eje.text(30, 1800, "siempre 200", color=VINO, ha="right"); eje.text(10.5, 1130, "siempre 120", color=VERDE)
-eje.set_xlabel("Cupos al comenzar, con 40 períodos"); eje.set_ylabel("Ingreso esperado"); eje.set_ylim(0, 2750)
-mejor = np.maximum(alt, baj)
-gana = 100 * (opt - mejor) / mejor
-k = np.argmax(gana)
-eje.plot([cupos[k]] * 2, [mejor[k], opt[k]], color=DORADO, linewidth=3)
-eje.text(cupos[k] - 0.4, opt[k] + 90, f"{gana[k]:.1f} % con {cupos[k]} cupos".replace(".", ","), color=DORADO, ha="right")
-```
-|||
-Un precio fijo es una política con la misma decisión en todas las casillas, y se evalúa igual que las reglas del embalse.
-
-```python
 siempre_200 = np.full((40, 11), ALTO)
 siempre_120 = np.full((40, 11), BAJO)
 V_200 = evaluar_politica(P_10, r_10,
-                         contorno_10, siempre_200)
+                         contorno_10, siempre_200)  #@7
 V_120 = evaluar_politica(P_10, r_10,
-                         contorno_10, siempre_120)
-print("Siempre 200:", round(V_200[0, 10], 2))    #@8
-print("Siempre 120:", round(V_120[0, 10], 2))    #@8
-print("Óptima:     ", round(V_10[0, 10], 2))     #@8
-```
-:::
+                         contorno_10, siempre_120)  #@7
 
-Con 10 cupos, cobrar siempre 200 pierde 47,7, un 2,7 % de la óptima, y puede bastar. Con 16 cupos la óptima supera en 15,7 % al mejor precio fijo. Con pocos cupos basta el precio alto y con muchos, el bajo.
-??? **Minuto 86.** Pregunta: ¿cuándo vale la pena un sistema que cambie los precios? Cuando la capacidad se parece a la demanda.
+print("Óptima:     ", round(V_10[0, 10], 2))        #@8
+print("Siempre 200:", round(V_200[0, 10], 2))       #@8
+print("Siempre 120:", round(V_120[0, 10], 2))       #@8
+```
+
+Cobrar siempre 200 pierde 47,7, un 2,7 % de la óptima, y puede bastar. Cobrar siempre 120 pierde 590,7.
+:::
+??? **Minuto 88.** Pregunta: si en el período 25 quedan 8 cupos, ¿qué precio se cobra? En el mapa es 120, porque con 8 cupos el precio de 200 llega hasta el período 22.
 
 === Evaluación y comparación en los tres ejemplos || paso=2,3,7,8
 | | | Bicicleta | Embalse | Vuelo |

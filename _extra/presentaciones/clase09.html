@@ -29,6 +29,7 @@ strong { font-weight: 650; }
 .fl svg { overflow: visible; }
 .fb { display: block; text-align: center; padding: 2px 0; }
 .fb svg { max-width: 100%; overflow: visible; }
+.fl svg svg, .fb svg svg { overflow: hidden; }   /* las llaves largas se arman con trozos que se recortan */
 svg [data-line], svg [data-frame] { stroke-width: 50px; fill: none; stroke: currentColor; }
 svg [data-frame="none"] { stroke: none; }
 .dia, .fig { display: block; width: 100%; max-height: 430px; object-fit: contain; margin: 0 auto; }

@@ -38,7 +38,7 @@ eje.text(0, 0.55, "mecanizado", ha="center", color=GRIS); eje.text(2.4, 0.42, "i
 eje.text(6, 0.55, "reproceso", ha="center", color=GRIS); eje.text(3.5, 1.6, "aprobada", va="center", color=VERDE); eje.text(3.5, -1.95, "desecho", va="center", color=VINO)
 ```
 |||
-Al día entran 200 piezas. La que no se aprueba en inspección puede ir a reproceso y volver, las veces que haga falta. El material cuesta 50 y una pieza aprobada se vende en 120.
+El diagrama da la probabilidad de cada paso. Al día entran 200 piezas. La que no se aprueba en inspección puede ir a reproceso y volver, las veces que haga falta. El material cuesta 50 y una pieza aprobada se vende en 120.
 
 | Operación | Costo |
 |---|---|
@@ -88,12 +88,22 @@ print("Margen diario:", round(margen, 1))
 ??? Error frecuente: dar 74,75 como costo de una pieza vendida. El margen diario supone que entran 200 piezas al día.
 
 === Una apuesta de 50 para llegar a 100 || ejemplo=●○○ Ruleta
-:::cols 54 46
+```python oculto alt="Con apuestas de 25, el capital pasa por 0, 25, 50, 75 y 100; sube con probabilidad 18/38 y baja con 20/38"
+fig, eje = plt.subplots(figsize=(12, 2.35))
+eje.set_xlim(-0.9, 10.9); eje.set_ylim(-0.85, 0.95); eje.set_aspect("equal"); eje.axis("off")
+for j, c in enumerate([0, 25, 50, 75, 100]):
+    tono = VINO if c == 0 else (VERDE if c == 100 else AZUL)
+    fin = c in (0, 100)
+    nodo(eje, 2.5 * j, 0, str(c), tono if fin else "#e7ecf5", tono, "white" if fin else AZUL, 0.4)
+for j in (1, 2, 3):
+    flecha(eje, (2.5 * j, 0), (2.5 * j + 2.5, 0), "18/38", 2.5 * j + 1.25, 0.66, VERDE, curva=-0.25, margen=23)
+    flecha(eje, (2.5 * j, 0), (2.5 * j - 2.5, 0), "20/38", 2.5 * j - 1.25, -0.66, VINO, curva=-0.25, margen=23)
+```
+
+:::cols 60 40
 Una jugadora tiene 50 y quiere llegar a 100. En la ruleta gana cada ronda con probabilidad $18/38=0{,}474$. Si gana, recibe lo que apostó; si pierde, lo entrega. Se retira al llegar a 100 o al quedarse sin nada.
 
-Puede apostar de a 1, de a 10 o los 50 de una vez.
-
-¿Qué tamaño de apuesta escogería usted? Escriba una probabilidad de llegar a 100 para cada uno.
+Apuesta siempre lo mismo. El diagrama muestra el capital cuando apuesta de a 25. También puede apostar de a 1, de a 10 o los 50 de una vez. ¿Qué tamaño escogería usted?
 |||
 | Apuesta | Su probabilidad de llegar a 100 |
 |---|---|
@@ -101,19 +111,17 @@ Puede apostar de a 1, de a 10 o los 50 de una vez.
 | 10 | |
 | 50 | |
 :::
+??? **Minuto 8.** Haga votar a mano alzada y pida una razón a favor de cada tamaño. Se compara en las láminas 10 y 11.
 
-El juego es el de la clase anterior, con otra meta. Aquí la jugadora decide el tamaño de la apuesta, y cada tamaño da una cadena distinta. Se calcula la matriz fundamental de cada una y se comparan los resultados.
-??? **Minuto 8.** Haga votar a mano alzada y pida una razón a favor de cada tamaño. Se compara en las láminas 8 y 9.
+=== El juego como cadena de Markov || paso=1,2,3 || ejemplo=●○○ Ruleta
+:::cols 50 50
+En una **cadena de Markov**, el estado siguiente depende solo del estado de hoy. Aquí basta saber cuánto tiene la jugadora.
 
-=== El capital medido en apuestas || paso=1,2,3 || ejemplo=●○○ Ruleta
-:::cols 48 52
 {1} Se observa el juego después de cada ronda.
 
-{2} $X_n$ es el número de apuestas que la jugadora puede hacer con lo que tiene. Con 50 y apuestas de 10, $X_0=5$.
+{2} $X_n$ es el capital medido en apuestas. Con 50 y apuestas de 10, $X_0=5$. Así, ganar suma 1 y perder resta 1.
 
-{3} Si cada apuesta es de $b$, la meta queda en $100/b$ y el inicio en $50/b$. Los transitorios son $1,\dots,100/b-1$; los absorbentes, 0 y $100/b$.
-
-Así, ganar siempre suma 1 y perder siempre resta 1, como en la clase anterior. El tamaño de la apuesta solo cambia el número de estados.
+{3} Si cada apuesta es de $b$, los estados son $0,1,\dots,100/b$. De 0 y de $100/b$ no se sale, porque el juego termina, y se llaman **absorbentes**. Los demás son **transitorios**, porque la jugadora pasa por ellos y al final los deja.
 |||
 ```python
 import numpy as np
@@ -134,17 +142,45 @@ for b in [1, 10, 25, 50]:
 `//` es la división entera. Da 5 en lugar de 5.0, y ese número se usa después como posición en una matriz.
 :::
 
+=== Transiciones con apuestas de 25 || paso=4,5 || ejemplo=●○○ Ruleta
+:::cols 52 48
+{4} Sean $p=18/38=0{,}474$ y $q=20/38=0{,}526$. La fila es el capital de hoy y la columna, el de la ronda siguiente. Se escriben primero los transitorios.
+
+$$P=\;\begin{array}{c|ccc|cc} &1&2&3&0&4\\ \hline 1&0&0{,}474&0&0{,}526&0\\ 2&0{,}526&0&0{,}474&0&0\\ 3&0&0{,}526&0&0&0{,}474\\ \hline 0&0&0&0&1&0\\ 4&0&0&0&0&1\end{array}$$
+
+{a} Con ese orden $P$ está en **forma canónica**. De las filas de los transitorios salen dos bloques. $Q$ va de transitorio a transitorio y $R$, de transitorio a absorbente.
+
+Desde 1 se pierde y se llega a 0, así que 0,526 va en $R$. Desde 2 no se termina en una ronda, y su fila en $R$ es cero.
+|||
+```python
+p = 18 / 38
+q = 1 - p
+
+Q = np.array([           #@a
+    [0, p, 0],           #@4
+    [q, 0, p],           #@4
+    [0, q, 0],           #@4
+])
+R = np.array([           #@a
+    [q, 0],              #@4
+    [0, 0],              #@4
+    [0, p],              #@4
+])
+
+print(Q)
+print("Sumas:", Q.sum(axis=1) + R.sum(axis=1))
+```
+:::
+
 === Función que construye Q y R para cualquier meta || paso=4 || ejemplo=●○○ Ruleta
 :::cols 42 58
-{4} Desde el capital $i$ se va a $i+1$ con probabilidad $p$ y a $i-1$ con $1-p$.
+{4} Con apuestas de 1 la meta es 100 y hay 99 transitorios. Las filas siguen la misma regla, y las escribe un ciclo.
 
-La probabilidad entra en $R$ cuando el destino es 0 o la meta, y en $Q$ en los demás casos.
+Desde el capital $i$ se va a $i+1$ con probabilidad $p$ y a $i-1$ con $1-p$. La probabilidad entra en $R$ cuando el destino es 0 o la meta, y en $Q$ en los demás casos.
 
-Con apuestas de 25, la meta es 4 y las matrices tienen la forma de la clase anterior:
+El capital $i$ ocupa la fila $i-1$, porque Python cuenta las posiciones desde 0.
 
-$$Q=\;\begin{array}{c|ccc} &1&2&3\\ \hline 1&0&0{,}474&0\\ 2&0{,}526&0&0{,}474\\ 3&0&0{,}526&0\end{array}$$
-
-Con apuestas de 1, $Q$ tiene 99 filas y 99 columnas. La función es la misma.
+La última línea compara la función con las matrices que se escribieron a mano para apuestas de 25.
 |||
 ```python chico
 def ruina(meta, p):
@@ -163,24 +199,59 @@ def ruina(meta, p):
             Q[fila, fila - 1] = 1 - p       #@4
     return Q, R
 
-p_ruleta = 18 / 38
-Q, R = ruina(4, p_ruleta)
-print(np.hstack([Q, R]))      # Q y R juntas
-print("Con apuestas de 1:", ruina(100, p_ruleta)[0].shape)
+Q_25, R_25 = ruina(4, p)
+Q_1, R_1 = ruina(100, p)
+print("Q con apuestas de 1:", Q_1.shape)
+print("¿Iguales a las escritas a mano?",
+      np.allclose(Q_25, Q), np.allclose(R_25, R))
 ```
 :::
 
-=== Apuestas de 25 a mano y con la función de la clase 7 || paso=5 || ejemplo=●○○ Ruleta
-:::cols 46 54
-Con $p=0{,}4737$ y $q=0{,}5263$, el determinante de $I-Q$ es $1-2pq=0{,}5014$.
+=== Visitas esperadas y matriz fundamental || paso=5 || ejemplo=●○○ Ruleta
+:::cols 52 48
+La entrada $(i,j)$ de $Q^n$ es la probabilidad de estar en $j$ después de $n$ rondas si se empezó en $i$. Al sumar todas las rondas se obtienen las visitas esperadas a $j$, la **matriz fundamental**:
+$$N=I+Q+Q^2+\cdots=(I-Q)^{-1}$$
 
-{b} {c} La fila de 2 en $N$ es
-$$\frac{(q;\ 1;\ p)}{0{,}5014}=(1{,}0497;\ 1{,}9945;\ 0{,}9448)$$
+{b} {c} La suma es esa inversa, porque al multiplicarla por $I-Q$ se cancelan todos los términos y queda $I$.
 
-{d} La duración es la suma, 3,989 rondas.
+A mano, con apuestas de 25 y desde 2, cada dos rondas se vuelve a 2 con probabilidad $2pq=0{,}4986$:
 
-{e} A la meta se llega desde 3, con probabilidad $p$:
-$$0{,}9448\cdot 0{,}4737=0{,}4475$$
+$$N_{22}=1+0{,}4986\,N_{22}=\frac{1}{0{,}5014}=1{,}9945$$
+
+A 1 se llega desde 2 con probabilidad $q$ y a 3, con $p$:
+$$N_{21}=0{,}5263\cdot 1{,}9945=1{,}0497$$
+$$N_{23}=0{,}4737\cdot 1{,}9945=0{,}9448$$
+|||
+```python
+I_menos_Q = np.eye(3) - Q            #@b
+N = np.linalg.inv(I_menos_Q)         #@c
+print(N)
+
+suma = np.zeros((3, 3))
+potencia = np.eye(3)          # Q elevado a 0
+for n in range(41):
+    suma = suma + potencia
+    potencia = potencia @ Q
+    if n == 2 or n == 10 or n == 40:
+        print("Fila de 2, hasta la ronda",
+              n, suma[1])
+```
+
+`suma[1]` es la fila de 2 y se acerca a la de $N$.
+:::
+??? **Minuto 20.** Escriba en el tablero los recorridos 2–1–2 y 2–3–2, cada uno con probabilidad $pq$. De ahí sale $2pq$. Error frecuente: `1 - Q` en lugar de `np.eye(3) - Q`.
+
+=== Duración y probabilidad de llegar a la meta || paso=5 || ejemplo=●○○ Ruleta
+:::cols 48 52
+{d} Cada ronda empieza en un transitorio, así que la duración esperada es la suma de las visitas:
+$$t_2=1{,}0497+1{,}9945+0{,}9448=3{,}989$$
+
+{e} A la meta se entra solo desde 3, y en cada visita a 3 se gana con probabilidad $p$:
+$$b_{2,4}=0{,}9448\cdot 0{,}4737=0{,}4475$$
+
+Para todos los estados a la vez se multiplica $B=NR$. La fila es el estado inicial y la columna, el absorbente en el que se termina.
+
+La función reúne los cuatro cálculos, porque se repiten en cada cadena de la clase.
 |||
 ```python
 def analisis_absorbente(Q, R):
@@ -193,12 +264,11 @@ def analisis_absorbente(Q, R):
 
 N, B, t = analisis_absorbente(Q, R)
 fila = 2 - 1                    # inicio: 2 apuestas
-print("Fila de 2 en N:", N[fila])
-print("Rondas:", round(t[fila], 3))
-print("P(llegar a 100):", round(B[fila, 1], 4))
+print("Visitas desde 2:", N[fila])
+print("Duración:", round(t[fila], 3), "rondas")
+print("Termina en 0 y en la meta:", B[fila])
 ```
 :::
-??? **Minuto 18.** Recuerde qué devuelve la función: visitas ($N$), destino ($B$) y duración ($\mathbf t$). Con $p=0{,}4$ el determinante era 0,52.
 
 === Comparación de seis tamaños de apuesta || paso=5,6 || ejemplo=●○○ Ruleta
 :::cols 58 42
@@ -210,7 +280,7 @@ rondas = []
 for b in apuestas:
     meta = 100 // b
     inicio = 50 // b
-    Q, R = ruina(meta, p_ruleta)            #@a
+    Q, R = ruina(meta, p)            #@a
     N, B, t = analisis_absorbente(Q, R)     #@c
     prob_meta.append(B[inicio - 1, 1])      #@e
     rondas.append(t[inicio - 1])            #@d
@@ -249,11 +319,11 @@ $$\tfrac{20}{38}-\tfrac{18}{38}=\tfrac{2}{38}=0{,}0526$$
 
 Con apuestas de 1 se apuestan 940 en total y se pierden en promedio $940{,}3\cdot 0{,}0526=49{,}5$, casi todo el capital. Con la apuesta única se pierden en promedio $50\cdot 0{,}0526=2{,}6$.
 
-En los dos casos la ruleta es la misma. Lo que cambia es el número de rondas, que sale de $N$. Si el juego fuera favorable, convendría apostar de a poco.
+En los dos casos la ruleta es la misma. Lo que cambia es el número de rondas, que sale de $N$. Si se ganara con probabilidad $20/38$, los papeles de 0 y 100 se intercambiarían. Con apuestas de 1 se llegaría a 100 con probabilidad $1-0{,}0051=0{,}9949$ y convendría apostar de a poco.
 
 Compare con las probabilidades que escribió.
 :::
-??? **Minuto 28.** Comprobación rápida: con apuestas de 1 se espera terminar con $100\cdot 0{,}0051=0{,}5$, y $50-49{,}5=0{,}5$.
+??? **Minuto 32.** Comprobación rápida: con apuestas de 1 se espera terminar con $100\cdot 0{,}0051=0{,}5$, y $50-49{,}5=0{,}5$.
 
 === La línea: del enunciado al modelo || paso=1,2,3,4 || ejemplo=●●○ Línea con reprocesos
 | | Dato del enunciado | Elemento del modelo |
@@ -262,13 +332,13 @@ Compare con las probabilidades que escribió.
 | {2} | lo que se sigue es una pieza | $X_n$ es la estación donde está la pieza después de $n$ operaciones |
 | {3} | mecanizado, inspección y reproceso | transitorios M, I y R |
 | {3} | la pieza se aprueba o se desecha | absorbentes A y D |
-| {4} | probabilidades del diagrama | una fila de $Q$ y de $R$ por estación |
-| {f} | 20 en mecanizado, 5 en inspección, 12 en reproceso | $\mathbf c=(20;\ 5;\ 12)$, el costo de cada visita |
+| {4} | mecanizado daña 0,05; inspección aprueba 0,80, desecha 0,05 y reprocesa 0,15; reproceso daña 0,10; las demás piezas van a inspección | una fila de $Q$ y de $R$ por estación |
+| {f} | costo de 20 en mecanizado, 5 en inspección y 12 en reproceso | $\mathbf c=(20;\ 5;\ 12)$, el costo de cada visita |
 
 La dificultad nueva es el costo. En la ruleta bastaba con la probabilidad de llegar a la meta. Aquí cada visita a una estación cuesta, y unas piezas hacen más visitas que otras.
 
 La letra R nombra la estación de reproceso y también el bloque $R$ de la forma canónica. En el código, la estación se llama `RE`.
-??? **Minuto 30.** Pregunta: ¿por qué el período es una operación y no una hora? Porque el costo y las probabilidades dependen de la estación, sin importar cuánto se demore.
+??? **Minuto 34.** Pregunta: ¿por qué el período es una operación y no una hora? Porque el costo y las probabilidades dependen de la estación, sin importar cuánto se demore.
 
 === Espacio de estados y transiciones de la línea || paso=3,4 || ejemplo=●●○ Línea con reprocesos
 :::cols 42 58
@@ -302,46 +372,8 @@ print("Sumas:",
 ```
 :::
 
-=== Costo acumulado de un trámite || paso=5 || ejemplo=Trámite de la clase 7
-![De la fila de V en la matriz fundamental salen la duración, el destino y el costo del trámite](../../../diagramas/c04_resultados.svg)
-
-Un trámite que entra a revisión pasa en promedio 1,25 días en revisión y 0,5 en corrección. {f} Si un día de revisión cuesta 20 mil pesos y uno de corrección 10 mil, se multiplica cada número de visitas por su costo y se suma:
-
-$$g_i=\sum_j N_{ij}\,c_j,\qquad \mathbf g=N\mathbf c$$
-
-=== Costo del trámite en Python || paso=5 || ejemplo=Trámite de la clase 7
-:::cols 44 56
-{f} El vector de costos lleva los transitorios en el orden de $Q$, primero revisión y después corrección.
-
-$$g_V=1{,}25\cdot 20+0{,}5\cdot 10=30$$
-$$g_C=0{,}625\cdot 20+1{,}25\cdot 10=25$$
-
-El ciclo hace la suma término por término. `N @ costos` hace la misma cuenta para todos los estados iniciales.
-
-Los absorbentes no aparecen en el vector, porque un trámite terminado ya no cuesta.
-|||
-```python
-Q_tra = np.array([[0.0, 0.4],
-                  [0.5, 0.0]])
-R_tra = np.array([[0.5, 0.1],
-                  [0.3, 0.2]])
-costos_tra = np.array([20.0, 10.0])           #@f
-
-N, B, t = analisis_absorbente(Q_tra, R_tra)
-
-costo_V = 0.0
-for j in range(2):
-    costo_V = costo_V + N[0, j] * costos_tra[j]   #@f
-print("Desde V, con el ciclo:", costo_V)
-
-g = N @ costos_tra                            #@f
-print("Desde V y desde C:", g)
-```
-:::
-??? Error frecuente: escribir `costos_tra @ N`. Esa cuenta suma por columnas y no da el costo desde cada estado.
-
 === Visitas esperadas a cada estación, a mano || paso=5 || ejemplo=●●○ Línea con reprocesos
-{b} {c} La ecuación de primer paso de cada entrada usa una fila de $Q$. Las entradas de I y R se resuelven de a pares.
+{b} {c} $N_{ij}$ es el número esperado de visitas a $j$ de una pieza que empieza en $i$. Se cuenta 1 si ya está en $j$ y se suma, por cada estación a la que puede pasar, la probabilidad por las visitas que se esperan desde allí. Las entradas de I y R se resuelven de a pares.
 
 | Columna | Ecuaciones | Solución |
 |---|---|---|
@@ -382,12 +414,12 @@ for j in range(3):
 ```
 :::
 
-=== Aprobación y costo de una pieza que entra || paso=5 || ejemplo=●●○ Línea con reprocesos
+=== Costo de las operaciones de una pieza || paso=5 || ejemplo=●●○ Línea con reprocesos
 :::cols 48 52
-{e} Solo desde inspección se aprueba, con probabilidad 0,8:
-$$b_{MA}=N_{MI}\cdot 0{,}8=1{,}0983\cdot 0{,}8=0{,}8786$$
+{f} Cada visita a la estación $j$ cuesta $c_j$ y se esperan $N_{ij}$ visitas. El costo esperado desde $i$ es la suma de visitas por costo:
+$$g_i=\sum_j N_{ij}\,c_j,\qquad \mathbf g=N\mathbf c$$
 
-{f} El costo de las operaciones es visitas por costo:
+Para una pieza que entra por mecanizado:
 
 | Estación | Visitas | Costo | Producto |
 |---|---|---|---|
@@ -396,32 +428,60 @@ $$b_{MA}=N_{MI}\cdot 0{,}8=1{,}0983\cdot 0{,}8=0{,}8786$$
 | R | 0,1647 | 12 | 1,98 |
 | **Total** | | | **27,47** |
 
-Con los 50 del material, cada pieza que entra cuesta 77,47. Los reprocesos aportan 1,98, menos del 3 % de ese costo.
+Aprobada y desecho no están en $\mathbf c$, porque la pieza que sale de la línea ya no gasta.
 |||
 ```python
 costo_operacion = np.array([20.0, 5.0, 12.0])     #@f
 
-print("P(aprobada):",
-      round(B_linea[M, APROBADA], 4))             #@e
-
+costo_M = 0.0
 for j in range(3):
     producto = N_linea[M, j] * costo_operacion[j] #@f
+    costo_M = costo_M + producto                  #@f
     print(estaciones[j], round(producto, 2))
+print("Total desde M:", round(costo_M, 2))
 
+# La misma suma para los tres inicios
 g_linea = N_linea @ costo_operacion               #@f
-print("Operaciones:", round(g_linea[M], 2))
-print("Con material:",
-      round(MATERIAL + g_linea[M], 2))
+print("g =", g_linea)
 ```
+
+`N_linea @ costo_operacion` hace el ciclo para cada fila de $N$. La primera entrada es el costo desde M.
+:::
+??? **Minuto 46.** Error frecuente: escribir `costo_operacion @ N_linea`. Esa cuenta suma por columnas y no da el costo desde cada estación.
+
+=== Aprobación y costo por pieza aprobada || paso=5,6 || ejemplo=●●○ Línea con reprocesos
+:::cols 50 50
+{e} Solo desde inspección se aprueba, con probabilidad 0,8 en cada visita:
+$$b_{MA}=N_{MI}\cdot 0{,}8=1{,}0983\cdot 0{,}8=0{,}8786$$
+
+Al desecho se llega desde las tres estaciones:
+$$1\cdot 0{,}05+1{,}0983\cdot 0{,}05+0{,}1647\cdot 0{,}10=0{,}1214$$
+
+{6} Con el material, cada pieza que entra cuesta $50+27{,}47=77{,}47$. Ese costo se reparte entre las que se aprueban:
+$$\frac{77{,}47}{0{,}8786}=88{,}17$$
+
+Los reprocesos aportan 1,98 de los 77,47, menos del 3 %.
+|||
+```python
+print("Aprobada y desecho desde M:", B_linea[M])  #@e
+
+entra = MATERIAL + g_linea[M]                     #@6
+por_aprobada = entra / B_linea[M, APROBADA]       #@6
+
+print("Costo por pieza que entra:", round(entra, 2))
+print("Costo por pieza aprobada:",
+      round(por_aprobada, 2))
+```
+
+Sin reprocesos, la pieza aprobada costaba 98,36. Reprocesar agrega un gasto pequeño y salva piezas que ya tenían pagados el material y el mecanizado.
 :::
 ??? $1{,}98/77{,}47=2{,}6\,\%$. Pregunta: si el reproceso cuesta tan poco, ¿vale la pena evitarlo? Se contesta con la mejora del mecanizado.
 
-=== Costo por pieza aprobada y margen diario || paso=6 || ejemplo=●●○ Línea con reprocesos
+=== Función que resume una línea y su margen diario || paso=6 || ejemplo=●●○ Línea con reprocesos
 :::cols 44 56
-{6} Se divide el costo de lo que entra por la fracción que se aprueba:
-$$\frac{77{,}47}{0{,}8786}=88{,}17$$
+Para comparar diseños hay que repetir las mismas cuentas. La función recibe $Q$, $R$ y los costos, y devuelve cuatro números.
 
-Cada pieza que entra deja en promedio $0{,}8786\cdot 120-77{,}47$, y al día entran 200. El margen es de 5593,1 diarios.
+{6} Cada pieza que entra deja en promedio $0{,}8786\cdot 120-77{,}47=27{,}97$. Con 200 piezas al día, el margen es de 5593,1.
 
 | | Sin reproceso | Con reproceso |
 |---|---|---|
@@ -434,9 +494,9 @@ Permitir reprocesos aumenta el margen en 2303 al día.
 ```python
 def resumen_linea(Q, R, costos):
     N, B, t = analisis_absorbente(Q, R)
-    g = N @ costos
-    aprobada = B[0, APROBADA]
-    entra = MATERIAL + g[0]
+    g = N @ costos                                #@f
+    aprobada = B[0, APROBADA]                     #@e
+    entra = MATERIAL + g[0]                       #@6
     por_aprobada = entra / aprobada               #@6
     margen = PIEZAS_DIA * (aprobada * PRECIO      #@6
                            - entra)               #@6
@@ -449,40 +509,6 @@ print("Costo por pieza que entra:", round(actual[1], 2))
 print("Costo por aprobada:", round(actual[2], 2))
 print("Margen diario:", round(actual[3], 1))
 ```
-:::
-
-=== Comprobación con piezas simuladas || paso=6 || ejemplo=●●○ Línea con reprocesos
-:::cols 58 42
-```python chico
-def simular_pieza(Q, R, costos):
-    k = len(Q)
-    estado = 0
-    costo = 0.0
-    while estado < k:            # sigue en un transitorio
-        costo = costo + costos[estado]
-        fila = np.concatenate([Q[estado], R[estado]])
-        estado = np.random.choice(len(fila), p=fila)
-    return estado - k, costo     # absorbente y costo
-
-np.random.seed(2026)
-PIEZAS = 20000
-aprobadas = 0
-gasto = 0.0
-for i in range(PIEZAS):
-    final, costo = simular_pieza(Q_linea, R_linea,
-                                 costo_operacion)
-    gasto = gasto + MATERIAL + costo
-    if final == APROBADA:
-        aprobadas = aprobadas + 1
-print("P(aprobada):", aprobadas / PIEZAS)               #@6
-print("Costo por aprobada:", round(gasto / aprobadas, 2))  #@6
-```
-|||
-La fila de $P$ en forma canónica se arma pegando la de $Q$ y la de $R$. Con ella se sortea el estado siguiente.
-
-Los estados 0, 1 y 2 son transitorios. Mientras `estado < k` la pieza sigue en la línea. Al salir, `estado - k` es 0 si se aprobó y 1 si se desechó.
-
-{6} La simulación da 0,8822 y 87,78, cerca de los valores exactos, 0,8786 y 88,17. Con $N$ se obtienen sin sortear ninguna pieza.
 :::
 
 === Ejercicio: un reproceso que daña más piezas || ejemplo=●●○ Línea con reprocesos
@@ -525,12 +551,12 @@ La regla dice que una pieza con dos reprocesos encima no va a un tercero. Estas 
 | 1 | M, I | I | 0,15 |
 | 2 | M, I, R, I, R, I | I | 0 |
 
-Las dos están en I y su futuro es distinto. Con los estados M, I y R la propiedad de Markov deja de cumplirse, porque el estado de hoy ya no basta para conocer las probabilidades de mañana.
+Las dos están en I y su futuro es distinto. Una cadena de Markov exige que el estado de hoy baste para conocer las probabilidades del paso siguiente, y con los estados M, I y R eso deja de cumplirse.
 
 {2} La solución es incluir ese dato en la variable. $X_n$ pasa a ser la estación **y** el número de reprocesos que lleva la pieza.
 
 La dificultad nueva está en el modelo. Una vez escrito el espacio de estados, el algoritmo es el mismo.
-??? **Minuto 64.** Antes de mostrar la solución, pregunte: ¿qué le tendría que decir la pieza al inspector para que él pueda aplicar la regla? Cuántos reprocesos lleva.
+??? **Minuto 64.** Antes de mostrar la solución, pregunte: ¿qué le tendría que decir la pieza al inspector para poder aplicar la regla? Cuántos reprocesos lleva.
 
 === Espacio de estados ampliado || paso=3 || ejemplo=●●● Límite de reprocesos
 ```python oculto alt="Cadena ampliada M, I0, R1, I1, R2, I2 con sus probabilidades de avance, aprobación y desecho"
@@ -645,7 +671,7 @@ print("Sumas:", Q_lim.sum(axis=1) + R_lim.sum(axis=1))
 
 === Visitas esperadas con el límite, a mano || paso=5 || ejemplo=●●● Límite de reprocesos
 :::cols 50 50
-{c} Como no se vuelve atrás, cada estado se visita a lo sumo una vez. Las visitas esperadas son la probabilidad de llegar.
+{c} La función devuelve $N$, y su primera fila da las visitas de una pieza que entra. Como no se vuelve atrás, cada estado se visita a lo sumo una vez. Las visitas esperadas son la probabilidad de llegar.
 
 | Estado | Cuenta | Visitas |
 |---|---|---|

@@ -38,7 +38,7 @@ Ordene las cuatro páginas de la más visitada a la menos visitada.
 |---|---|---|---|---|
 | Su orden | | | | |
 :::
-??? **Minuto 0.** Pida que sigan con el dedo unos veinte clics antes de llenar la tabla. El orden se retoma en las láminas 19 y 25.
+??? **Minuto 0.** Pida que sigan con el dedo unos veinte clics antes de llenar la tabla. El orden se retoma en las láminas 20 y 25.
 
 === Un primer orden: contar los enlaces que recibe cada página || ejemplo=Red de cuatro páginas
 :::cols 44 56
@@ -66,26 +66,66 @@ for pagina in paginas:
 ```
 :::
 
-=== La impresora: los cuatro pasos del modelo || paso=1,2,3,4 || ejemplo=●○○ Impresora
+=== Una impresora que funciona o está dañada || paso=1,2,3,4 || ejemplo=●○○ Impresora
+Una oficina revisa su impresora cada mañana. Si hoy funciona, mañana amanece dañada con probabilidad 0,2. Si hoy está dañada, mañana amanece reparada con probabilidad 0,6, sin importar hace cuántos días se dañó. ¿Qué fracción de las mañanas estará dañada a la larga?
+
+| | Paso del modelo | En la impresora |
+|---|---|---|
+| {1} | Temporalidad: cuándo se observa | cada mañana, $n=0,1,2,\dots$ |
+| {2} | Variable: qué se anota | $X_n$ es la condición de la impresora la mañana del día $n$ |
+| {3} | Espacio: qué valores puede tomar | $\mathcal S=\{F,D\}$, funciona o dañada |
+| {4} | Transiciones: qué puede pasar de un día al siguiente | $p_{ij}$ es la probabilidad de amanecer en $j$ si hoy está en $i$ |
+
+La condición de mañana depende solo de la de hoy. Un sistema con esa propiedad se llama **cadena de Markov** y queda descrito por sus probabilidades $p_{ij}$.
+??? **Minuto 5.** Es la impresora de las clases 1 y 2. Pida una cifra para la fracción de mañanas dañadas; se responde en la lámina 9.
+
+=== Matriz de transición de la impresora || paso=3,4 || ejemplo=●○○ Impresora
 ![Diagrama de transición de la impresora y su matriz](../../../diagramas/c01_matriz.svg)
 
 :::cols 46 54
-{1} Se revisa cada mañana. {2} $X_n$ es la condición de la impresora el día $n$. {3} $\mathcal S=\{F,D\}$, funciona o dañada. {4} Se daña con probabilidad 0,2 y se repara con probabilidad 0,6.
+{4} El enunciado da $p_{FD}=0{,}2$ y $p_{DF}=0{,}6$. Cada fila suma uno, porque la impresora amanece en alguno de los dos estados:
+$$p_{FF}=1-0{,}2=0{,}8,\qquad p_{DD}=1-0{,}6=0{,}4$$
 |||
 ```python
-estados = ["F", "D"]              #@3
-F, D = 0, 1                       #@3
-P = np.array([[0.8, 0.2],         #@4
-              [0.6, 0.4]])        #@4
+estados = ["F", "D"]                  #@3
+F, D = 0, 1                           #@3
+P = np.array([[1 - 0.2, 0.2],         #@4
+              [0.6, 1 - 0.6]])        #@4
+print(P)
 ```
 :::
-??? **Minuto 6.** Es la impresora de las clases 1 y 2. Pregunta: después de muchos días, ¿qué fracción de las mañanas estará dañada?
+
+=== Probabilidades de la impresora día por día || paso=5 || ejemplo=●○○ Impresora
+:::cols 48 52
+El vector $\boldsymbol\pi(n)$ guarda las probabilidades de encontrar la impresora en $F$ y en $D$ el día $n$. Si hoy funciona, $\boldsymbol\pi(0)=(1;\ 0)$.
+
+Para funcionar mañana, o funciona hoy y no se daña, o está dañada hoy y se repara:
+$$\pi_F(1)=1\cdot 0{,}8+0\cdot 0{,}6=0{,}8$$
+$$\pi_F(2)=0{,}8\cdot 0{,}8+0{,}2\cdot 0{,}6=0{,}76$$
+
+{5} Esa cuenta, hecha con cada columna de $P$, es el producto $\boldsymbol\pi(n+1)=\boldsymbol\pi(n)\,P$, que en Python se escribe con `@`.
+
+En la salida, las dos columnas llegan a 0,75, tanto si se empieza con la impresora buena como si se empieza con la dañada.
+|||
+```python
+desde_F = np.array([1.0, 0.0])
+desde_D = np.array([0.0, 1.0])
+
+print("n   P(F) desde F   P(F) desde D")
+for n in range(7):
+    print(n, "  ", round(desde_F[F], 4),
+          "\t  ", round(desde_D[F], 4))
+    desde_F = desde_F @ P             #@5
+    desde_D = desde_D @ P             #@5
+```
+:::
+??? **Minuto 10.** Pida $\pi_D(2)=0{,}8\cdot 0{,}2+0{,}2\cdot 0{,}4=0{,}24$. Pregunta: ¿se puede hallar el 0,75 sin repetir el ciclo?
 
 === Una distribución que se repite de un día al siguiente || paso=5 || ejemplo=●○○ Impresora
 ![Si hoy la distribución es 0,75 y 0,25, mañana también](../../../diagramas/c02_estacionaria.svg)
 
 :::cols 50 50
-$\boldsymbol\pi^*$ es una **distribución estacionaria** si $\boldsymbol\pi^*P=\boldsymbol\pi^*$ y sus componentes suman uno. Con $(0{,}75;\ 0{,}25)$, la probabilidad de que mañana funcione es
+El vector $\boldsymbol\pi^*$ es una **distribución estacionaria** si $\boldsymbol\pi^*P=\boldsymbol\pi^*$ y sus componentes suman uno. Con $(0{,}75;\ 0{,}25)$, la probabilidad de que mañana funcione es
 $$0{,}75\cdot 0{,}8+0{,}25\cdot 0{,}6=0{,}60+0{,}15=0{,}75$$
 |||
 ```python
@@ -124,7 +164,7 @@ def ecuaciones(P, nombres):
 ecuaciones(P, estados)
 ```
 :::
-??? Error frecuente: usar la fila. La fila de $F$ dice a dónde va la impresora desde $F$; la ecuación necesita de dónde llega. **Minuto 14.**
+??? Error frecuente: usar la fila. La fila de $F$ dice a dónde va la impresora desde $F$; la ecuación necesita de dónde llega. **Minuto 17.**
 
 === Solución a mano de la impresora || paso=5,6 || ejemplo=●○○ Impresora
 ![Cálculo de la distribución estacionaria en cuatro pasos](../../../diagramas/c02_calculo.svg)
@@ -140,7 +180,7 @@ La ecuación que falta es la suma igual a uno, llamada **normalización**:
 
 $$3\,\pi^*_D+\pi^*_D=1\ \Rightarrow\ \pi^*_D=0{,}25,\quad \pi^*_F=0{,}75$$
 
-A la larga, la impresora está dañada una de cada cuatro mañanas.
+A la larga, la impresora está dañada una de cada cuatro mañanas. De mil mañanas, se esperan unas 250 con la impresora dañada.
 :::
 ??? En toda cadena sobra una ecuación, porque las filas de $P$ suman uno. En el tablero, reste $\pi^*_F$ en los dos lados de la primera.
 
@@ -174,7 +214,7 @@ print("pi_D =", round(x[D], 4))
 
 La respuesta `x` sale en el mismo orden de las columnas de `A`, primero $F$ y después $D$.
 :::
-??? **Minuto 22.** Pida que dicten la fila 0 de $A$ antes de mostrarla. Error frecuente: escribir $0{,}8$ en lugar de $0{,}8-1$, que ocurre cuando no se pasa $\pi^*_F$ a la izquierda.
+??? **Minuto 24.** Pida que dicten la fila 0 de $A$ antes de mostrarla. Error frecuente: escribir $0{,}8$ en lugar de $0{,}8-1$, que ocurre cuando no se pasa $\pi^*_F$ a la izquierda.
 
 === La matriz $A$ construida a partir de $P$ || paso=5 || ejemplo=●○○ Impresora
 :::cols 47 53
@@ -207,30 +247,6 @@ print("pi =", np.linalg.solve(A, b))
 ```
 :::
 
-=== Tres lecturas de la distribución estacionaria || paso=6 || ejemplo=●○○ Impresora
-:::cols 46 54
-El vector se lee de tres maneras.
-
-1. Si hoy la distribución es $\boldsymbol\pi^*$, mañana también lo es.
-2. $\boldsymbol\pi(n)$ se acerca a $\boldsymbol\pi^*$ sin importar en qué estado se empieza. En la salida, las dos columnas llegan a 0,75.
-3. En mil días, la impresora está dañada en unos $0{,}25\cdot 1000=250$.
-
-La tercera es la que se usa para decidir. Dice con qué frecuencia ocurre cada estado en un sistema que opera mucho tiempo.
-|||
-```python
-desde_F = np.array([1.0, 0.0])
-desde_D = np.array([0.0, 1.0])
-
-print("n   P(F) desde F   P(F) desde D")
-for n in range(7):
-    print(n, "  ", round(desde_F[F], 4),
-          "\t  ", round(desde_D[F], 4))
-    desde_F = desde_F @ P             #@6
-    desde_D = desde_D @ P             #@6
-```
-:::
-??? El ciclo es el de la clase 2. La segunda lectura exige una cadena irreducible y aperiódica; la tercera vale aunque sea periódica.
-
 === La red: del enunciado al modelo || paso=1,2,3,4 || ejemplo=●●○ Red de cuatro páginas
 | | Frase del enunciado | Elemento del modelo |
 |---|---|---|
@@ -239,8 +255,8 @@ for n in range(7):
 | {3} | «una red tiene cuatro páginas» | $\mathcal S=\{A,B,C,D\}$ |
 | {4} | «escoge al azar uno de sus enlaces» | $p_{ij}=\dfrac{1}{\text{enlaces que da }i}$ si $i$ enlaza a $j$, y $p_{ij}=0$ si no |
 
-Respecto a la impresora hay dos dificultades nuevas. La matriz se construye a partir de una lista de enlaces y hay una página a la que nadie llega, de modo que conviene clasificar los estados antes de calcular.
-??? **Minuto 32.** Muestre primero la columna de frases. Pregunta: ¿por qué basta la página actual para predecir la siguiente? Porque el navegante escoge entre los enlaces de esa página sin recordar las anteriores.
+El navegante escoge entre los enlaces de la página actual sin recordar las anteriores, así que es una cadena de Markov. Respecto a la impresora hay dos dificultades nuevas. La matriz se construye a partir de una lista de enlaces y hay una página a la que nadie llega, de modo que conviene clasificar los estados antes de calcular.
+??? **Minuto 33.** Muestre primero la columna de frases. Pregunta: ¿por qué basta la página actual para predecir la siguiente?
 
 === De los enlaces a la matriz de transición || paso=3,4 || ejemplo=●●○ Red de cuatro páginas
 :::cols 44 56
@@ -268,7 +284,7 @@ print("Suma de cada fila:", P_red.sum(axis=1))
 
 === Clasificación de las páginas || paso=4 || ejemplo=●●○ Red de cuatro páginas
 :::cols 46 54
-De $A$ se va a $B$, de $B$ a $C$ y de $C$ a $A$. Las tres se comunican y ninguna enlaza a $D$, así que $\{A,B,C\}$ es una **clase cerrada**.
+Dos páginas se comunican si se puede ir de cada una a la otra. $A$, $B$ y $C$ se comunican y ninguna enlaza a $D$. Un grupo así, del que no se sale, es una **clase cerrada**.
 
 De $D$ se sale y no se regresa. Es un estado **transitorio**.
 
@@ -276,9 +292,9 @@ De $D$ se sale y no se regresa. Es un estado **transitorio**.
 |---|---|
 | $\boldsymbol\pi^*$ es única | hay una sola clase cerrada |
 | $\pi^*_D=0$ | $D$ es transitorio |
-| $\boldsymbol\pi(n)\to\boldsymbol\pi^*$ | $A$ regresa a sí misma en 2 y en 3 clics, y el período es $\text{mcd}(2,3)=1$ |
+| $\boldsymbol\pi(n)\to\boldsymbol\pi^*$ | $A$ puede regresar en 2 clics y en 3, que no tienen divisor común mayor que 1 (cadena **aperiódica**) |
 |||
-El código suma $P+P^2+P^3+P^4$. Una entrada positiva indica que se puede ir de $i$ a $j$ en cuatro clics o menos.
+La entrada $(i,j)$ de $P^n$ es la probabilidad de ir de $i$ a $j$ en $n$ clics. El código suma $P+P^2+P^3+P^4$, y una entrada positiva indica que se puede llegar en cuatro clics o menos.
 
 ```python
 potencia = np.eye(4)
@@ -333,7 +349,6 @@ Se expresan todas las incógnitas en función de una, en este caso $\pi^*_A$, y 
 $$\boldsymbol\pi^*=(\pi^*_A;\ \pi^*_B;\ \pi^*_C;\ \pi^*_D)=(0{,}4;\ 0{,}2;\ 0{,}4;\ 0)$$
 
 De cada cien clics, unos 40 llegan a $A$, 40 a $C$ y 20 a $B$.
-??? A mano se descarta la ecuación más larga, la de $C$. El código descarta siempre la última. El resultado es el mismo, porque cualquiera de las cuatro se obtiene de las otras tres.
 
 === De las cuatro ecuaciones a $A\,\boldsymbol\pi^*=\mathbf b$ || paso=5 || ejemplo=●●○ Red de cuatro páginas
 {a} Se pasa todo a la izquierda y se escriben los coeficientes de las cuatro incógnitas, incluso los que valen cero. {b} La última ecuación se cambia por la normalización. {c} Los coeficientes forman $A$ y los lados derechos forman $\mathbf b$.
@@ -348,7 +363,7 @@ $$\begin{array}{l@{\qquad}rrrrl}
 $$\begin{array}{cccc}\begin{pmatrix}-1&0&1&\tfrac13\\[2pt] \tfrac12&-1&0&\tfrac13\\[2pt] \tfrac12&1&-1&\tfrac13\\[2pt] 1&1&1&1\end{pmatrix}&\begin{pmatrix}\pi^*_A\\[2pt] \pi^*_B\\[2pt] \pi^*_C\\[2pt] \pi^*_D\end{pmatrix}&=&\begin{pmatrix}0\\[2pt] 0\\[2pt] 0\\[2pt] 1\end{pmatrix}\\[3pt] A&\boldsymbol\pi^*&&\mathbf b\end{array}$$
 
 La fila dice de qué ecuación se trata y la columna, a qué incógnita multiplica el número. En la fila de $C$, el 1 de la segunda columna es $p_{BC}$.
-??? **Minuto 50.** Pida que un estudiante lea la fila de $B$ y otro la escriba como fila de la matriz. El $-1$ aparece siempre en la diagonal cuando $p_{jj}=0$.
+??? **Minuto 51.** Pida que un estudiante lea la fila de $B$ y otro la escriba como fila de la matriz. El $-1$ aparece siempre en la diagonal cuando $p_{jj}=0$.
 
 === La matriz $A$ de la red en Python || paso=5 || ejemplo=●●○ Red de cuatro páginas
 :::cols 44 56
@@ -477,7 +492,7 @@ Las distribuciones $(0;\ 1;\ 0)$, $(0;\ 0;\ 1)$ y $(0;\ 0{,}3;\ 0{,}7)$ cumplen 
 
 {a} En la matriz del sistema, las ecuaciones de 2 y 3 dicen lo mismo, $0{,}5\,\pi_1=0$. Al cambiar una sola por la normalización queda otra repetida, y `np.linalg.solve` responde que la matriz es singular.
 
-En una red grande puede haber varios grupos de páginas de los que no se sale. PageRank modifica la cadena para que $\boldsymbol\pi^*$ sea única.
+En una red grande puede haber varios grupos de páginas de los que no se sale. PageRank, el método con el que Google ordenaba las páginas, modifica la cadena para que $\boldsymbol\pi^*$ sea única.
 |||
 ```python
 P_dos = np.array([[0.0, 0.5, 0.5],      #@4
@@ -496,28 +511,21 @@ except np.linalg.LinAlgError as error:
 :::
 ??? **Minuto 70.** Pregunta: ¿qué distribución estacionaria se alcanza si se empieza en la página 1? La mitad de las veces se termina en 2 y la mitad en 3.
 
-=== El salto aleatorio y una fila de la matriz nueva || paso=4 || ejemplo=●●● Salto aleatorio
-En cada clic, con probabilidad $\alpha=0{,}85$ el navegante sigue un enlace. Con probabilidad $1-\alpha=0{,}15$ salta a una página cualquiera de las $N=4$, elegida al azar. A cada página le toca $\dfrac{0{,}15}{4}=0{,}0375$ por el salto.
+=== El salto aleatorio y la matriz $G$ || paso=4 || ejemplo=●●● Salto aleatorio
+:::cols 50 50
+En cada clic, con probabilidad $\alpha=0{,}85$ el navegante sigue un enlace. Con probabilidad 0,15 salta a una de las $N=4$ páginas, elegida al azar. A cada una le toca $0{,}15/4=0{,}0375$.
+
+{4} En cada casilla se suman las dos formas de llegar:
+$$g_{ij}=\alpha\,p_{ij}+\frac{1-\alpha}{N}$$
 
 Fila de $A$, que enlaza a $B$ y a $C$:
 
-| Destino | Por enlace, $0{,}85\,p_{Aj}$ | Por salto | $g_{Aj}$ |
+| Destino | Por enlace | Por salto | $g_{Aj}$ |
 |---|---|---|---|
 | $A$ | $0{,}85\cdot 0=0$ | 0,0375 | 0,0375 |
 | $B$ | $0{,}85\cdot 0{,}5=0{,}425$ | 0,0375 | 0,4625 |
 | $C$ | $0{,}85\cdot 0{,}5=0{,}425$ | 0,0375 | 0,4625 |
 | $D$ | $0{,}85\cdot 0=0$ | 0,0375 | 0,0375 |
-
-La fila suma uno. Todas sus entradas son positivas, así que desde cualquier página se llega a cualquier otra en un clic. La cadena tiene una sola clase, es aperiódica y su distribución estacionaria es única.
-
-=== La matriz $G$ en Python || paso=4 || ejemplo=●●● Salto aleatorio
-:::cols 46 54
-{4} La cuenta de la fila $A$ se hace en todas las casillas:
-$$g_{ij}=\alpha\,p_{ij}+\frac{1-\alpha}{N}$$
-
-`alfa * P` multiplica todas las entradas de la matriz y `+ salto` suma el mismo número a cada una, de modo que no hacen falta ciclos.
-
-$$\begin{array}{c|cccc} G & A&B&C&D\\ \hline A&0{,}0375&0{,}4625&0{,}4625&0{,}0375\\ B&0{,}0375&0{,}0375&0{,}8875&0{,}0375\\ C&0{,}8875&0{,}0375&0{,}0375&0{,}0375\\ D&0{,}3208&0{,}3208&0{,}3208&0{,}0375\end{array}$$
 |||
 ```python
 def matriz_pagerank(P, alfa):
@@ -530,7 +538,12 @@ G = matriz_pagerank(P_red, 0.85)
 print(np.round(G, 4))
 print("Suma de cada fila:", G.sum(axis=1))
 ```
+
+`alfa * P` multiplica todas las entradas y `+ salto` suma el mismo número a cada una.
+
+Todas las entradas son positivas. Desde cualquier página se llega a cualquier otra en un clic, así que hay una sola clase y $\boldsymbol\pi^*$ es única.
 :::
+??? **Minuto 74.** Pregunta: ¿cuál es la fila de $C$? $(0{,}8875;\ 0{,}0375;\ 0{,}0375;\ 0{,}0375)$. Tape la salida antes de preguntar.
 
 === Solución a mano con el salto || paso=5 || ejemplo=●●● Salto aleatorio
 :::cols 50 50
@@ -626,7 +639,7 @@ for j in range(4):
           "| pi* =", round(pi_salto[j], 4))
 ```
 
-`recorrido == j` marca los clics en que se estuvo en $j$ y `np.mean` calcula la fracción. Empezar en $D$ no afecta el resultado a la larga.
+Cada clic se sortea con la fila de la página actual. `recorrido == j` marca los clics en que se estuvo en $j$ y `np.mean` calcula la fracción.
 :::
 
 === Una red de 30 páginas: enlaces y matriz || paso=3,4 || ejemplo=●●● Red de 30 páginas
@@ -682,7 +695,7 @@ eje.set_yticks([0, 0.05, 0.10, 0.15]); eje.set_yticklabels(["0", "0,05", "0,10",
 eje.set_xlabel("Enlaces que recibe la página"); eje.set_ylabel("PageRank, $\\pi^*_j$")
 ```
 |||
-Las dos funciones son las de la red pequeña. `estacionaria` arma y resuelve un sistema de $30\times 30$.
+`matriz_pagerank` agrega el salto y `estacionaria` arma y resuelve un sistema de $30\times 30$.
 
 ```python
 G_grande = matriz_pagerank(P_grande, 0.85)   #@5
@@ -742,6 +755,6 @@ Un enlace exclusivo de una página importante aporta más que varios enlaces de 
 
 **Respuesta al problema inicial.** Si solo se siguen enlaces, $A$ y $C$ empatan en el primer puesto, después va $B$ y al final, $D$. Con el salto, el orden es $C$, $A$, $B$, $D$.
 
-El método necesita la matriz $P$ y una sola clase cerrada, y entrega la fracción del tiempo que se pasa en cada estado. Con dos clases cerradas el sistema tiene infinitas soluciones. En una cadena periódica $\boldsymbol\pi^*$ existe, pero $\boldsymbol\pi(n)$ oscila y no se acerca a ella.
+El método necesita la matriz $P$ y una sola clase cerrada, y entrega la fracción del tiempo que se pasa en cada estado. Con dos clases cerradas el sistema tiene infinitas soluciones. Si la cadena recorre siempre el mismo ciclo, como $A\to B\to C\to A$, $\boldsymbol\pi^*$ existe, pero $\boldsymbol\pi(n)$ no se acerca a ella.
 
 En la próxima clase cada estado tendrá un costo, y $\boldsymbol\pi^*$ servirá para comparar dos reglas de pedido y decidir si un taller contrata un segundo técnico.

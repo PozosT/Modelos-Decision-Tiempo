@@ -523,11 +523,11 @@ function pintarPolitica() {
     graficoLineas($("g-politica"), {series: [{nombre: "Oferta mínima aceptada", color: COLOR_A[0], puntos}], x: {etiqueta: "semana", dominio: [0.5, Tn + 0.5]},
       y: {etiqueta: "Oferta mínima aceptada", dominio: [5, 11]}, formatoX: (v) => (Number.isInteger(v) ? String(v) : ""), formatoY: (v) => numCorto(v, 1), alto: 200});
   } else if (caso === "embalse") {
-    const va = valorDelAgua(res.V, Tn), precio = [];
+    const va = valorDelAgua(res.V, mod.matrices), precio = [];
     datos.precios.forEach((p, t) => { precio.push([t + 0.6, p]); precio.push([t + 1.4, p]); });
-    graficoLineas($("g-politica"), {series: [...va.map((f, s) => ({nombre: `Unidad ${s + 1}`, color: COLOR_A[s], puntos: f.map((v, t) => [t + 1, v])})),
+    graficoLineas($("g-politica"), {series: [...va.map((f, s) => ({nombre: `Guardar la unidad ${s + 1}`, color: COLOR_A[s], puntos: f.map((v, t) => [t + 1, v])})),
       {nombre: "Precio de la semana", color: GRIS, guion: "5 4", ancho: 1.5, puntos: precio}],
-    x: {etiqueta: "semana", dominio: [0.5, Tn + 0.5]}, y: {etiqueta: "Valor de una unidad de agua, V_t(s + 1) − V_t(s)"}, formatoX: (v) => (Number.isInteger(v) ? String(v) : ""), formatoY: (v) => numCorto(v, 1), alto: 220});
+    x: {etiqueta: "semana", dominio: [0.5, Tn + 0.5]}, y: {etiqueta: "Valor de guardar cada unidad de agua, W_t(y) − W_t(y − 1)"}, formatoX: (v) => (Number.isInteger(v) ? String(v) : ""), formatoY: (v) => numCorto(v, 1), alto: 220});
   } else if (caso === "vuelo") {
     const u = umbralVuelo(mod);
     const series = Array.from({length: S() - 1}, (_, c) => ({nombre: `Cupo ${c + 1}`, color: COLOR_A[c % 4], guion: c >= 4 ? "4 3" : undefined, puntos: sem.map((t) => [t, res.V[t][c + 1] - res.V[t][c]])}));

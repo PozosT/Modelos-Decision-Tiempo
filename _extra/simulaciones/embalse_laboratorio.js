@@ -88,11 +88,11 @@ function pintarPoliticas() {
     polOtra[t][s] = (polOtra[t][s] + 1) % (s + 1);
     evaluar(); pintarTodo();
   });
-  const va = valorDelAgua(Vopt, 4), precio = [];
+  const va = valorDelAgua(Vopt, mod.matrices), precio = [];
   datos.precios.forEach((p, t) => { precio.push([t + 0.6, p]); precio.push([t + 1.4, p]); });
-  graficoLineas($("g-agua"), {series: [...va.map((f, s) => ({nombre: `Unidad ${s + 1}`, color: [AZUL, NARANJA, VERDE][s], puntos: f.map((v, t) => [t + 1, v])})),
+  graficoLineas($("g-agua"), {series: [...va.map((f, s) => ({nombre: `Guardar la unidad ${s + 1}`, color: [AZUL, NARANJA, VERDE][s], puntos: f.map((v, t) => [t + 1, v])})),
     {nombre: "Precio", color: GRIS, guion: "5 4", ancho: 1.5, puntos: precio}],
-  x: {etiqueta: "semana", dominio: [0.5, 4.5]}, y: {etiqueta: "Valor del agua con la política óptima, V_t(s + 1) − V_t(s)"}, formatoX: (v) => (Number.isInteger(v) ? String(v) : ""), formatoY: (v) => numCorto(v, 1), alto: 210});
+  x: {etiqueta: "semana", dominio: [0.5, 4.5]}, y: {etiqueta: "Valor de guardar cada unidad de agua, W_t(y) − W_t(y − 1)"}, formatoX: (v) => (Number.isInteger(v) ? String(v) : ""), formatoY: (v) => numCorto(v, 1), alto: 210});
   const a = Vopt[0][inicial], b = Votra[0][inicial], dif = a - b;
   $("comparacion").innerHTML = enc(`Desde el nivel ${inicial}`) + `La política óptima vale V<sub>1</sub>(${inicial}) = ${num(a, 2)} y ${laOtra()}, ${num(b, 2)}` +
     (Math.abs(dif) < 1e-9 ? ": valen lo mismo." : `: la óptima gana ${num(dif, 2)}${Math.abs(b) > 1e-9 ? ` (${num((100 * dif) / Math.abs(b), 1)} %)` : ""}.`) +

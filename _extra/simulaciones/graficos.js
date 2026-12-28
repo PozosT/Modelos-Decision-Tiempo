@@ -253,12 +253,12 @@ export function mapaRecorrido(contenedor, coord, {ruta, sale = [], entra = [], p
  * `series`: [{nombre, color, valores}] con un valor por categoría. Con muchas categorías las barras se adelgazan;
  * al pasar el mouse se ven los valores de la categoría. `marcas` son líneas verticales [{x, texto}].
  */
-export function graficoBarras(contenedor, {categorias, series, alto = 210, x = {}, y = {}, formatoX = String, formatoY = String, marcas = []}) {
+export function graficoBarras(contenedor, {categorias, series, alto = 210, x = {}, y = {}, formatoX = String, formatoY = String, marcas = [], encima = false}) {
   contenedor.replaceChildren();
   contenedor.classList.add("grafico");
   const ancho = Math.max(260, contenedor.clientWidth || 600);
   const m = {izq: 52, der: 14, arr: 10, aba: 34};
-  const K = categorias.length, S = series.length;
+  const K = categorias.length, S = encima ? 1 : series.length;    // encima: una sola barra por categoría
   const yMax = y.dominio ? y.dominio[1] : Math.max(1e-12, ...series.flatMap((s) => s.valores.filter(Number.isFinite))) * 1.08;
   const anchoCat = (ancho - m.izq - m.der) / Math.max(K, 1);
   const X = (k) => m.izq + k * anchoCat;
@@ -286,7 +286,7 @@ export function graficoBarras(contenedor, {categorias, series, alto = 210, x = {
   series.forEach((s, q) => s.valores.forEach((v, k) => {
     if (!Number.isFinite(v) || v <= 0) return;
     const h = alto - m.aba - Y(Math.min(v, yMax));
-    el("rect", {x: X(k) + hueco / 2 + q * anchoBarra, y: Y(Math.min(v, yMax)), width: Math.max(0.6, anchoBarra - (S > 1 && anchoBarra > 4 ? 1 : 0)), height: h, fill: s.color, rx: anchoBarra > 6 ? 1.5 : 0}, gDatos);
+    el("rect", {x: X(k) + hueco / 2 + (encima ? 0 : q) * anchoBarra, y: Y(Math.min(v, yMax)), width: Math.max(0.6, anchoBarra - (S > 1 && anchoBarra > 4 ? 1 : 0)), height: h, fill: s.color, rx: anchoBarra > 6 ? 1.5 : 0}, gDatos);
   }));
   for (const r of marcas) {
     const k = categorias.indexOf(r.x);

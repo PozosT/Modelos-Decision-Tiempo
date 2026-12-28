@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tablero del docente: laboratorios de decisión</title>
+<link rel="stylesheet" href="../simulaciones/estilo.css">
+<link rel="stylesheet" href="laboratorio.css">
+</head>
+<body>
+<h1>Tablero del docente</h1>
+<p class="subtitulo">Cargue las bitácoras que entregaron los estudiantes. La página vuelve a calcular el valor de cada respuesta a partir de la política, sin confiar en el número que trae el archivo. Los archivos se leen en este navegador y no salen de él.</p>
+<div class="controles" id="zona">
+  <div class="botones"><button class="principal" id="escoger" type="button">Escoger bitácoras</button><button id="limpiar" type="button">Quitar todas</button><button id="csv" type="button" disabled>Descargar tabla (CSV)</button><input type="file" id="archivos" accept=".json,application/json" multiple hidden></div>
+  <div class="nota">También puede arrastrar los archivos hasta aquí.</div>
+</div>
+<div class="aviso" id="avisos" role="status"></div>
+<div id="tablero"></div>
+<script type="module" src="tablero.js"></script>
+</body>
+</html>

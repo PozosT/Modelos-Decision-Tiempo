@@ -1,0 +1,7 @@
+{
+  "name": "presentaciones-mdt",
+  "private": true,
+  "type": "module",
+  "description": "Convierte las fórmulas de las presentaciones en SVG",
+  "dependencies": { "mathjax": "3.2.2" }
+}

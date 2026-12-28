@@ -4,6 +4,10 @@
 format: jb-book
 root: intro
 parts:
+- caption: "Clases"
+  chapters:
+  - file: clases/clases
+    title: Presentaciones de clase
 - caption: "Laboratorios de decisión"
   chapters:
   - file: laboratorios/laboratorios

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="235" viewBox="0 0 760 235" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>A la izquierda, las curvas de la impresora se juntan en 0,75; a la derecha, las de una cadena periódica oscilan</title><defs></defs><rect width="100%" height="100%" fill="#ffffff"/><polyline points="55.0,45.0 55.0,180.0 335.0,180.0" fill="none" stroke="#6b7280" stroke-width="1.2" opacity="1"/>
+<text x="47.0" y="184.2" font-size="12" fill="#6b7280" text-anchor="end">0</text>
+<polyline points="55.0,180.0 335.0,180.0" fill="none" stroke="#eceef2" stroke-width="1" opacity="1"/>
+<text x="47.0" y="116.7" font-size="12" fill="#6b7280" text-anchor="end">0,5</text>
+<polyline points="55.0,112.5 335.0,112.5" fill="none" stroke="#eceef2" stroke-width="1" opacity="1"/>
+<text x="47.0" y="49.2" font-size="12" fill="#6b7280" text-anchor="end">1</text>
+<polyline points="55.0,45.0 335.0,45.0" fill="none" stroke="#eceef2" stroke-width="1" opacity="1"/>
+<text x="55.0" y="196.2" font-size="12" fill="#6b7280" text-anchor="middle">0</text>
+<text x="101.7" y="196.2" font-size="12" fill="#6b7280" text-anchor="middle">1</text>
+<text x="148.3" y="196.2" font-size="12" fill="#6b7280" text-anchor="middle">2</text>
+<text x="195.0" y="196.2" font-size="12" fill="#6b7280" text-anchor="middle">3</text>
+<text x="241.7" y="196.2" font-size="12" fill="#6b7280" text-anchor="middle">4</text>
+<text x="288.3" y="196.2" font-size="12" fill="#6b7280" text-anchor="middle">5</text>
+<text x="335.0" y="196.2" font-size="12" fill="#6b7280" text-anchor="middle">6</text>
+<text x="195.0" y="215.6" font-size="13" fill="#6b7280" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">n</tspan></text>
+<text x="51.0" y="35.5" font-size="13" fill="#1a1a2e" text-anchor="start">impresora: <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">P</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">(</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">X</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="0.763em" dy="0.367em">n</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em" dy="-0.264em"> = </tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">F</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">)</tspan></text>
+<polyline points="55.0,45.0 101.7,72.0 148.3,77.4 195.0,78.5 241.7,78.7 288.3,78.7 335.0,78.7" fill="none" stroke="#1C2B4A" stroke-width="2.4" opacity="1"/>
+<circle cx="55.0" cy="45.0" r="3.2" fill="#1C2B4A"/>
+<circle cx="101.7" cy="72.0" r="3.2" fill="#1C2B4A"/>
+<circle cx="148.3" cy="77.4" r="3.2" fill="#1C2B4A"/>
+<circle cx="195.0" cy="78.5" r="3.2" fill="#1C2B4A"/>
+<circle cx="241.7" cy="78.7" r="3.2" fill="#1C2B4A"/>
+<circle cx="288.3" cy="78.7" r="3.2" fill="#1C2B4A"/>
+<circle cx="335.0" cy="78.7" r="3.2" fill="#1C2B4A"/>
+<polyline points="55.0,180.0 101.7,99.0 148.3,82.8 195.0,79.6 241.7,78.9 288.3,78.8 335.0,78.8" fill="none" stroke="#8B1538" stroke-width="2.4" opacity="1"/>
+<circle cx="55.0" cy="180.0" r="3.2" fill="#8B1538"/>
+<circle cx="101.7" cy="99.0" r="3.2" fill="#8B1538"/>
+<circle cx="148.3" cy="82.8" r="3.2" fill="#8B1538"/>
+<circle cx="195.0" cy="79.6" r="3.2" fill="#8B1538"/>
+<circle cx="241.7" cy="78.9" r="3.2" fill="#8B1538"/>
+<circle cx="288.3" cy="78.8" r="3.2" fill="#8B1538"/>
+<circle cx="335.0" cy="78.8" r="3.2" fill="#8B1538"/>
+<polyline points="55.0,78.8 335.0,78.8" fill="none" stroke="#1b7a3c" stroke-width="1.5" opacity="1" stroke-dasharray="5 4"/>
+<text x="331.0" y="97.3" font-size="13" fill="#1b7a3c" text-anchor="end"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">π</tspan>*<tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="0.763em" dy="0.367em">F</tspan><tspan font-size="1em" dy="-0.280em">​</tspan> = 0,75</text>
+<polyline points="440.0,45.0 440.0,180.0 720.0,180.0" fill="none" stroke="#6b7280" stroke-width="1.2" opacity="1"/>
+<text x="432.0" y="184.2" font-size="12" fill="#6b7280" text-anchor="end">0</text>
+<polyline points="440.0,180.0 720.0,180.0" fill="none" stroke="#eceef2" stroke-width="1" opacity="1"/>
+<text x="432.0" y="116.7" font-size="12" fill="#6b7280" text-anchor="end">0,5</text>
+<polyline points="440.0,112.5 720.0,112.5" fill="none" stroke="#eceef2" stroke-width="1" opacity="1"/>
+<text x="432.0" y="49.2" font-size="12" fill="#6b7280" text-anchor="end">1</text>
+<polyline points="440.0,45.0 720.0,45.0" fill="none" stroke="#eceef2" stroke-width="1" opacity="1"/>
+<text x="440.0" y="196.2" font-size="12" fill="#6b7280" text-anchor="middle">0</text>
+<text x="486.7" y="196.2" font-size="12" fill="#6b7280" text-anchor="middle">1</text>
+<text x="533.3" y="196.2" font-size="12" fill="#6b7280" text-anchor="middle">2</text>
+<text x="580.0" y="196.2" font-size="12" fill="#6b7280" text-anchor="middle">3</text>
+<text x="626.7" y="196.2" font-size="12" fill="#6b7280" text-anchor="middle">4</text>
+<text x="673.3" y="196.2" font-size="12" fill="#6b7280" text-anchor="middle">5</text>
+<text x="720.0" y="196.2" font-size="12" fill="#6b7280" text-anchor="middle">6</text>
+<text x="580.0" y="215.6" font-size="13" fill="#6b7280" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">n</tspan></text>
+<text x="436.0" y="35.5" font-size="13" fill="#1a1a2e" text-anchor="start">cadena de período 2: <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">P</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">(</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">X</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="0.763em" dy="0.367em">n</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em" dy="-0.264em"> = </tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">A</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">)</tspan></text>
+<polyline points="440.0,45.0 486.7,180.0 533.3,45.0 580.0,180.0 626.7,45.0 673.3,180.0 720.0,45.0" fill="none" stroke="#1C2B4A" stroke-width="2.4" opacity="1"/>
+<circle cx="440.0" cy="45.0" r="3.2" fill="#1C2B4A"/>
+<circle cx="486.7" cy="180.0" r="3.2" fill="#1C2B4A"/>
+<circle cx="533.3" cy="45.0" r="3.2" fill="#1C2B4A"/>
+<circle cx="580.0" cy="180.0" r="3.2" fill="#1C2B4A"/>
+<circle cx="626.7" cy="45.0" r="3.2" fill="#1C2B4A"/>
+<circle cx="673.3" cy="180.0" r="3.2" fill="#1C2B4A"/>
+<circle cx="720.0" cy="45.0" r="3.2" fill="#1C2B4A"/>
+<polyline points="440.0,180.0 486.7,45.0 533.3,180.0 580.0,45.0 626.7,180.0 673.3,45.0 720.0,180.0" fill="none" stroke="#8B1538" stroke-width="2.4" opacity="1"/>
+<circle cx="440.0" cy="180.0" r="3.2" fill="#8B1538"/>
+<circle cx="486.7" cy="45.0" r="3.2" fill="#8B1538"/>
+<circle cx="533.3" cy="180.0" r="3.2" fill="#8B1538"/>
+<circle cx="580.0" cy="45.0" r="3.2" fill="#8B1538"/>
+<circle cx="626.7" cy="180.0" r="3.2" fill="#8B1538"/>
+<circle cx="673.3" cy="45.0" r="3.2" fill="#8B1538"/>
+<circle cx="720.0" cy="180.0" r="3.2" fill="#8B1538"/>
+<text x="120.0" y="228.6" font-size="13" fill="#1C2B4A" text-anchor="middle">— desde F (o A)</text>
+<text x="240.0" y="228.6" font-size="13" fill="#8B1538" text-anchor="middle">— desde D (o B)</text></svg>

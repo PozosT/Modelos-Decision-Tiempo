@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="220" viewBox="0 0 760 220" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>El peso de cada objetivo en la estimación con paso 1/n y con paso constante 0,5</title><defs></defs><rect width="100%" height="100%" fill="#ffffff"/><text x="195.0" y="23.1" font-size="14.5" fill="#1C2B4A" text-anchor="middle" font-weight="650">paso <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">α</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="0.763em" dy="0.367em">n</tspan><tspan font-size="1em" dy="-0.280em">​</tspan> = 1/<tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">n</tspan></text>
+<rect x="70.0" y="85.0" width="62.0" height="55.0" fill="#1C2B4A" opacity="1"/>
+<text x="101.0" y="79.7" font-size="13.5" fill="#1a1a2e" text-anchor="middle">0,333</text>
+<text x="101.0" y="158.6" font-size="13" fill="#6b7280" text-anchor="middle">objetivo 10</text>
+<rect x="158.0" y="85.0" width="62.0" height="55.0" fill="#1C2B4A" opacity="1"/>
+<text x="189.0" y="79.7" font-size="13.5" fill="#1a1a2e" text-anchor="middle">0,333</text>
+<text x="189.0" y="158.6" font-size="13" fill="#6b7280" text-anchor="middle">objetivo 20</text>
+<rect x="246.0" y="85.0" width="62.0" height="55.0" fill="#1C2B4A" opacity="1"/>
+<text x="277.0" y="79.7" font-size="13.5" fill="#1a1a2e" text-anchor="middle">0,333</text>
+<text x="277.0" y="158.6" font-size="13" fill="#6b7280" text-anchor="middle">objetivo 12</text>
+<polyline points="60.0,140.0 322.0,140.0" fill="none" stroke="#6b7280" stroke-width="1.2" opacity="1"/>
+<text x="195.0" y="193.1" font-size="14.5" fill="#1C2B4A" text-anchor="middle">(10 + 20 + 12)/3 = 14</text>
+<text x="565.0" y="23.1" font-size="14.5" fill="#8B1538" text-anchor="middle" font-weight="650">paso constante <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">α</tspan> = 0,5</text>
+<rect x="440.0" y="119.4" width="62.0" height="20.6" fill="#8B1538" opacity="1"/>
+<text x="471.0" y="114.1" font-size="13.5" fill="#1a1a2e" text-anchor="middle">0,125</text>
+<text x="471.0" y="158.6" font-size="13" fill="#6b7280" text-anchor="middle">objetivo 10</text>
+<rect x="528.0" y="98.8" width="62.0" height="41.2" fill="#8B1538" opacity="1"/>
+<text x="559.0" y="93.5" font-size="13.5" fill="#1a1a2e" text-anchor="middle">0,25</text>
+<text x="559.0" y="158.6" font-size="13" fill="#6b7280" text-anchor="middle">objetivo 20</text>
+<rect x="616.0" y="57.5" width="62.0" height="82.5" fill="#8B1538" opacity="1"/>
+<text x="647.0" y="52.2" font-size="13.5" fill="#1a1a2e" text-anchor="middle">0,5</text>
+<text x="647.0" y="158.6" font-size="13" fill="#6b7280" text-anchor="middle">objetivo 12</text>
+<polyline points="430.0,140.0 692.0,140.0" fill="none" stroke="#6b7280" stroke-width="1.2" opacity="1"/>
+<text x="565.0" y="193.1" font-size="14.5" fill="#8B1538" text-anchor="middle">0,125 · 10 + 0,25 · 20 + 0,5 · 12 = 12,25</text>
+<polyline points="380.0,12.0 380.0,205.0" fill="none" stroke="#d9dbe3" stroke-width="1.2" opacity="1"/></svg>

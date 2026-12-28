@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="190" viewBox="0 0 760 190" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>La matriz fundamental suma las matrices de estar todavía en cada estado transitorio después de 0, 1, 2 y más pasos</title><defs></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="22.0" y="60.0" width="48.0" height="34.0" fill="#E8EDF5" opacity="1"/>
+<rect x="70.0" y="94.0" width="48.0" height="34.0" fill="#E8EDF5" opacity="1"/>
+<text x="46.0" y="82.1" font-size="14.5" fill="#1C2B4A" text-anchor="middle">1</text>
+<text x="94.0" y="82.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle">0</text>
+<text x="46.0" y="116.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle">0</text>
+<text x="94.0" y="116.1" font-size="14.5" fill="#1C2B4A" text-anchor="middle">1</text>
+<path d="M24.0,60.0 Q15.0,94.0 24.0,128.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<path d="M116.0,60.0 Q125.0,94.0 116.0,128.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<text x="70.0" y="43.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">I</tspan></text>
+<text x="70.0" y="152.6" font-size="13" fill="#6b7280" text-anchor="middle">paso 0</text>
+<text x="140.0" y="101.0" font-size="20" fill="#6b7280" text-anchor="middle">+</text>
+<rect x="208.0" y="60.0" width="48.0" height="34.0" fill="#E8EDF5" opacity="1"/>
+<rect x="160.0" y="94.0" width="48.0" height="34.0" fill="#E8EDF5" opacity="1"/>
+<text x="184.0" y="82.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle">0</text>
+<text x="232.0" y="82.1" font-size="14.5" fill="#1C2B4A" text-anchor="middle">0,4</text>
+<text x="184.0" y="116.1" font-size="14.5" fill="#1C2B4A" text-anchor="middle">0,5</text>
+<text x="232.0" y="116.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle">0</text>
+<path d="M162.0,60.0 Q153.0,94.0 162.0,128.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<path d="M254.0,60.0 Q263.0,94.0 254.0,128.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<text x="208.0" y="43.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">Q</tspan></text>
+<text x="208.0" y="152.6" font-size="13" fill="#6b7280" text-anchor="middle">paso 1</text>
+<text x="278.0" y="101.0" font-size="20" fill="#6b7280" text-anchor="middle">+</text>
+<rect x="298.0" y="60.0" width="48.0" height="34.0" fill="#E8EDF5" opacity="1"/>
+<rect x="346.0" y="94.0" width="48.0" height="34.0" fill="#E8EDF5" opacity="1"/>
+<text x="322.0" y="82.1" font-size="14.5" fill="#1C2B4A" text-anchor="middle">0,2</text>
+<text x="370.0" y="82.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle">0</text>
+<text x="322.0" y="116.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle">0</text>
+<text x="370.0" y="116.1" font-size="14.5" fill="#1C2B4A" text-anchor="middle">0,2</text>
+<path d="M300.0,60.0 Q291.0,94.0 300.0,128.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<path d="M392.0,60.0 Q401.0,94.0 392.0,128.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<text x="346.0" y="43.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">Q</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="0.763em" dy="-0.498em">2</tspan><tspan font-size="1em" dy="0.380em">​</tspan></text>
+<text x="346.0" y="152.6" font-size="13" fill="#6b7280" text-anchor="middle">paso 2</text>
+<text x="416.0" y="101.0" font-size="20" fill="#6b7280" text-anchor="middle">+</text>
+<rect x="484.0" y="60.0" width="48.0" height="34.0" fill="#E8EDF5" opacity="1"/>
+<rect x="436.0" y="94.0" width="48.0" height="34.0" fill="#E8EDF5" opacity="1"/>
+<text x="460.0" y="82.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle">0</text>
+<text x="508.0" y="82.1" font-size="14.5" fill="#1C2B4A" text-anchor="middle">0,08</text>
+<text x="460.0" y="116.1" font-size="14.5" fill="#1C2B4A" text-anchor="middle">0,1</text>
+<text x="508.0" y="116.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle">0</text>
+<path d="M438.0,60.0 Q429.0,94.0 438.0,128.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<path d="M530.0,60.0 Q539.0,94.0 530.0,128.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<text x="484.0" y="43.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">Q</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="0.763em" dy="-0.498em">3</tspan><tspan font-size="1em" dy="0.380em">​</tspan></text>
+<text x="484.0" y="152.6" font-size="13" fill="#6b7280" text-anchor="middle">paso 3</text>
+<text x="554.0" y="101.0" font-size="20" fill="#6b7280" text-anchor="middle">+</text>
+<text x="576.0" y="100.3" font-size="18" fill="#6b7280" text-anchor="middle">…  =</text>
+<rect x="616.0" y="60.0" width="60.0" height="34.0" fill="#E5F1E9" opacity="1"/>
+<rect x="676.0" y="60.0" width="60.0" height="34.0" fill="#E5F1E9" opacity="1"/>
+<rect x="616.0" y="94.0" width="60.0" height="34.0" fill="#E5F1E9" opacity="1"/>
+<rect x="676.0" y="94.0" width="60.0" height="34.0" fill="#E5F1E9" opacity="1"/>
+<text x="646.0" y="82.2" font-size="15" fill="#1b7a3c" text-anchor="middle">1,25</text>
+<text x="706.0" y="82.2" font-size="15" fill="#1b7a3c" text-anchor="middle">0,5</text>
+<text x="646.0" y="116.2" font-size="15" fill="#1b7a3c" text-anchor="middle">0,625</text>
+<text x="706.0" y="116.2" font-size="15" fill="#1b7a3c" text-anchor="middle">1,25</text>
+<path d="M618.0,60.0 Q609.0,94.0 618.0,128.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<path d="M734.0,60.0 Q743.0,94.0 734.0,128.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<text x="676.0" y="43.2" font-size="15" fill="#1b7a3c" text-anchor="middle" font-weight="650"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">N</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em"> = (</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">I</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em"> − </tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">Q</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">)</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="0.763em" dy="-0.498em">−1</tspan><tspan font-size="1em" dy="0.380em">​</tspan></text>
+<text x="676.0" y="152.6" font-size="13" fill="#6b7280" text-anchor="middle">visitas esperadas</text>
+<text x="380.0" y="180.6" font-size="13" fill="#6b7280" text-anchor="middle">filas: estado inicial, V y C; columnas: estado visitado, V y C</text></svg>

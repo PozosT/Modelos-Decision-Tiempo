@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="200" viewBox="0 0 760 200" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>El análisis del primer paso desde F: se llega a D con probabilidad 0,2 o se vuelve a empezar con probabilidad 0,8</title><defs><marker id="p1C2B4A" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1C2B4A"/></marker><marker id="p6b7280" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker><marker id="p8B1538" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8B1538"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><circle cx="80" cy="95" r="27" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="80.0" y="100.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">F</text>
+<circle cx="290" cy="45" r="25" fill="#8B1538" stroke="#8B1538" stroke-width="1.8" opacity="1"/>
+<text x="290.0" y="50.2" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="650">D</text>
+<circle cx="290" cy="145" r="25" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="290.0" y="150.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">F</text>
+<path d="M106.3,88.7 Q185.0,70.0 264.7,51.0" fill="none" stroke="#8B1538" stroke-width="1.6" marker-end="url(#p8B1538)"/>
+<text x="182.7" y="63.8" font-size="13" fill="#8B1538" text-anchor="middle">0,2</text>
+<path d="M106.3,101.3 Q185.0,120.0 264.7,139.0" fill="none" stroke="#1C2B4A" stroke-width="1.6" marker-end="url(#p1C2B4A)"/>
+<text x="182.7" y="135.3" font-size="13" fill="#1C2B4A" text-anchor="middle">0,8</text>
+<text x="80.0" y="149.9" font-size="14" fill="#6b7280" text-anchor="middle">falta <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">m</tspan></text>
+<text x="330.0" y="50.1" font-size="14.5" fill="#8B1538" text-anchor="start">llegó: tardó 1 día</text>
+<text x="330.0" y="150.1" font-size="14.5" fill="#1C2B4A" text-anchor="start">pasó 1 día y falta otra vez <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">m</tspan></text>
+<path d="M545.0,95.0 Q567.5,95.0 590.0,95.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<rect x="600.0" y="58.0" width="148.0" height="74.0" rx="5" fill="#E5F1E9" stroke="#1b7a3c" stroke-width="1.4"/>
+<text x="674.0" y="90.5" font-size="15" fill="#1a1a2e" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">m</tspan> = 1 + 0,8 <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">m</tspan></text>
+<text x="674.0" y="110.0" font-size="15" fill="#1a1a2e" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">m</tspan> = 5 días</text></svg>

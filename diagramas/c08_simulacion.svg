@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="235" viewBox="0 0 760 235" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>Cuatro trayectorias de tres semanas que empiezan reparando y su promedio</title><defs><marker id="p6b7280" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><text x="70.0" y="20.6" font-size="13" fill="#6b7280" text-anchor="middle">semana 0</text>
+<text x="230.0" y="20.6" font-size="13" fill="#6b7280" text-anchor="middle">semana 1</text>
+<text x="390.0" y="20.6" font-size="13" fill="#6b7280" text-anchor="middle">semana 2</text>
+<text x="580.0" y="20.6" font-size="13" fill="#6b7280" text-anchor="middle">retorno descontado</text>
+<circle cx="70" cy="45" r="16" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="70.0" y="49.5" font-size="13" fill="#1C2B4A" text-anchor="middle" font-weight="650">M</text>
+<circle cx="230" cy="45" r="16" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="230.0" y="49.5" font-size="13" fill="#1C2B4A" text-anchor="middle" font-weight="650">B</text>
+<circle cx="390" cy="45" r="16" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="390.0" y="49.5" font-size="13" fill="#1C2B4A" text-anchor="middle" font-weight="650">B</text>
+<path d="M87.0,45.0 Q149.5,45.0 212.0,45.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<text x="149.5" y="38.4" font-size="12.5" fill="#6b7280" text-anchor="middle">−8</text>
+<path d="M247.0,45.0 Q309.5,45.0 372.0,45.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<text x="309.5" y="38.4" font-size="12.5" fill="#6b7280" text-anchor="middle">22</text>
+<text x="415.0" y="49.5" font-size="13" fill="#6b7280" text-anchor="start">22</text>
+<text x="580.0" y="50.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle">−8 + 11 + 5,5 = 8,5</text>
+<circle cx="70" cy="85" r="16" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="70.0" y="89.5" font-size="13" fill="#1C2B4A" text-anchor="middle" font-weight="650">M</text>
+<circle cx="230" cy="85" r="16" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="230.0" y="89.5" font-size="13" fill="#1C2B4A" text-anchor="middle" font-weight="650">B</text>
+<circle cx="390" cy="85" r="16" fill="#F6E6EA" stroke="#8B1538" stroke-width="1.8" opacity="1"/>
+<text x="390.0" y="89.5" font-size="13" fill="#8B1538" text-anchor="middle" font-weight="650">M</text>
+<path d="M87.0,85.0 Q149.5,85.0 212.0,85.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<text x="149.5" y="78.4" font-size="12.5" fill="#6b7280" text-anchor="middle">−8</text>
+<path d="M247.0,85.0 Q309.5,85.0 372.0,85.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<text x="309.5" y="78.4" font-size="12.5" fill="#6b7280" text-anchor="middle">22</text>
+<text x="415.0" y="89.5" font-size="13" fill="#6b7280" text-anchor="start">1</text>
+<text x="580.0" y="90.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle">−8 + 11 + 0,25 = 3,25</text>
+<circle cx="70" cy="125" r="16" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="70.0" y="129.6" font-size="13" fill="#1C2B4A" text-anchor="middle" font-weight="650">M</text>
+<circle cx="230" cy="125" r="16" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="230.0" y="129.6" font-size="13" fill="#1C2B4A" text-anchor="middle" font-weight="650">B</text>
+<circle cx="390" cy="125" r="16" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="390.0" y="129.6" font-size="13" fill="#1C2B4A" text-anchor="middle" font-weight="650">B</text>
+<path d="M87.0,125.0 Q149.5,125.0 212.0,125.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<text x="149.5" y="118.4" font-size="12.5" fill="#6b7280" text-anchor="middle">−8</text>
+<path d="M247.0,125.0 Q309.5,125.0 372.0,125.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<text x="309.5" y="118.4" font-size="12.5" fill="#6b7280" text-anchor="middle">22</text>
+<text x="415.0" y="129.6" font-size="13" fill="#6b7280" text-anchor="start">22</text>
+<text x="580.0" y="130.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle">−8 + 11 + 5,5 = 8,5</text>
+<circle cx="70" cy="165" r="16" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="70.0" y="169.6" font-size="13" fill="#1C2B4A" text-anchor="middle" font-weight="650">M</text>
+<circle cx="230" cy="165" r="16" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="230.0" y="169.6" font-size="13" fill="#1C2B4A" text-anchor="middle" font-weight="650">B</text>
+<circle cx="390" cy="165" r="16" fill="#F6E6EA" stroke="#8B1538" stroke-width="1.8" opacity="1"/>
+<text x="390.0" y="169.6" font-size="13" fill="#8B1538" text-anchor="middle" font-weight="650">M</text>
+<path d="M87.0,165.0 Q149.5,165.0 212.0,165.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<text x="149.5" y="158.4" font-size="12.5" fill="#6b7280" text-anchor="middle">−8</text>
+<path d="M247.0,165.0 Q309.5,165.0 372.0,165.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<text x="309.5" y="158.4" font-size="12.5" fill="#6b7280" text-anchor="middle">22</text>
+<text x="415.0" y="169.6" font-size="13" fill="#6b7280" text-anchor="start">1</text>
+<text x="580.0" y="170.1" font-size="14.5" fill="#1a1a2e" text-anchor="middle">−8 + 11 + 0,25 = 3,25</text>
+<polyline points="490.0,188.0 680.0,188.0" fill="none" stroke="#6b7280" stroke-width="1.2" opacity="1"/>
+<text x="580.0" y="211.2" font-size="15" fill="#1b7a3c" text-anchor="middle" font-weight="650">promedio <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">Q</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" dx="-0.5em" dy="-0.2em">ˆ</tspan><tspan dx="0.17em" dy="0.2em">​</tspan> = 5,875</text>
+<text x="230.0" y="210.7" font-size="13.5" fill="#6b7280" text-anchor="middle">reparar hoy, usar después</text></svg>

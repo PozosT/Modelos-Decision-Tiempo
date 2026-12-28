@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="190" viewBox="0 0 760 190" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>Una trayectoria que empieza en F y llega a D por primera vez en el día 3</title><defs><marker id="p1a1a2e" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a2e"/></marker><marker id="p6b7280" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><circle cx="90" cy="60" r="25" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="90.0" y="65.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">F</text>
+<text x="90.0" y="108.7" font-size="13.5" fill="#6b7280" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">n</tspan> = 0</text>
+<path d="M115.0,60.0 Q147.5,60.0 180.0,60.0" fill="none" stroke="#1a1a2e" stroke-width="2" marker-end="url(#p1a1a2e)"/>
+<circle cx="206" cy="60" r="25" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="206.0" y="65.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">F</text>
+<text x="206.0" y="108.7" font-size="13.5" fill="#6b7280" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">n</tspan> = 1</text>
+<path d="M231.0,60.0 Q263.5,60.0 296.0,60.0" fill="none" stroke="#1a1a2e" stroke-width="2" marker-end="url(#p1a1a2e)"/>
+<circle cx="322" cy="60" r="25" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="322.0" y="65.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650">F</text>
+<text x="322.0" y="108.7" font-size="13.5" fill="#6b7280" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">n</tspan> = 2</text>
+<path d="M347.0,60.0 Q379.5,60.0 412.0,60.0" fill="none" stroke="#1a1a2e" stroke-width="2" marker-end="url(#p1a1a2e)"/>
+<circle cx="438" cy="60" r="25" fill="#8B1538" stroke="#8B1538" stroke-width="1.8" opacity="1"/>
+<text x="438.0" y="65.2" font-size="15" fill="#ffffff" text-anchor="middle" font-weight="650">D</text>
+<text x="438.0" y="108.7" font-size="13.5" fill="#6b7280" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">n</tspan> = 3</text>
+<path d="M463.0,60.0 Q495.5,60.0 528.0,60.0" fill="none" stroke="#6b7280" stroke-width="1.2" marker-end="url(#p6b7280)"/>
+<circle cx="554" cy="60" r="25" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="0.4"/>
+<text x="554.0" y="65.2" font-size="15" fill="#1C2B4A" text-anchor="middle" font-weight="650" opacity="0.4">F</text>
+<text x="554.0" y="108.7" font-size="13.5" fill="#6b7280" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">n</tspan> = 4</text>
+<path d="M579.0,60.0 Q611.5,60.0 644.0,60.0" fill="none" stroke="#6b7280" stroke-width="1.2" marker-end="url(#p6b7280)"/>
+<circle cx="670" cy="60" r="25" fill="#F6E6EA" stroke="#8B1538" stroke-width="1.8" opacity="0.4"/>
+<text x="670.0" y="65.2" font-size="15" fill="#8B1538" text-anchor="middle" font-weight="650" opacity="0.4">D</text>
+<text x="670.0" y="108.7" font-size="13.5" fill="#6b7280" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">n</tspan> = 5</text>
+<polyline points="90.0,128.0 90.0,140.0 438.0,140.0 438.0,128.0" fill="none" stroke="#8B1538" stroke-width="1.6" opacity="1"/>
+<text x="264.0" y="165.1" font-size="14.5" fill="#8B1538" text-anchor="middle" font-weight="650"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">T</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="0.763em" dy="0.367em">D</tspan><tspan font-size="1em" dy="-0.280em">​</tspan> = 3, la primera vez que está en D</text>
+<text x="640.0" y="164.6" font-size="13" fill="#6b7280" text-anchor="middle">lo que pasa después no cuenta</text></svg>

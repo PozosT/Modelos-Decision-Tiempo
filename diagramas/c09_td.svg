@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="225" viewBox="0 0 760 225" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>Monte Carlo usa todo lo que falta del episodio; TD(0) usa un paso y la estimación del estado siguiente</title><defs><marker id="pA9852B" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A9852B"/></marker><marker id="pc9ccd3" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c9ccd3"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><text x="14.0" y="53.1" font-size="14.5" fill="#1a1a2e" text-anchor="start" font-weight="650">Monte Carlo</text>
+<circle cx="150" cy="48" r="21" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="150.0" y="52.9" font-size="14" fill="#1C2B4A" text-anchor="middle" font-weight="650">B</text>
+<path d="M171.0,48.0 Q224.5,48.0 278.0,48.0" fill="none" stroke="#A9852B" stroke-width="2.2" marker-end="url(#pA9852B)"/>
+<text x="224.5" y="41.9" font-size="14" fill="#A9852B" text-anchor="middle">22</text>
+<circle cx="300" cy="48" r="21" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="300.0" y="52.9" font-size="14" fill="#1C2B4A" text-anchor="middle" font-weight="650">B</text>
+<path d="M321.0,48.0 Q374.5,48.0 428.0,48.0" fill="none" stroke="#A9852B" stroke-width="2.2" marker-end="url(#pA9852B)"/>
+<text x="374.5" y="41.9" font-size="14" fill="#A9852B" text-anchor="middle">22</text>
+<circle cx="450" cy="48" r="21" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="450.0" y="52.9" font-size="14" fill="#1C2B4A" text-anchor="middle" font-weight="650">M</text>
+<path d="M471.0,48.0 Q524.5,48.0 578.0,48.0" fill="none" stroke="#A9852B" stroke-width="2.2" marker-end="url(#pA9852B)"/>
+<text x="524.5" y="41.9" font-size="14" fill="#A9852B" text-anchor="middle">6</text>
+<circle cx="600" cy="48" r="21" fill="#F3F4F6" stroke="#6b7280" stroke-width="1.8" opacity="1"/>
+<text x="600.0" y="52.5" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="650">fin</text>
+<text x="14.0" y="147.1" font-size="14.5" fill="#1a1a2e" text-anchor="start" font-weight="650">TD(0)</text>
+<circle cx="150" cy="142" r="21" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="150.0" y="146.9" font-size="14" fill="#1C2B4A" text-anchor="middle" font-weight="650">B</text>
+<path d="M171.0,142.0 Q224.5,142.0 278.0,142.0" fill="none" stroke="#A9852B" stroke-width="2.2" marker-end="url(#pA9852B)"/>
+<text x="224.5" y="135.9" font-size="14" fill="#A9852B" text-anchor="middle">22</text>
+<circle cx="300" cy="142" r="21" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="1"/>
+<text x="300.0" y="146.9" font-size="14" fill="#1C2B4A" text-anchor="middle" font-weight="650">B</text>
+<path d="M321.0,142.0 Q374.5,142.0 428.0,142.0" fill="none" stroke="#c9ccd3" stroke-width="1.2" marker-end="url(#pc9ccd3)"/>
+<circle cx="450" cy="142" r="21" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.8" opacity="0.28"/>
+<text x="450.0" y="146.9" font-size="14" fill="#1C2B4A" text-anchor="middle" font-weight="650" opacity="0.28">M</text>
+<path d="M471.0,142.0 Q524.5,142.0 578.0,142.0" fill="none" stroke="#c9ccd3" stroke-width="1.2" marker-end="url(#pc9ccd3)"/>
+<circle cx="600" cy="142" r="21" fill="#F3F4F6" stroke="#6b7280" stroke-width="1.8" opacity="0.28"/>
+<text x="600.0" y="146.6" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="650" opacity="0.28">fin</text>
+<text x="375.0" y="96.9" font-size="14" fill="#A9852B" text-anchor="middle">objetivo <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">G</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="0.763em" dy="0.367em">0</tspan><tspan font-size="1em" dy="-0.280em">​</tspan> = 22 + 0,5 · 22 + 0,25 · 6 = 34,5; hay que esperar al final</text>
+<text x="375.0" y="190.9" font-size="14" fill="#A9852B" text-anchor="middle">objetivo 22 + 0,5 · <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">V</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" dx="-0.45em" dy="-0.2em">ˆ</tspan><tspan dx="0.12em" dy="0.2em">​</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">(</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">B</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">)</tspan>; se actualiza a la semana siguiente</text>
+<text x="326.0" y="126.7" font-size="13.5" fill="#1C2B4A" text-anchor="start"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">V</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" dx="-0.45em" dy="-0.2em">ˆ</tspan><tspan dx="0.12em" dy="0.2em">​</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">(</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">B</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">)</tspan></text></svg>

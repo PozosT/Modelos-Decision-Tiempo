@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="235" viewBox="0 0 760 235" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>La distribución del tiempo hasta el primer daño: la probabilidad de más de tres días es la suma de las barras desde el día 4</title><defs></defs><rect width="100%" height="100%" fill="#ffffff"/><rect x="60.0" y="57.0" width="38.0" height="118.0" fill="#1C2B4A" opacity="1"/>
+<text x="79.0" y="52.4" font-size="12.5" fill="#1a1a2e" text-anchor="middle">0,2</text>
+<text x="79.0" y="190.4" font-size="12.5" fill="#6b7280" text-anchor="middle">1</text>
+<rect x="112.0" y="80.6" width="38.0" height="94.4" fill="#1C2B4A" opacity="1"/>
+<text x="131.0" y="76.0" font-size="12.5" fill="#1a1a2e" text-anchor="middle">0,16</text>
+<text x="131.0" y="190.4" font-size="12.5" fill="#6b7280" text-anchor="middle">2</text>
+<rect x="164.0" y="99.5" width="38.0" height="75.5" fill="#1C2B4A" opacity="1"/>
+<text x="183.0" y="94.9" font-size="12.5" fill="#1a1a2e" text-anchor="middle">0,128</text>
+<text x="183.0" y="190.4" font-size="12.5" fill="#6b7280" text-anchor="middle">3</text>
+<rect x="216.0" y="114.6" width="38.0" height="60.4" fill="#8B1538" opacity="1"/>
+<text x="235.0" y="110.0" font-size="12.5" fill="#1a1a2e" text-anchor="middle">0,102</text>
+<text x="235.0" y="190.4" font-size="12.5" fill="#6b7280" text-anchor="middle">4</text>
+<rect x="268.0" y="126.7" width="38.0" height="48.3" fill="#8B1538" opacity="1"/>
+<text x="287.0" y="122.0" font-size="12.5" fill="#1a1a2e" text-anchor="middle">0,082</text>
+<text x="287.0" y="190.4" font-size="12.5" fill="#6b7280" text-anchor="middle">5</text>
+<rect x="320.0" y="136.3" width="38.0" height="38.7" fill="#8B1538" opacity="1"/>
+<text x="339.0" y="131.7" font-size="12.5" fill="#1a1a2e" text-anchor="middle">0,066</text>
+<text x="339.0" y="190.4" font-size="12.5" fill="#6b7280" text-anchor="middle">6</text>
+<rect x="372.0" y="144.1" width="38.0" height="30.9" fill="#8B1538" opacity="1"/>
+<text x="391.0" y="139.4" font-size="12.5" fill="#1a1a2e" text-anchor="middle">0,052</text>
+<text x="391.0" y="190.4" font-size="12.5" fill="#6b7280" text-anchor="middle">7</text>
+<rect x="424.0" y="150.3" width="38.0" height="24.7" fill="#8B1538" opacity="1"/>
+<text x="443.0" y="145.6" font-size="12.5" fill="#1a1a2e" text-anchor="middle">0,042</text>
+<text x="443.0" y="190.4" font-size="12.5" fill="#6b7280" text-anchor="middle">8</text>
+<rect x="476.0" y="155.2" width="38.0" height="19.8" fill="#8B1538" opacity="1"/>
+<text x="495.0" y="150.6" font-size="12.5" fill="#1a1a2e" text-anchor="middle">0,034</text>
+<text x="495.0" y="190.4" font-size="12.5" fill="#6b7280" text-anchor="middle">9</text>
+<rect x="528.0" y="159.2" width="38.0" height="15.8" fill="#8B1538" opacity="1"/>
+<text x="547.0" y="154.5" font-size="12.5" fill="#1a1a2e" text-anchor="middle">0,027</text>
+<text x="547.0" y="190.4" font-size="12.5" fill="#6b7280" text-anchor="middle">10</text>
+<rect x="580.0" y="162.3" width="38.0" height="12.7" fill="#8B1538" opacity="1"/>
+<text x="599.0" y="157.7" font-size="12.5" fill="#1a1a2e" text-anchor="middle">0,021</text>
+<text x="599.0" y="190.4" font-size="12.5" fill="#6b7280" text-anchor="middle">11</text>
+<rect x="632.0" y="164.9" width="38.0" height="10.1" fill="#8B1538" opacity="1"/>
+<text x="651.0" y="160.2" font-size="12.5" fill="#1a1a2e" text-anchor="middle">0,017</text>
+<text x="651.0" y="190.4" font-size="12.5" fill="#6b7280" text-anchor="middle">12</text>
+<polyline points="54.0,175.0 676.0,175.0" fill="none" stroke="#6b7280" stroke-width="1.2" opacity="1"/>
+<text x="370.0" y="212.7" font-size="13.5" fill="#6b7280" text-anchor="middle">día del primer daño, <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">n</tspan></text>
+<text x="710.0" y="181.3" font-size="18" fill="#8B1538" text-anchor="middle">…</text>
+<text x="420.0" y="45.6" font-size="16" fill="#8B1538" text-anchor="start" font-weight="650"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">P</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">(</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">T</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="0.763em" dy="0.367em">D</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em" dy="-0.264em"> &gt; 3)</tspan> = 0,8 · 0,8 · 0,8 = 0,512</text>
+<text x="420.0" y="70.7" font-size="13.5" fill="#8B1538" text-anchor="start">tres días seguidos sin salir de F</text>
+<text x="60.0" y="24.9" font-size="14" fill="#1a1a2e" text-anchor="start"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">P</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">(</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">T</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="0.763em" dy="0.367em">D</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em" dy="-0.264em"> = </tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">n</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="1.060em">)</tspan></text></svg>

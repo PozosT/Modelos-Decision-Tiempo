@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="200" viewBox="0 0 760 200" role="img" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"><title>El estimador doble: las estimaciones A escogen la opción y las estimaciones B le ponen el valor</title><defs><marker id="p6b7280" viewBox="0 0 10 10" refX="8.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker></defs><rect width="100%" height="100%" fill="#ffffff"/><text x="90.0" y="24.9" font-size="14" fill="#1C2B4A" text-anchor="middle" font-weight="650">estimaciones A</text>
+<rect x="90.0" y="40.0" width="55.0" height="36.0" fill="#E8EDF5" opacity="1"/>
+<text x="62.5" y="63.6" font-size="16" fill="#1a1a2e" text-anchor="middle">8</text>
+<text x="117.5" y="63.6" font-size="16" fill="#1C2B4A" text-anchor="middle">12</text>
+<path d="M37.0,40.0 Q28.0,58.0 37.0,76.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<path d="M143.0,40.0 Q152.0,58.0 143.0,76.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<text x="90.0" y="98.7" font-size="13.5" fill="#6b7280" text-anchor="middle"><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">X</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="0.763em" dy="0.367em">1</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="0.763em" dy="-0.865em">A</tspan><tspan font-size="1em" dy="0.380em">​</tspan>, <tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="1.060em">X</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-size="0.763em" dy="0.367em">2</tspan><tspan font-family="'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', serif" font-style="italic" font-size="0.763em" dy="-0.865em">A</tspan><tspan font-size="1em" dy="0.380em">​</tspan></text>
+<text x="90.0" y="128.9" font-size="14" fill="#A9852B" text-anchor="middle" font-weight="650">estimaciones B</text>
+<rect x="90.0" y="144.0" width="55.0" height="36.0" fill="#FBF4DF" opacity="1"/>
+<text x="62.5" y="167.6" font-size="16" fill="#1a1a2e" text-anchor="middle">12</text>
+<text x="117.5" y="167.6" font-size="16" fill="#A9852B" text-anchor="middle">8</text>
+<path d="M37.0,144.0 Q28.0,162.0 37.0,180.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<path d="M143.0,144.0 Q152.0,162.0 143.0,180.0" fill="none" stroke="#1a1a2e" stroke-width="1.3"/>
+<path d="M156.0,58.0 Q191.0,58.0 226.0,58.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<rect x="232.0" y="36.0" width="150.0" height="44.0" rx="5" fill="#E8EDF5" stroke="#1C2B4A" stroke-width="1.4"/>
+<text x="307.0" y="62.9" font-size="14" fill="#1a1a2e" text-anchor="middle">A escoge: opción 2</text>
+<path d="M307.0,82.0 Q307.0,109.0 307.0,136.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<path d="M156.0,162.0 Q191.0,162.0 226.0,162.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<rect x="232.0" y="140.0" width="150.0" height="44.0" rx="5" fill="#FBF4DF" stroke="#A9852B" stroke-width="1.4"/>
+<text x="307.0" y="166.9" font-size="14" fill="#1a1a2e" text-anchor="middle">B la califica: 8</text>
+<path d="M384.0,162.0 Q417.0,162.0 450.0,162.0" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#p6b7280)"/>
+<text x="460.0" y="155.1" font-size="14.5" fill="#A9852B" text-anchor="start" font-weight="650">estimación de esta vez: 8</text>
+<text x="460.0" y="178.6" font-size="13" fill="#1b7a3c" text-anchor="start">promedio de todos los casos: 10</text>
+<path d="M384.0,58.0 Q417.0,58.0 450.0,58.0" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#p6b7280)"/>
+<text x="460.0" y="51.1" font-size="14.5" fill="#8B1538" text-anchor="start">con las mismas estimaciones: 12</text>
+<text x="460.0" y="74.5" font-size="13" fill="#8B1538" text-anchor="start">promedio de todos los casos: 11</text></svg>

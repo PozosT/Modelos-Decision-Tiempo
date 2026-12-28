@@ -22,3 +22,6 @@ _desarrollo/
 
 # Dependencias de las presentaciones
 node_modules/
+
+# Copia de las presentaciones con las notas para dictar (no se publica)
+herramientas/presentaciones/con_notas/

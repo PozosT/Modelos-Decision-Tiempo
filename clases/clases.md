@@ -18,6 +18,6 @@ Hay dos clases por semana y cada semana corresponde a un capítulo. Las presenta
 
 ## Cómo se usan
 
-Las láminas se avanzan con las flechas del teclado o con los botones de la esquina. La tecla O muestra todas las láminas de la clase, R abre la respuesta de los ejercicios y N muestra las notas para dictar la clase. Al pasar el ratón sobre una marca numerada se resaltan el paso del modelo y las líneas de código que le corresponden.
+Las láminas se avanzan con las flechas del teclado o con los botones de la esquina. La tecla O muestra todas las láminas de la clase y R abre la respuesta de los ejercicios. Al pasar el ratón sobre una marca numerada se resaltan el paso del modelo y las líneas de código que le corresponden.
 
 Cada presentación es un solo archivo. Se puede guardar y abrir después sin conexión, o imprimir en PDF desde el navegador, con una lámina por página.

@@ -1,6 +1,9 @@
 """construir.py: convierte clases/claseNN.md en una presentación HTML de _extra/presentaciones/.
 
-Uso: python construir.py [claseNN ...]        (sin argumentos, todas)
+Uso: python construir.py [--notas] [claseNN ...]        (sin clases, todas)
+
+Las presentaciones del sitio salen sin las notas de la profesora. Con --notas se escribe una copia que sí las trae en
+con_notas/, una carpeta que Git no guarda.
 
 El código de cada clase se ejecuta en orden, en un mismo espacio de nombres, y su salida se incrusta en la
 lámina. Cada HTML queda completo en un solo archivo y se puede abrir sin conexión. El formato de los .md está descrito en README.md.
@@ -26,6 +29,7 @@ from pygments.lexers import PythonLexer
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
 SALIDA = RAIZ / "_extra" / "presentaciones"
+CON_NOTAS = AQUI / "con_notas"
 MD = MarkdownIt("commonmark", {"html": True}).enable("table")
 AZUL, VINO, DORADO, VERDE, GRIS = "#1C2B4A", "#8B1538", "#A9852B", "#1b7a3c", "#6b7280"
 plt.rcParams.update({"figure.figsize": (6.4, 3.6), "font.family": "sans-serif", "font.size": 11, "axes.spines.top": False,
@@ -34,7 +38,8 @@ plt.rcParams.update({"figure.figsize": (6.4, 3.6), "font.family": "sans-serif", 
 
 
 class Clase:
-    def __init__(self, ruta):
+    def __init__(self, ruta, notas=False):
+        self.notas = notas
         self.ruta, self.formulas, self.trozos = ruta, [], []
         self.espacio = {"AZUL": AZUL, "VINO": VINO, "DORADO": DORADO, "VERDE": VERDE, "GRIS": GRIS}
         self.datos, self.laminas = self.leer()
@@ -141,7 +146,7 @@ class Clase:
             ej = f'<span class="ej">{ops["ejemplo"]}</span>' if "ejemplo" in ops else ""
             h = f'<section class="lamina {tipo}" id="l{k}" aria-label="Lámina {k} de {total}"><header><h2>{MD.renderInline(self.convierte(titulo))}</h2>{ej}</header><div class="cuerpo">{self.cuerpo(cuerpo)}</div>'
             h += f'<footer>{cinta}<span class="num">{k}</span></footer>'
-            if nota:
+            if nota and self.notas:
                 h += f'<aside class="nota">{MD.render(self.convierte(nota))}</aside>'
             secciones.append(h + "</section>")
         t = "\n".join(secciones)
@@ -152,6 +157,7 @@ class Clase:
             sys.exit(r.stderr[-1500:])
         svgs = json.loads(r.stdout)
         t = re.sub(r"@@(\d+)@@", lambda m: re.sub(r"MJX-(\d+)-", lambda q: f"F{m[1]}-", svgs[int(m[1])]), t)
+        boton = '<button data-a="nota" aria-label="Notas de la clase">N</button>' if self.notas else ""
         pagina = f"""<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -165,19 +171,21 @@ class Clase:
 <main id="escena">
 {t}
 </main>
-<nav id="mandos" aria-label="Controles de la presentación"><button data-a="ant" aria-label="Lámina anterior">‹</button><button data-a="ver" aria-label="Ver todas las láminas">▦</button><button data-a="nota" aria-label="Notas de la clase">N</button><button data-a="sig" aria-label="Lámina siguiente">›</button></nav>
+<nav id="mandos" aria-label="Controles de la presentación"><button data-a="ant" aria-label="Lámina anterior">‹</button><button data-a="ver" aria-label="Ver todas las láminas">▦</button>{boton}<button data-a="sig" aria-label="Lámina siguiente">›</button></nav>
 <script>
 {(AQUI / "presentacion.js").read_text(encoding="utf-8")}</script>
 </body>
 </html>
 """
-        SALIDA.mkdir(exist_ok=True)
-        destino = SALIDA / (self.ruta.stem + ".html")
+        carpeta = CON_NOTAS if self.notas else SALIDA
+        carpeta.mkdir(exist_ok=True)
+        destino = carpeta / (self.ruta.stem + ".html")
         destino.write_text(pagina, encoding="utf-8")
         print(f"{destino.name}: {total} láminas, {len(self.formulas)} fórmulas, {len(pagina) // 1024} KB")
 
 
 if __name__ == "__main__":
-    pedidas = sys.argv[1:] or [p.stem for p in sorted((AQUI / "clases").glob("clase*.md"))]
+    notas = "--notas" in sys.argv
+    pedidas = [a for a in sys.argv[1:] if a != "--notas"] or [p.stem for p in sorted((AQUI / "clases").glob("clase*.md"))]
     for c in pedidas:
-        Clase(AQUI / "clases" / f"{c}.md").construye()
+        Clase(AQUI / "clases" / f"{c}.md", notas).construye()

@@ -14,7 +14,13 @@ pip install numpy matplotlib markdown-it-py pygments pulp
 python construir.py clase09
 ```
 
-**Controles.** Flechas o espacio para avanzar, O para ver todas las láminas, N para las notas de la profesora, R para abrir la respuesta de un ejercicio. Al imprimir desde el navegador sale una lámina por página.
+Las presentaciones del sitio salen sin las notas para dictar. Esta orden escribe en `con_notas/` una copia que sí las trae. Git no guarda esa carpeta.
+
+```bash
+python construir.py --notas
+```
+
+**Controles.** Flechas o espacio para avanzar, O para ver todas las láminas, N para las notas de la profesora (solo en la copia con notas), R para abrir la respuesta de un ejercicio. Al imprimir desde el navegador sale una lámina por página.
 
 ## Formato
 

@@ -2,7 +2,7 @@
 import {generador, num, numCorto, avisarAltura, percentil} from "./comun.js";
 import {CASOS, esValida, simularCadena, contarPares, estimarMatriz} from "./cadenas.js";
 import {dibujarGrafo, editorMatriz} from "./grafo.js";
-import {crearFlujograma} from "./flujograma.js";
+import {seguirCodigo} from "./flujograma.js";
 import {graficoLineas} from "./graficos.js";
 
 const $ = (id) => document.getElementById(id);
@@ -17,7 +17,7 @@ const CODIGO = [
   "",
   "P_estimada = conteo / conteo.sum(axis=1, keepdims=True)",
 ];
-const FLUJO = [
+const PASOS = [
   {id: "inicio", tipo: "inicio", texto: "contar_pares(trayectoria, n_estados)", lineas: [0], formula: "Entra una trayectoria X₀, X₁, …, X<sub>L</sub>"},
   {id: "ceros", tipo: "proceso", texto: "conteo ← tabla de ceros, m × m", lineas: [2], formula: "N<sub>ij</sub> = 0 para todo i, j"},
   {id: "ciclo", tipo: "ciclo", texto: "¿quedan pares? (n < largo − 1)", lineas: [3], formula: "n = 0, 1, …, L − 1",
@@ -47,7 +47,7 @@ function recalcular() {
   traza.push({id: "ciclo", conteo: conteo.map((f) => [...f]), n: CORTO, sigue: false});
   traza.push({id: "fin", conteo: conteo.map((f) => [...f]), n: CORTO});
   k = 0;
-  flujo = crearFlujograma($("flujo"), FLUJO, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")});
+  flujo = seguirCodigo(PASOS, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")});
   pintarPaso();
   pintarComparacion(trayectoria);
 }

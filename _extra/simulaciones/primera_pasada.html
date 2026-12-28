@@ -33,7 +33,7 @@
       <button id="reiniciar">Reiniciar</button><button id="atras">Atrás</button><button id="adelante" class="principal">Adelante</button><button id="reproducir">Reproducir</button>
     </div>
     <div class="segmentado" role="group" aria-label="Tamaño del paso">
-      <button id="por-linea" aria-pressed="true">Por paso del flujograma</button>
+      <button id="por-linea" aria-pressed="true">Por línea de código</button>
       <button id="por-periodo" aria-pressed="false">Por período</button>
     </div>
     <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="2"></div>
@@ -41,7 +41,7 @@
     <div class="botones"><button id="otra">Otro viaje</button></div>
   </div>
   <div class="puente" id="puente"></div>
-  <div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-bottom:8px">
+  <div class="fila" style="grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); margin-bottom:8px">
     <div>
       <div class="indicadores">
         <div class="indicador"><div class="nombre">Pasos dados, n</div><div class="cifra" id="i-n"></div><div class="detalle" id="i-n-det"></div></div>
@@ -51,9 +51,8 @@
       <div id="detalle"></div>
       <div class="narracion" id="narracion"></div>
     </div>
-    <div><div id="flujo"></div></div>
+    <div><div id="codigo"></div></div>
   </div>
-  <div id="codigo"></div>
 </div>
 
 <div class="panel" style="margin-bottom:12px">
@@ -79,8 +78,7 @@
     <button id="reiniciar-m">Reiniciar</button><button id="atras-m">Atrás</button><button id="adelante-m" class="principal">Adelante</button><button id="reproducir-m">Reproducir</button>
   </div>
   <div class="puente" id="puente-m"></div>
-  <div class="fila" style="grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); margin-bottom:8px">
-    <div><div id="flujo-m"></div></div>
+  <div class="fila" style="grid-template-columns: minmax(0, 1fr); margin-bottom:8px">
     <div><div style="overflow-x:auto"><div id="sistema"></div></div><div class="narracion" id="narracion-m"></div></div>
   </div>
   <div id="codigo-m"></div>

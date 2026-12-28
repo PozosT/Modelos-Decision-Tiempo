@@ -2,14 +2,14 @@
 import {generador, num, numCorto, avisarAltura} from "./comun.js";
 import {CASOS, esValida, validar, distribuciones, simularCadena, estacionaria, clasificar} from "./cadenas.js";
 import {dibujarGrafo, editorMatriz, COLORES_CLASE} from "./grafo.js";
-import {crearFlujograma} from "./flujograma.js";
+import {seguirCodigo} from "./flujograma.js";
 import {graficoLineas} from "./graficos.js";
 
 const $ = (id) => document.getElementById(id);
 const enc = (t) => `<span class="fase">${t}</span>`;
 
 // ----------------------------------------------------------------------
-// La función del cuaderno, como código y como flujograma
+// La función del cuaderno, como código y como lista de pasos
 // ----------------------------------------------------------------------
 const CODIGO = [
   "def estacionaria(P):",
@@ -21,7 +21,7 @@ const CODIGO = [
   "    b[-1] = 1.0",
   "    return np.linalg.solve(A, b)",
 ];
-const FLUJO = [
+const PASOS = [
   {id: "inicio", tipo: "inicio", texto: "estacionaria(P)", lineas: [0], formula: "Entra la matriz P; sale π* con π*P = π* y π*<sub>0</sub> + … + π*<sub>n−1</sub> = 1"},
   {id: "n", tipo: "proceso", texto: "n ← número de estados", lineas: [2], formula: "n = |𝒮| ecuaciones y n incógnitas"},
   {id: "ciclo", tipo: "ciclo", texto: "¿falta la ecuación de algún estado j?", lineas: [3], formula: "una ecuación por estado, j = 0, 1, …, n − 1",
@@ -192,7 +192,7 @@ function pintarPaso() {
       extra = `${ecuacion(paso.j)}, que pasa a ser la fila ${paso.j} de A`;
       texto = enc(`Estado ${nombres[paso.j]}`) + `Para estar en ${nombres[paso.j]} hay que venir de algún estado i y pasar de i a ${nombres[paso.j]}: ${ecuacion(paso.j)}. ` +
         `Al pasar π${sub(paso.j)} al otro lado queda la fila de A, que es la <b>columna</b> ${nombres[paso.j]} de P con −1 en la diagonal; por eso el código usa la transpuesta <code>P.T</code>.` +
-        (paso.j === 0 ? " En el código, la línea <code>A = P.T - np.eye(n)</code> arma todas las filas de una vez; el flujograma la abre en un ciclo para ver cada ecuación." : "");
+        (paso.j === 0 ? " En el código, la línea <code>A = P.T - np.eye(n)</code> arma todas las filas de una vez; la página las recorre una por una para ver cada ecuación." : "");
       break;
     case "unos":
       extra = `la ecuación de ${ult}, ${ecuacion(n - 1)}, se cambia por ${P.map((_, i) => `π${sub(i)}`).join(" + ")} = 1`;
@@ -255,7 +255,7 @@ function recalcular() {
   pintarGrafo();
   pintarDistribuciones();
   pintarFraccion();
-  flujo = crearFlujograma($("flujo"), FLUJO, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")});
+  flujo = seguirCodigo(PASOS, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")});
   traza = trazaEstacionaria();
   k = 0;
   pintarPaso();
@@ -298,7 +298,7 @@ window.addEventListener("resize", () => {
   if (Math.abs(window.innerWidth - anchoPrevio) < 20 || !valida) return;
   anchoPrevio = window.innerWidth;
   pintarGrafo(); pintarDistribuciones(); pintarFraccion();
-  flujo = crearFlujograma($("flujo"), FLUJO, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")});
+  flujo = seguirCodigo(PASOS, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")});
   pintarPaso();
 });
 if (window.parent === window) $("abrir").style.display = "none";

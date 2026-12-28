@@ -5,7 +5,7 @@ import {ocupacionPolitica, lpDual, visitasDescontadas} from "./lp_mdp.js";
 import {vectorValido} from "./mdp.js";
 import {crearPanel, COLOR_A} from "./panel_mdp_infinito.js";
 import {dibujarGrafo, editorVector} from "./grafo.js";
-import {crearFlujograma} from "./flujograma.js";
+import {seguirCodigo} from "./flujograma.js";
 import {graficoLineas, graficoBarras} from "./graficos.js";
 
 const $ = (id) => document.getElementById(id);
@@ -14,7 +14,7 @@ const VELOCIDADES = [1, 2, 4, 8, 16, 40];
 const GRIS = "#52514e";
 
 // ----------------------------------------------------------------------
-// La función del cuaderno, como código y como flujograma
+// La función del cuaderno, como código y como lista de pasos
 // ----------------------------------------------------------------------
 const CODIGO = [
   "def ocupacion_politica(matrices, gamma, politica, inicial):",
@@ -26,7 +26,7 @@ const CODIGO = [
   "    y = np.linalg.solve((np.eye(n) - gamma * P_pi).T, inicial)",
   "    return y",
 ];
-const FLUJO = [
+const PASOS = [
   {id: "inicio", tipo: "inicio", texto: "ocupacion_politica(matrices, γ, π, c)", lineas: [0], formula: "Entran P(s′ | s, a), γ, la política y la distribución inicial c; sale y(s), las visitas descontadas a cada estado"},
   {id: "n", tipo: "proceso", texto: "n ← número de estados", lineas: [2], formula: "n = |𝒮|"},
   {id: "ppi", tipo: "proceso", texto: "P_pi ← matriz de ceros n × n", lineas: [3], formula: "la matriz de la cadena de la política, todavía vacía"},
@@ -253,7 +253,7 @@ function pintarComparacion() {
 // ----------------------------------------------------------------------
 // Recalcular y controles
 // ----------------------------------------------------------------------
-function armarFlujo() { flujo = crearFlujograma($("flujo"), FLUJO, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")}); }
+function armarFlujo() { flujo = seguirCodigo(PASOS, {codigo: CODIGO, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")}); }
 function resolverYPintar() {
   detener();
   if (!vectorValido(inicial)) {

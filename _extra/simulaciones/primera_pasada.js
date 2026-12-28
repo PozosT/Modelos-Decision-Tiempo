@@ -2,7 +2,7 @@
 import {generador, num, numCorto, avisarAltura, sortear} from "./comun.js";
 import {CASOS, matrizTaller, esValida, validar, estacionaria, clasificar, primeraPasada, probNoLlegar, tiempoHasta} from "./cadenas.js";
 import {dibujarGrafo, editorMatriz, COLORES_CLASE} from "./grafo.js";
-import {crearFlujograma} from "./flujograma.js";
+import {seguirCodigo} from "./flujograma.js";
 import {barraSorteo} from "./dibujos.js";
 import {graficoLineas, graficoBarras} from "./graficos.js";
 
@@ -14,7 +14,7 @@ const AZUL = "#2a78d6", NARANJA = "#eb6834";
 const RELLENO_A = "#f8c9b1", RELLENO = "#eef3fb";
 
 // ----------------------------------------------------------------------
-// Las dos funciones del cuaderno, como código y como flujograma
+// Las dos funciones del cuaderno, como código y como lista de pasos
 // ----------------------------------------------------------------------
 const CODIGO_VIAJE = [
   "def tiempo_hasta(P, inicio, destino):",
@@ -26,7 +26,7 @@ const CODIGO_VIAJE = [
   "        n += 1",
   "    return n",
 ];
-const FLUJO_VIAJE = [
+const PASOS_VIAJE = [
   {id: "inicio", tipo: "inicio", texto: "tiempo_hasta(P, inicio, destino)", lineas: [0], formula: "Entran P, el estado de partida i y el conjunto A; sale una realización de T<sub>A</sub> = min{n ≥ 1 : X<sub>n</sub> ∈ A}"},
   {id: "primer", tipo: "proceso", texto: "x ← sortear el primer paso con la fila de inicio", lineas: [2], formula: "X<sub>1</sub> = el primer j con U &lt; p<sub>i0</sub> + … + p<sub>ij</sub>"},
   {id: "uno", tipo: "proceso", texto: "n ← 1", lineas: [3], formula: "T<sub>A</sub> se cuenta desde n = 1, aunque i esté en A"},
@@ -51,7 +51,7 @@ const CODIGO_M = [
   "        m[i] = 1 + sum(P[i, k] * m[k] for k in fuera)",
   "    return m",
 ];
-const FLUJO_M = [
+const PASOS_M = [
   {id: "inicio", tipo: "inicio", texto: "primera_pasada(P, destino)", lineas: [0], formula: "Entran P y A; sale m<sub>i</sub> = E[T<sub>A</sub> | X<sub>0</sub> = i] para cada estado i"},
   {id: "fuera", tipo: "proceso", texto: "fuera ← los estados que no están en A", lineas: [2, 3], formula: "𝒮 ∖ A, las incógnitas del sistema"},
   {id: "q", tipo: "proceso", texto: "Q ← P sin las filas ni las columnas de A", lineas: [4], formula: "Q<sub>A</sub> = (p<sub>kl</sub>) con k, l ∉ A"},
@@ -377,7 +377,7 @@ function pintarPasoM() {
       extra = `${ecuacion(paso.k)}, que pasa a ser la fila de ${nombres[paso.k]}`;
       texto = enc(`Estado ${nombres[paso.k]}`) + `Desde ${nombres[paso.k]} se da un paso, que cuenta 1, y desde donde caiga falta, en promedio, su propio tiempo: ${ecuacion(paso.k)}. ` +
         (aA.length ? `Los pasos a ${conjunto(aA)} no suman nada más, porque llegar a A termina la cuenta. ` : "") +
-        `Al pasar las incógnitas a la izquierda queda la fila de I − Q.` + (paso.r === 0 ? " En el código, <code>np.eye(len(fuera)) - Q</code> arma todas las filas de una vez; el flujograma la abre en un ciclo para ver cada ecuación." : "");
+        `Al pasar las incógnitas a la izquierda queda la fila de I − Q.` + (paso.r === 0 ? " En el código, <code>np.eye(len(fuera)) - Q</code> arma todas las filas de una vez; la página las recorre una por una para ver cada ecuación." : "");
       break;
     }
     case "resolver":
@@ -466,8 +466,8 @@ function pintarRegreso() {
 // Todo junto
 // ----------------------------------------------------------------------
 function dibujarFlujos() {
-  flujo = crearFlujograma($("flujo"), FLUJO_VIAJE, {codigo: CODIGO_VIAJE, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")});
-  flujoM = crearFlujograma($("flujo-m"), FLUJO_M, {codigo: CODIGO_M, contenedorCodigo: $("codigo-m"), contenedorPuente: $("puente-m")});
+  flujo = seguirCodigo(PASOS_VIAJE, {codigo: CODIGO_VIAJE, contenedorCodigo: $("codigo"), contenedorPuente: $("puente")});
+  flujoM = seguirCodigo(PASOS_M, {codigo: CODIGO_M, contenedorCodigo: $("codigo-m"), contenedorPuente: $("puente-m")});
 }
 function rehacerViaje() { detener(); traza = trazaViaje(); k = 0; pintarViaje(); }
 function recalcular() {

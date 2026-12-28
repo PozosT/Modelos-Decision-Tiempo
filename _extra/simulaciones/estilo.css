@@ -173,7 +173,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 .editor-matriz td.suma.mal { color: #b42318; font-weight: 700; }
 .editor-matriz button.normalizar { font-size: 0.72rem; padding: 2px 6px; }
 .fnodo rect, .fnodo polygon { fill: #f6f7f9; stroke: #8b8f99; stroke-width: 1.2; }
-.fnodo text { font-size: 11px; fill: var(--tinta); font-family: "SF Mono", Menlo, Consolas, monospace; }
+.fnodo text { font-size: 11.5px; fill: var(--tinta); }
+.grafico.flujograma { overflow-x: auto; margin-bottom: 10px; }
+.grafico.flujograma > svg { width: auto; }
 .fnodo.activo rect, .fnodo.activo polygon { fill: var(--resaltado); stroke: var(--tinta); stroke-width: 2.2; }
 .rotulo-flujo { font-size: 10.5px; fill: var(--tinta-2); font-style: italic; }
 .codigo-py { font-size: 0.72rem; }
@@ -184,3 +186,6 @@ button:disabled { opacity: 0.4; cursor: default; }
 .pestanas { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
 .pestanas button[aria-pressed="true"] { background: var(--tinta); color: #ffffff; border-color: var(--tinta); }
 .tabla-traza .muestra { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+/* Diagramas que acompañan un paso: no crecen más de lo que se lee de un vistazo */
+#grafo-paso, #grafo-pol, #plano-paso { max-width: 560px; margin: 0 auto; }

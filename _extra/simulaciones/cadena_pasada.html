@@ -40,7 +40,7 @@
     <button id="reproducir">Reproducir</button>
   </div>
   <div class="segmentado" role="group" aria-label="Tamaño del paso">
-    <button id="por-linea" aria-pressed="true">Por paso del flujograma</button>
+    <button id="por-linea" aria-pressed="true">Por línea de código</button>
     <button id="por-periodo" aria-pressed="false">Por período</button>
   </div>
   <div class="control" style="min-width:150px"><label for="velocidad">Velocidad: <span class="valor" id="velocidad-valor"></span></label><input type="range" id="velocidad" min="0" max="5" step="1" value="2"></div>
@@ -48,21 +48,16 @@
 
 <div class="puente" id="puente"></div>
 
-<div class="fila" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)">
+<div class="fila" style="grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr)">
   <div class="panel">
     <h2>El diagrama</h2>
     <div id="grafo"></div>
     <div id="detalle"></div>
   </div>
   <div class="panel">
-    <h2>El flujograma de la función</h2>
-    <div id="flujo"></div>
+    <h2>El código del cuaderno</h2>
+    <div id="codigo"></div>
   </div>
-</div>
-
-<div class="panel" style="margin-bottom:12px">
-  <h2>El código del cuaderno</h2>
-  <div id="codigo"></div>
 </div>
 
 <div class="fila" style="grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr)">

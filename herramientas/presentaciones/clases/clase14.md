@@ -27,7 +27,6 @@ Una falla en el mes $t$ cuenta $0{,}9^t$. El regulador exige que un transformado
 |---|---|---|---|---|
 | Su decisión (O o M) | | | | M |
 :::
-??? **Minuto 0.** Pida que escriban una política para los cuatro estados. Se retoma en la lámina 29. El modelo es el de la clase 12.
 
 === Fallas si se opera hasta el desgaste alto || ejemplo=Transformador
 :::cols 44 56
@@ -64,7 +63,6 @@ print("Valor descontado:", round(valor, 4))
 print("Meses de falla descontados:", round(fallas, 4))
 ```
 :::
-??? Se suman 200 meses porque $0{,}9^{200}$ es despreciable. Pregunta: ¿por qué una falla dentro de un año pesa menos que una de este mes?
 
 === Una bicicleta que se usa o se repara || ejemplo=●○○ Bicicleta
 ![La bicicleta con sus estados buena y mala, las transiciones de usar y reparar y la tabla de retornos](../../../diagramas/c05_bicicleta.svg)
@@ -72,7 +70,6 @@ print("Meses de falla descontados:", round(fallas, 4))
 Una tienda alquila una bicicleta y decide cada semana qué hacer con ella, sin fecha final. Si está buena, usarla deja 22 mil pesos y la semana siguiente amanece mala con probabilidad 0,5. Si está mala, usarla deja mil pesos y sigue mala. Repararla cuesta 8 mil, toma la semana completa y la deja buena.
 
 Mil pesos de la próxima semana valen 500 de hoy, $\gamma=0{,}5$. ¿Conviene reparar la bicicleta mala?
-??? **Minuto 7.** Pida una respuesta con la mano levantada. Es el ejemplo de la clase 13, con el mismo descuento.
 
 === El modelo de la bicicleta || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
 :::cols 44 56
@@ -112,7 +109,6 @@ for s in range(2):
                   "| pasa a", P_bici[a][s])
 ```
 :::
-??? Hay tres pares y no cuatro, porque reparar la buena no es factible. Error frecuente: poner 0 en esa casilla.
 
 === Visitas descontadas de la bicicleta || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 50 50
@@ -147,7 +143,6 @@ print("Suma:", round(visitas.sum(), 4))
 :::
 
 La suma de todas las visitas es $1+0{,}5+0{,}25+\cdots=1/(1-0{,}5)=2$, porque en cada semana la bicicleta está en algún estado.
-??? **Minuto 13.** Haga en el tablero la fila $t=2$ y la segunda línea de la salida, $1+0{,}5\cdot 0{,}5=1{,}25$.
 
 === El balance de las visitas || paso=7 || ejemplo=●○○ Bicicleta
 ![Las visitas a cada estado son lo que empieza ahí más lo que llega por las flechas](../../../diagramas/c07_dual.svg)
@@ -157,7 +152,6 @@ Las visitas se obtienen también sin sumar semana por semana. {c} En cada estado
 $$x(B,\text{usar})=1+0{,}25\,x(B,\text{usar})+0{,}5\,x(M,\text{reparar}),\qquad x(M,\text{reparar})=0{,}25\,x(B,\text{usar})$$
 
 Al reemplazar la segunda en la primera, $x(B,\text{usar})\,(1-0{,}25-0{,}125)=1$. De ahí $x(B,\text{usar})=1{,}6$ y $x(M,\text{reparar})=0{,}4$, los números a los que llegó el ciclo.
-??? Error frecuente: olvidar el descuento y escribir 0,5 en lugar de $0{,}5\cdot 0{,}5=0{,}25$ en la flecha de B a M.
 
 === El programa de las visitas en PuLP || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 42 58
@@ -191,7 +185,6 @@ for nombre, fila in bici.constraints.items():
     print(nombre, ":", fila)
 ```
 :::
-??? Los números 1 y 0 del inicio son $c=(1;\ 0)$, la distribución del estado inicial. `PuLP` pasa las variables a la izquierda por su cuenta. **Minuto 20.**
 
 === Visitas óptimas y política de la bicicleta || paso=7,8 || ejemplo=●○○ Bicicleta
 :::cols 44 56
@@ -218,7 +211,6 @@ prob_reparar = x_Mr.value() / visitas_M      #@e
 print("P(reparar | M) =", round(prob_reparar, 4))
 ```
 :::
-??? Pregunta: ¿qué significa $x(M,\text{us})=0$? Que con la política óptima nunca se usa la bicicleta mala.
 
 === El programa de los valores y su dual || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 50 50
@@ -251,7 +243,6 @@ for nombre, fila in primal.constraints.items():
 
 Los dos programas dan 32. El atributo `pi`, el precio dual de cada restricción, es la variable $x$ que le corresponde.
 :::
-??? **Minuto 28.** La primera fila es $V(B)\ge 22+0{,}5\,[0{,}5V(B)+0{,}5V(M)]$ con las variables a la izquierda. La primera columna da $0{,}75\,x(B,\text{us})-0{,}5\,x(M,\text{rep})=1$.
 
 === Un tope a las reparaciones || paso=7,8 || ejemplo=●○○ Bicicleta
 :::cols 46 54
@@ -280,7 +271,6 @@ prob_reparar = x_Mr.value() / visitas_M      #@e
 print("P(reparar | M) =", round(prob_reparar, 4))
 ```
 :::
-??? Las dos cuentas del final salen de las restricciones primales de «usar», con igualdad. El programa ya existía. `bici += ...` le agrega una fila y `solve` lo resuelve otra vez.
 
 === La ferretería: estados y decisiones || paso=1,2,3,6 || ejemplo=●●○ Ferretería
 :::cols 50 50
@@ -310,7 +300,6 @@ print("Pares de estado y decisión:", pares)
 :::
 
 Respecto a la bicicleta hay una dificultad nueva. El programa tendrá diez variables, a cada inventario se llega desde varios pares, y las llegadas se suman con ciclos.
-??? **Minuto 36.** Pregunta: ¿por qué son diez pares? $4+3+2+1=10$.
 
 === Retornos de la ferretería || paso=4 || ejemplo=●●○ Ferretería
 :::cols 44 56
@@ -372,7 +361,6 @@ print("Pedir 1:")
 print(P_fer[1])
 ```
 :::
-??? La fila $s=3$ de «pedir 1» queda en cero porque no hay espacio. La variable de ese par no se crea.
 
 === Visitas de una regla de pedido, a mano || paso=7 || ejemplo=●●○ Ferretería
 :::cols 54 46
@@ -406,7 +394,6 @@ print("Suma:", round(x0 + x1 + x2 + x3, 4))
 
 El determinante es $0{,}1$ y resultan $x_0=24{,}34$ y $x_1=12{,}08$. Las cuatro suman $40=4/(1-0{,}9)$, 10 por cada tienda.
 :::
-??? **Minuto 46.** Las probabilidades son las filas de $y=1$, 2 y 3 unidades después de pedir: $(0{,}7;0{,}3;0;0)$, $(0{,}2;0{,}5;0{,}3;0)$ y $(0;0{,}2;0{,}5;0{,}3)$. A mano, $x_0=(1{,}3986\cdot 0{,}73+0{,}63\cdot 2{,}2430)/0{,}1$.
 
 === El programa dual en una función || paso=7 || ejemplo=●●○ Ferretería
 :::cols 38 62
@@ -444,7 +431,6 @@ def crear_dual(P, r, gamma, c):
     return dual, x
 ```
 :::
-??? El `if s == s2` deja solo los pares del estado que se está balanceando. Error frecuente: crear las casillas con `np.nan`, y el programa falla al resolver.
 
 === Las ecuaciones que arma la función || paso=7 || ejemplo=●●○ Ferretería
 :::cols 48 52
@@ -472,7 +458,6 @@ for v in fila.keys():
     print("  ", v, round(fila[v], 2))
 ```
 :::
-??? **Minuto 54.** Pida la ecuación del inventario 2 a una mitad del salón. Llegan a 2 los pares con $y=2$, con 0,3, y con $y=3$, con 0,5.
 
 === Visitas óptimas de la ferretería || paso=7,8 || ejemplo=●●○ Ferretería
 :::cols 44 56
@@ -507,7 +492,6 @@ print("Pedido con 0, 1, 2 y 3:",
       np.argmax(X, axis=1))                  #@e
 ```
 :::
-??? `leer` pasa las variables a una tabla con la forma de `r_fer`. Las casillas de pares que no existen quedan en 0.
 
 === Visitas de una política fija || paso=7,8 || ejemplo=●●○ Ferretería
 :::cols 44 56
@@ -545,7 +529,6 @@ for politica in [[1, 0, 0, 0], [3, 0, 0, 0]]:
     print("   costo descontado", round(costo, 4))
 ```
 :::
-??? `0.1 * y` es $(1-\gamma)\,y$, que suma uno. La función `ocupacion` se usa otra vez con el transformador.
 
 === Ejercicio: una tienda que abre vacía || paso=7,8 || ejemplo=●●○ Ferretería
 :::cols 50 50
@@ -577,7 +560,6 @@ print("Costo:", round(costo, 4))
 
 </details>
 :::
-??? **Minuto 60.** Cinco minutos en parejas. La respuesta se abre con la tecla R o con un clic.
 
 === El modelo del transformador || paso=1,2,3,4,5,6 || ejemplo=●●● Transformador
 :::cols 44 56
@@ -615,7 +597,6 @@ print("Pares factibles:", np.sum(~np.isnan(r_tra)))
 print("P(falla | leve, operar) =", P_tra[O][1, 3])
 ```
 :::
-??? **Minuto 66.** Son siete pares, porque un transformador fallado no puede operar. Sin tope, $c$ no cambia la política óptima. Con tope sí puede cambiarla.
 
 === Valor y fallas de las ocho políticas || paso=8 || ejemplo=●●● Transformador
 :::cols 46 54
@@ -654,7 +635,6 @@ for a0 in range(2):
 :::
 
 Sin el tope, la mejor es A, que vale 79,4921 y no cumple. Entre las que cumplen, la mejor es B, con 78,6441. Las cuatro que empiezan con M nunca operan, valen −40 y quedan fuera de la gráfica.
-??? **Minuto 70.** Son ocho porque hay dos decisiones en tres estados. (O, M, O, M) y (O, M, M, M) valen lo mismo: con mantenimiento en 1 nunca se llega a 2.
 
 === Visitas de la política A, a mano || paso=7 || ejemplo=●●● Transformador
 :::cols 52 48
@@ -685,7 +665,6 @@ print("y_A =", np.round(y_A, 4))
 print("Valor:", round(v_A, 4))
 ```
 :::
-??? $y(2)+y(3)=0{,}36\,y(1)=0{,}1409\,y(0)$, y al multiplicar por 0,9 da $0{,}126783\,y(0)$. El 0,2299 es la cifra que dio el ciclo de la lámina 3.
 
 === Visitas de la política B, a mano || paso=7 || ejemplo=●●● Transformador
 :::cols 52 48
@@ -714,7 +693,6 @@ print("Valor:", round(v_B, 4))
 
 B cumple, pero vale 0,848 menos que A y deja sin usar los 0,1 meses de falla que permite el regulador.
 :::
-??? Pregunta: ¿por qué B tiene más visitas al estado 0? Porque el transformador vuelve a nuevo más seguido.
 
 === Mezcla de las dos políticas || paso=7,8 || ejemplo=●●● Transformador
 :::cols 50 50
@@ -743,7 +721,6 @@ print("x(1, O) =", round(operar, 4),
 
 La mezcla corresponde a una política que en el estado 1 unas veces opera y otras hace mantenimiento. Falta comprobar que ninguna otra política que cumpla el tope vale más, y eso lo hace el programa lineal.
 :::
-??? En general, con $K$ restricciones adicionales basta sortear en a lo sumo $K$ estados (Altman, 1999).
 
 === El tope como una restricción más || paso=7,8 || ejemplo=●●● Transformador
 :::cols 44 56
@@ -775,7 +752,6 @@ print(np.round(X_lim, 4))
 print("Meses de falla:", round(X_lim[3, M], 4))
 ```
 :::
-??? **Minuto 78.** La ecuación de Bellman decide en cada estado por separado y no puede revisar un tope que suma visitas de toda la trayectoria. Otros topes se escriben igual. Si el límite fuera al gasto en mantenimiento, la línea sería una suma de $4\,x(s,\text M)$ con `lpSum`.
 
 === Política aleatorizada del transformador || paso=8 || ejemplo=●●● Transformador
 :::cols 44 56
@@ -807,7 +783,6 @@ for s in range(4):
           f"{politica[s, O]:8.4f}{politica[s, M]:8.4f}")
 ```
 :::
-??? En la práctica, la empresa sortea cada mes. Con una flota grande, hace mantenimiento al 43,7 % de los transformadores con desgaste leve.
 
 === Lo que cuesta el tope || paso=8 || ejemplo=●●● Transformador
 :::cols 46 54
@@ -841,7 +816,6 @@ for D in [0, 0.05, 0.1, 0.2, 0.2299, 0.3]:
 :::
 
 El precio dual del tope, 3,6893, es la pendiente de la recta, $0{,}8480/0{,}22985$. Permitir una décima más de mes de falla vale 0,369 millones, y el regulador puede leer en la tabla cuánto le cuesta a la empresa cada tope.
-??? **Minuto 84.** `changeRHS` cambia el lado derecho de una restricción que ya existe.
 
 === Simulación y respuesta al problema inicial || paso=8 || ejemplo=●●● Transformador
 :::cols 42 58
@@ -880,7 +854,6 @@ print("Fallas medias:", round(fallas.mean(), 4),
       "| error estándar", round(fallas.std() / N**0.5, 4))
 ```
 :::
-??? El tope se cumple en promedio. Un transformador particular puede fallar más o menos. Con 100 meses basta, porque $0{,}9^{100}=0{,}00003$.
 
 === Del balance a la política en los tres ejemplos || paso=1,2,3,4,5,6,7,8
 | | | Bicicleta | Ferretería | Transformador |

@@ -26,7 +26,6 @@ La publicidad cuesta lo mismo en los dos estados. ¿La haría cuando las ventas 
 |---|---|---|
 | Su decisión | | |
 :::
-??? **Minuto 0.** Cada estudiante escribe una de las cuatro políticas y la razón. Se retoma en la lámina 29.
 
 === Valor de no hacer publicidad nunca || ejemplo=Cafetería
 :::cols 46 54
@@ -62,7 +61,6 @@ for t in range(300):
 print("Total:", round(total, 3))
 ```
 :::
-??? **Minuto 4.** Pregunta: ¿cuánto valdría la suma sin descuento? Crece sin límite.
 
 === Los elementos de un modelo sin última época y su lugar en el código
 | | Elemento | Pregunta que responde | En Python |
@@ -84,7 +82,6 @@ En toda la clase, el número en círculo que acompaña una línea de código ind
 Una tienda alquila una bicicleta y al empezar cada semana mira si está buena (B) o mala (M). Si está buena, usarla deja 22 mil pesos; si está mala, deja mil. La buena que se usa amanece mala la semana siguiente con probabilidad 0,5. La mala que se usa sigue mala.
 
 La bicicleta mala también se puede reparar. Cuesta 8 mil pesos, toma la semana completa y la deja buena. La tienda no tiene fecha de cierre y descuenta el futuro con $\gamma=0{,}5$ por semana. ¿Conviene reparar la bicicleta mala o seguir usándola?
-??? **Minuto 9.** El descuento de 0,5 se escoge para que las cuentas salgan a mano. Pida una respuesta antes de seguir.
 
 === El factor de descuento en una suma sin fin || paso=6 || ejemplo=●○○ Bicicleta
 ![Un retorno de 22 en cada semana vale hoy 22, 11, 5,5 y así sucesivamente; la suma es 44](../../../diagramas/c06_descuento.svg)
@@ -199,7 +196,6 @@ print("Mala: usar", usar, "| reparar", reparar)
 print("V2 =", V2)
 ```
 :::
-??? **Minuto 20.** Pida la iteración 3 en B antes de seguir: $22+0{,}5\,(0{,}5\cdot 27{,}75+0{,}5\cdot 3)=29{,}6875$.
 
 === Las iteraciones escritas con un ciclo || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 38 62
@@ -232,7 +228,6 @@ for k in range(1, 9):
           f"{decision:12s} {cambio:8.4f}")
 ```
 :::
-??? Error frecuente: escribir en `V` dentro del ciclo de estados. El segundo estado usaría un valor ya corregido y las cuentas a mano dejarían de coincidir. `decision` queda con la del último estado recorrido, que es M.
 
 === Punto fijo y política de la bicicleta || paso=7,8 || ejemplo=●○○ Bicicleta
 ![La iteración de valor en el plano de los valores: cada paso reduce al menos a la mitad la distancia a V*](../../../diagramas/c06_iteracion_valor.svg)
@@ -241,7 +236,6 @@ for k in range(1, 9):
 $$22+0{,}5\,(0{,}5\cdot 32+0{,}5\cdot 8)=32\qquad \max\{1+0{,}5\cdot 8,\ -8+0{,}5\cdot 32\}=\max\{5,\ 8\}=8$$
 
 {8} $V^*$ es el valor óptimo de cada estado. La política óptima repara siempre la bicicleta mala, porque reparar vale 8 y usarla vale 5.
-??? Teorema de Banach en una frase: como cada iteración multiplica la distancia por $\gamma$ o por menos, hay un solo punto fijo y se llega a él desde cualquier $V_0$. **Minuto 28.**
 
 === La cafetería: del enunciado al modelo || paso=1,2,3,4,5,6 || ejemplo=●●○ Cafetería
 | | Frase del enunciado | Elemento del modelo |
@@ -348,7 +342,6 @@ for a in range(2):
     print("Q( A,", opciones[a], ") =", round(q, 4))
 ```
 :::
-??? Pida que señalen $r$, $\gamma$, la suma y $V$ en la función. **Minuto 40.**
 
 === Iteración 1 de la cafetería || paso=7 || ejemplo=●●○ Cafetería
 :::cols 44 56
@@ -413,7 +406,6 @@ V3 = una_iteracion(V2)
 :::
 
 En la iteración 3 la publicidad gana por primera vez con ventas bajas. La diferencia entre A y B ya es de 6,8 millones, y subir de 0,2 a 0,7 la probabilidad de llegar a A compensa los 3 millones que cuesta.
-??? La cuenta de la comparación en B: la publicidad agrega $0{,}9\cdot 0{,}5\cdot(V(A)-V(B))=0{,}45\cdot 6{,}8=3{,}06$, que supera a 3. En A agrega $0{,}27\cdot 6{,}8=1{,}84$.
 
 === Iteración de valor: del algoritmo a la función || paso=7
 :::cols 38 62
@@ -456,7 +448,6 @@ def iteracion_valor(P, r, gamma, epsilon):
     return V, politica, historia
 ```
 :::
-??? `cambio = np.inf` obliga a entrar al ciclo la primera vez. `historia[k]` guarda $V_k$ para revisar las cuentas a mano. **Minuto 52.**
 
 === Regla de parada con tolerancia de 0,01 || paso=7 || ejemplo=●●○ Cafetería
 :::cols 44 56
@@ -488,7 +479,6 @@ for s in range(2):
           opciones[pol_cafe[s]])
 ```
 :::
-??? Error frecuente: parar cuando el cambio es menor que 0,01. En ese momento el error todavía puede ser de 0,09. El valor exacto es (53,5780; 46,2385) (lámina 29).
 
 === Convergencia de los valores y política óptima || paso=7,8 || ejemplo=●●○ Cafetería
 :::cols 54 46
@@ -557,7 +547,6 @@ Al terminar, N sigue por encima de P con ventas bajas.
 
 </details>
 :::
-??? **Minuto 62.** Cinco minutos en parejas. El umbral de decisión en B es $0{,}45\,(V(A)-V(B))$ contra 4. Con (N, N) la diferencia es 7,8125 y da 3,52.
 
 === Un transformador que se desgasta || ejemplo=●●● Transformador
 :::cols 54 46
@@ -579,7 +568,6 @@ Si falla, hay que repararlo. La reparación cuesta 15 millones, toma el mes y ta
 :::
 
 Las dificultades nuevas son tener cuatro estados y un estado, el de falla, en el que solo hay una decisión posible.
-??? **Minuto 68.** Pida la respuesta para los tres estados: operar o hacer mantenimiento.
 
 === El transformador: del enunciado al modelo || paso=1,2,3,4,5,6 || ejemplo=●●● Transformador
 | | Frase del enunciado | Elemento del modelo |
@@ -671,7 +659,6 @@ En la iteración 1 cada decisión vale su retorno, y $V_1=(10;\ 8;\ 5;\ {-}15)$.
 El mantenimiento vale lo mismo en los estados 0, 1 y 2, porque cuesta igual y siempre lleva al estado nuevo. Lo que cambia de un estado a otro es el valor de operar, que baja con el desgaste.
 
 Con desgaste alto, operar deja 5 millones hoy, pero la mitad de las veces lleva a una reparación de 15. Desde la segunda iteración se prefiere el mantenimiento.
-??? **Minuto 76.** Haga la fila 2 en el tablero y deje la fila 1 al curso.
 
 === Las mismas iteraciones con la función || paso=7,8 || ejemplo=●●● Transformador
 :::cols 40 60
@@ -731,7 +718,6 @@ eje.set_xlabel("Factor de descuento"); eje.set_ylabel("Iteraciones"); eje.set_ti
 
 {7} Cada iteración multiplica el error por $\gamma$ en el peor caso. Con $\gamma$ cercano a 1 el error baja despacio y se necesitan más de mil iteraciones.
 :::
-??? **Minuto 82.** Pregunta: ¿qué cambia si $\varepsilon$ baja a 0,001? Con $\gamma=0{,}9$ se agregan unas 22 iteraciones, porque $0{,}9^{22}\approx 0{,}1$.
 
 === Las cuatro políticas de la cafetería || paso=8 || ejemplo=Cafetería
 :::cols 46 54
@@ -764,7 +750,6 @@ for en_altas in range(2):
 
 Con ventas altas ya hay una probabilidad de 0,6 de seguir así, y la publicidad agrega 0,3. Con ventas bajas agrega 0,5.
 :::
-??? **Minuto 86.** Pida que levanten la mano según la política que escribieron. Compare el valor de la suya con 53,578.
 
 === Del enunciado a la solución en los tres ejemplos || paso=1,2,3,4,5,6,7,8
 | | | Bicicleta | Cafetería | Transformador |

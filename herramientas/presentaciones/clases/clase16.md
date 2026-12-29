@@ -26,7 +26,6 @@ Un empleado propone una regla fácil de recordar, «al abrir, llenar siempre la 
 | Pedido del empleado | 3 | 2 | 1 | 0 |
 | Su pedido | | | | |
 :::
-??? **Minuto 0.** Pida que llenen la última fila y la guarden. Se compara en la lámina 16 y se retoma en la 30.
 
 === Costo de llenar siempre la bodega || ejemplo=Ferretería
 :::cols 48 52
@@ -59,7 +58,6 @@ print("V(0) =", round(V3 - 3, 2))
 Una tienda alquila una bicicleta. Al empezar cada semana mira si está buena o mala y decide qué hacer. Usar la buena deja 22 mil pesos, y la semana siguiente amanece buena o mala con probabilidad 0,5. Usar la mala deja mil pesos y sigue mala. Repararla cuesta 8 mil, toma la semana completa y la deja buena.
 
 El negocio no tiene fecha final, y el dinero de la semana siguiente vale la mitad del de hoy. Hoy la tienda usa siempre la bicicleta, esté como esté. ¿Se puede mejorar esa regla?
-??? **Minuto 6.** Pida una respuesta rápida a mano alzada. Es el ejemplo de la clase 11 y aquí se desarrolla completo otra vez.
 
 === Modelo de la bicicleta en Python || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
 :::cols 46 54
@@ -123,7 +121,6 @@ V_base = evaluar_politica(P, r, gamma, base)
 print("V de usar siempre:", V_base)
 ```
 :::
-??? **Minuto 12.** Deje un minuto para despejar $V(B)$: $0{,}75\,V(B)=22{,}5$. Esta función se usa sin cambios en los tres ejemplos.
 
 === Rollout: probar hoy cada decisión y seguir la política base || paso=7 || ejemplo=●○○ Bicicleta
 ![El rollout prueba cada decisión hoy y supone que desde la semana siguiente se sigue la política base](../../../diagramas/c08_rollout.svg)
@@ -133,7 +130,6 @@ $$Q^{\pi_b}(s,a)=r(s,a)+\gamma\sum_{s'}P(s'\mid s,a)\,V^{\pi_b}(s')$$
 El *rollout* escoge en cada estado la decisión con el mayor $Q^{\pi_b}$. La política que resulta nunca es peor que la base cuando $Q^{\pi_b}$ se calcula de forma exacta.
 
 La política base nunca repara. Aun así, sus valores muestran que una bicicleta buena vale 30 y una mala vale 2, y esa diferencia paga la reparación.
-??? **Minuto 16.** Es una iteración de la política de la clase 12 y también una ventana de una época con $\hat g=V^{\pi_b}$, como en la clase 15.
 
 === Comparar las decisiones en Python || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 38 62
@@ -175,7 +171,6 @@ $$\hat Q(s,a)=\frac1M\sum_{m=1}^{M}\ \sum_{k=0}^{H-1}\gamma^k\,r_k^{(m)}$$
 En un problema grande no se puede calcular $V^{\pi_b}$ en todos los estados, pero sí se puede simular la política base desde el estado de hoy. Se promedian los retornos de $M$ trayectorias de $H$ épocas, aquí $M=4$ y $H=3$.
 
 Usar siempre da $1+0{,}5+0{,}25=1{,}75$, sin azar. Se decide reparar, igual que con los valores exactos 7 y 2.
-??? La letra $M$ cuenta trayectorias en la fórmula y es la bicicleta mala en el dibujo. La estimación 5,875 queda por debajo de 7 porque no cuenta lo que pasa después de la tercera semana.
 
 === Simulación de la política base en Python || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 40 60
@@ -213,7 +208,6 @@ for H in [3, 10]:
               round(suma / 4000, 3))                  #@d
 ```
 :::
-??? **Minuto 26.** Error frecuente: dejar la decisión de prueba en todas las semanas. Eso evaluaría «reparar siempre», que ni siquiera es factible con la bicicleta buena.
 
 === La ferretería: del enunciado al modelo || paso=1,2,3,4,5,6 || ejemplo=●●○ Ferretería
 | | Frase del enunciado | Elemento del modelo |
@@ -228,7 +222,6 @@ for H in [3, 10]:
 $L(y)$ es el costo medio de lo que sobra y de lo que falta cuando se empieza el día con $y=s+a$ unidades.
 
 Frente a la bicicleta, el *rollout* se hace ahora en los cuatro estados y con hasta cuatro decisiones en cada uno.
-??? **Minuto 31.** Es el modelo de la clase 12. Muestre primero la columna de frases y pida el elemento.
 
 === Retornos de la ferretería || paso=2,3,4 || ejemplo=●●○ Ferretería
 :::cols 46 54
@@ -309,7 +302,6 @@ print("V de llenar siempre:", np.round(V_base, 2))
 | 3 | −5,1 | $0{,}9\,[0{,}2\cdot(-31{,}1)+0{,}5\cdot(-30{,}1)+0{,}3\cdot(-29{,}1)]=-27$ | −32,1 |
 
 El *rollout* pide 1 unidad. Pasar de 1 a 3 unidades mejora el futuro en 1,62, pero hoy cuesta 3 más.
-??? **Minuto 42.** Deje que cada fila del salón calcule un pedido. El último renglón sirve para comprobar la cuenta, porque pedir 3 es lo que haría la política base y su valor es el mismo −32,1 de la lámina 3.
 
 === Rollout con 1, 2 y 3 unidades || paso=7 || ejemplo=●●○ Ferretería
 :::cols 48 52
@@ -380,7 +372,6 @@ print("Rollout:", pol_ro, np.round(V_ro, 2))      #@8
 print("Óptima: ", pol_opt, np.round(V_opt, 2))    #@8
 ```
 :::
-??? **Minuto 50.** Compare con la fila «Su pedido» de la lámina 2. Pregunta: ¿por qué la mejora total, 13,8, es mucho mayor que 1,38? Porque la decisión nueva se aplica todos los días y no solo hoy.
 
 === Ejercicio: otra regla para la ferretería || paso=7,8 || ejemplo=●●○ Ferretería
 :::cols 46 54
@@ -412,7 +403,6 @@ El *rollout* mejora la base, pero no llega a la óptima. Si la política nueva s
 
 </details>
 :::
-??? **Minuto 54.** Seis minutos en parejas. $-3{,}1+0{,}9\,[0{,}2\,(-25{,}22)+0{,}5\,(-23{,}27)+0{,}3\,(-22{,}07)]=-24{,}07$.
 
 === Dos productos que comparten el flete || ejemplo=●●● Dos productos
 :::cols 54 46
@@ -432,7 +422,6 @@ Hoy se abre sin taladros y con una pulidora. ¿Cuánto pediría usted de cada pr
 
 La dificultad nueva es que el número de estados y de decisiones crece rápido con los productos. Con dos productos hay 16 estados, y con diez habría más de un millón. Por eso el valor de la política base se estima con simulación.
 :::
-??? **Minuto 61.** La regla paga el flete por un solo producto y probablemente tenga que pagarlo otra vez al día siguiente por el otro.
 
 === Dos productos: elementos del modelo || paso=1,2,3,4,5,6 || ejemplo=●●● Dos productos
 | | Elemento | Escritura | En $(0,1)$ si se pide $(2,1)$ |
@@ -549,7 +538,6 @@ for a in [(3, 0), (2, 1), (0, 0)]:
     print("Q exacto de pedir", a, "=", round(Q_b[1, k], 2))
 ```
 :::
-??? **Minuto 68.** Pida que comparen con el pedido que escribieron en la lámina 18. El *rollout* recupera el 84 % de la distancia entre la base y la óptima, $(60{,}46-54{,}10)/(60{,}46-52{,}92)$.
 
 === Dos trayectorias a mano para el pedido (3, 0) || paso=7 || ejemplo=●●● Dos productos
 Se abre con $(0,1)$. El día 1 se pide $(3,0)$ y el día 2 se sigue la política base. Las demandas ya están sorteadas.
@@ -568,7 +556,6 @@ Se abre con $(0,1)$. El día 1 se pide $(3,0)$ y el día 2 se sigue la política
 $$\hat Q\big((0,1),(3,0)\big)=\frac{-9-17{,}1}{2}=-13{,}05$$
 
 Los costos se suman en el orden pedido, flete y sobrantes. En estas dos trayectorias no se pierden ventas.
-??? **Minuto 72.** Haga la trayectoria 1 en el tablero y deje la 2 a los estudiantes. En la trayectoria 2 se vuelve a pagar el flete el segundo día.
 
 === Tres decisiones con las mismas demandas || paso=7 || ejemplo=●●● Dos productos
 | Decisión | Trayectoria | Costo día 1 | Inventario día 2 | Pedido base | Costo día 2 | Retorno | Promedio $\hat Q$ |
@@ -640,7 +627,6 @@ En el dibujo se piden 1 o 2 unidades de un producto que cuesta 2 y se vende a 5.
 Si cada decisión recibe sus propias demandas, una puede tener un buen día y la otra uno malo, y la diferencia varía mucho. Con **números aleatorios comunes** las dos decisiones enfrentan las mismas demandas.
 
 Las diferencias −2, −2 y 3 tienen media $-\frac13$ y varianza $\frac{4+4+9}{3}-\frac19=5{,}56$. Con las 9 parejas independientes la varianza es 22,22. Con números comunes se necesita la cuarta parte de las trayectorias para la misma precisión.
-??? **Minuto 79.** Pregunta: ¿se usaron números comunes en la lámina 24? Sí, las tres decisiones recibieron las mismas dos trayectorias de demanda.
 
 === Efecto de los números comunes en los dos productos || paso=7 || ejemplo=●●● Dos productos
 :::cols 42 58
@@ -679,7 +665,6 @@ print("Independientes: media",
       "varianza", round(np.var(independientes), 1))
 ```
 :::
-??? El 1,71 sale de los valores exactos del *rollout*, $-63{,}15-(-64{,}86)$. La media simulada no coincide porque la muestra es finita y porque la trayectoria se corta a los 30 días.
 
 === Rollout por simulación: del algoritmo a la función || paso=7 || ejemplo=●●● Dos productos
 :::cols 40 60
@@ -764,7 +749,6 @@ Cada punto de la gráfica promedia cinco repeticiones. Con 5 trayectorias indepe
 
 Con 5, 20 y 100 trayectorias, los números comunes dan una política mejor.
 :::
-??? **Minuto 86.** El código muestra una sola repetición y la gráfica promedia cinco. La garantía de no empeorar la base es para el *rollout* exacto.
 
 === Del enunciado a la solución con rollout || paso=1,2,3,4,5,6,7,8
 | | | Bicicleta | Ferretería | Dos productos |

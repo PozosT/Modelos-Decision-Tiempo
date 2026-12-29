@@ -29,7 +29,6 @@ El negocio no tiene fecha de cierre. Un millón del próximo mes vale hoy 0,9 mi
 
 Hoy este problema se escribe como un programa lineal y se resuelve sin iterar.
 :::
-??? **Minuto 0.** Un minuto para escribir la respuesta. Se compara en la lámina 18. El enunciado es el de las clases 11 y 12.
 
 === El modelo de la cafetería || paso=1,2,3,4,5,6 || ejemplo=Cafetería
 :::cols 44 56
@@ -70,7 +69,6 @@ print("Sin publicidad:", P_cafe[0].tolist())
 print("Con publicidad:", np.round(P_cafe[1], 2).tolist())
 ```
 :::
-??? `P_a[:, 0]` es la columna de A completa. `P_cafe[a][s, s2]` es la probabilidad de pasar de `s` a `s2` cuando se toma la decisión `a`. La posición 0 es A y la 1 es B.
 
 === La ecuación de Bellman de la cafetería || paso=7 || ejemplo=Cafetería
 El **valor óptimo** $V^*(s)$ es la mayor utilidad descontada que se puede esperar si hoy se está en $s$. Cada decisión vale el retorno de este mes más $\gamma$ por el valor promedio del mes siguiente, y $V^*(s)$ es el mayor de esos números:
@@ -85,7 +83,6 @@ Las incógnitas están a los dos lados y dentro de un máximo. La **iteración d
 | $k=2$ | $8+0{,}9\cdot 6=13{,}4$ | $5+0{,}9\cdot 7{,}5=11{,}75$ | $3+0{,}9\cdot 4=6{,}6$ | $0{,}9\cdot 6{,}5=5{,}85$ | $(13{,}4;\ 6{,}6)$ |
 
 ¿Cuántas iteraciones cree usted que faltan para quedar a menos de 0,005 millones de $V^*$? Escriba una cifra.
-??? **Minuto 6.** Haga en el tablero la casilla de A sin publicidad en $k=2$: $0{,}6\cdot 8+0{,}4\cdot 3=6$.
 
 === Iteraciones que necesita la iteración de valor || paso=7 || ejemplo=Cafetería
 :::cols 40 60
@@ -117,7 +114,6 @@ V_iteracion = V
 print("k =", k, "| V =", np.round(V_iteracion, 4))
 ```
 :::
-??? `P_cafe[0][s] @ V` multiplica la fila del estado `s` por el vector `V` y suma. Las dos primeras líneas de la salida son la tabla de la lámina anterior.
 
 === Una bicicleta que se usa o se repara || ejemplo=●○○ Bicicleta
 ![La bicicleta con sus estados buena y mala, las transiciones de usar y reparar y la tabla de retornos](../../../diagramas/c05_bicicleta.svg)
@@ -125,7 +121,6 @@ print("k =", k, "| V =", np.round(V_iteracion, 4))
 Una tienda alquila una bicicleta y decide cada semana qué hacer con ella, sin fecha final. Si está buena, usarla deja 22 mil pesos y la semana siguiente amanece mala con probabilidad 0,5. Si está mala, usarla deja mil pesos y sigue mala. Repararla cuesta 8 mil, toma la semana completa y la deja buena.
 
 Mil pesos de la próxima semana valen 500 de hoy, $\gamma=0{,}5$. ¿Conviene reparar la bicicleta mala?
-??? **Minuto 13.** Pida una respuesta con la mano levantada antes de hacer cuentas.
 
 === El modelo de la bicicleta || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
 :::cols 44 56
@@ -164,7 +159,6 @@ for s in range(2):
                   "| pasa a", P[a][s])
 ```
 :::
-??? Hay tres pares y no cuatro, porque reparar la buena no es factible. Error frecuente: poner 0 en esa casilla.
 
 === Una desigualdad por cada par de estado y decisión || paso=7 || ejemplo=●○○ Bicicleta
 En la ecuación de Bellman, $V(s)$ es el máximo de lo que valen las decisiones. Un máximo es mayor o igual que cada uno de los números que compara, y de ahí sale una desigualdad por cada par factible.
@@ -184,7 +178,6 @@ for s, a in [(0, 0), (1, 0), (1, 1)]:
     coef = coef - gamma_bici * P[a][s]       #@c
     print(acciones[a].rjust(7), "en", estados[s], coef, ">=", r[s, a])
 ```
-??? Error frecuente: olvidar el 1 del propio estado cuando la decisión puede dejar el sistema donde está. En usar en B, $1-0{,}5\cdot 0{,}5=0{,}75$.
 
 === Por qué se minimiza || paso=7 || ejemplo=●○○ Bicicleta
 Si un vector $V$ cumple las tres desigualdades, cada iteración de valor lo baja o lo deja igual, y las iteraciones terminan en $V^*$. Por eso $V^*$ es el menor de los vectores que cumplen, y se encuentra con $\min\ V(B)+V(M)$.
@@ -201,7 +194,6 @@ Si un vector $V$ cumple las tres desigualdades, cada iteración de valor lo baja
 | Suma | 60 | 46 | 40 | 37 |
 
 En $(30;\ 7)$, usar la buena vale $22+0{,}25\cdot 30+0{,}25\cdot 7=31{,}25$, más que los 30 que se le asignaron a B.
-??? **Minuto 22.** Pida que cada estudiante proponga un punto y lo revise. Los retornos son utilidades y muchos esperan un «maximizar». El máximo ya está en las desigualdades, y el objetivo busca el menor vector que las cumple.
 
 === Las variables y el objetivo en PuLP || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 44 56
@@ -227,7 +219,6 @@ print("Objetivo:", bici.objective)
 print("Cota inferior de V_B:", V_B.lowBound)
 ```
 :::
-??? `None` significa que la variable no tiene cota. Error frecuente: poner `lowBound=0` por costumbre. En la ferretería los valores son negativos y, con esa cota, el programa respondería $V=0$ en todos los estados.
 
 === Las restricciones en PuLP || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 42 58
@@ -259,7 +250,6 @@ def mostrar(programa):
 mostrar(bici)
 ```
 :::
-??? La misma instrucción `+=` agrega el objetivo o una restricción. `PuLP` distingue los dos casos por el signo de comparación. No se detenga en `mostrar`, que solo da formato a la salida.
 
 === Solución y holguras de la bicicleta || paso=7,8 || ejemplo=●○○ Bicicleta
 :::cols 44 56
@@ -289,7 +279,6 @@ for nombre, fila in bici.constraints.items():
         print(nombre, "holgura", holgura)
 ```
 :::
-??? **Minuto 32.** `msg=0` evita que el optimizador imprima su registro. `fila.value()` da el lado izquierdo menos el derecho, y el atributo `slack` de `PuLP` trae el signo contrario en las restricciones con `>=`.
 
 === Las cuatro restricciones de la cafetería || paso=7 || ejemplo=●●○ Cafetería
 | Par | Desigualdad de Bellman | Con las variables a la izquierda |
@@ -320,7 +309,6 @@ Hay una dificultad nueva. En cada estado hay dos decisiones factibles, y son cua
 
 ¿Cuáles dos de las cuatro restricciones cree usted que se cumplen con igualdad en el óptimo? Escriba su respuesta.
 :::
-??? **Minuto 36.** Deje que hagan a mano la fila (B, P) antes de mostrarla: $1-0{,}9\cdot 0{,}3=0{,}73$ y $-0{,}9\cdot 0{,}7=-0{,}63$.
 
 === El programa primal en el plano || paso=7 || ejemplo=●●○ Cafetería
 :::cols 58 42
@@ -382,7 +370,6 @@ for i in range(4):
               f"{punto.sum():8.4f}  ", texto)
 ```
 :::
-??? **Minuto 44.** `G[[i, k]]` toma las filas `i` y `k` de la matriz. Pregunta: ¿por qué el corte de (A, N) con (A, P) no corresponde a ninguna política? Porque son dos decisiones del mismo estado y falta la de B.
 
 === El programa primal en una función || paso=7 || ejemplo=●●○ Cafetería
 :::cols 40 60
@@ -419,7 +406,6 @@ def crear_primal(P, r, gamma, c, estados, acciones):
     return primal, V
 ```
 :::
-??? **Minuto 50.** Pida que señalen dónde quedó cada símbolo de la desigualdad. Error frecuente: escribir `P[a][s2, s]`. La fila de la matriz es el estado de hoy.
 
 === Las restricciones que arma la función || paso=7 || ejemplo=●●○ Cafetería
 :::cols 50 50
@@ -443,7 +429,6 @@ print("Objetivo:", cafe.objective)
 mostrar(cafe)
 ```
 :::
-??? En la bicicleta se escribió una línea por restricción. Con 4 estados o con 400, las líneas de la función son las mismas.
 
 === Solución del primal y política de la cafetería || paso=7,8 || ejemplo=●●○ Cafetería
 :::cols 44 56
@@ -479,7 +464,6 @@ for s in range(2):
             print(nombre, "holgura", round(holgura, 4))
 ```
 :::
-??? La holgura de (B, N) dice cuánto se pierde si en un mes de ventas bajas no se hace publicidad y después se sigue la política óptima, 0,3028 millones.
 
 === Del primal al dual || paso=7 || ejemplo=●●○ Cafetería
 :::cols 44 56
@@ -506,7 +490,6 @@ $$-0{,}36\,x(A,\text N)-0{,}09\,x(A,\text P)+0{,}28\,x(B,\text N)+0{,}73\,x(B,\t
 
 El dual tiene una variable por cada restricción del primal y una ecuación por cada variable del primal.
 :::
-??? **Minuto 58.** El primal se lee por filas y el dual, por columnas. En la clase 14 se ve que $x(s,a)$ cuenta las veces que el sistema pasa por el par $(s,a)$, con descuento.
 
 === El dual resuelto a mano || paso=7 || ejemplo=●●○ Cafetería
 En el óptimo, si una restricción del primal tiene holgura, su variable del dual vale cero. Esta propiedad se llama holgura complementaria. Aquí $x(A,\text P)=0$ y $x(B,\text N)=0$, y quedan dos ecuaciones con dos incógnitas.
@@ -533,7 +516,6 @@ print("Objetivo:", round(8 * x_mano[0]
 :::
 
 El objetivo del dual vale $8\cdot 12{,}47706+0\cdot 7{,}52294=99{,}8165$, igual que $V^*(A)+V^*(B)$. Los dos programas tienen siempre el mismo valor óptimo, y esa igualdad sirve para comprobar una solución.
-??? `.T` cambia filas por columnas. Es la misma lectura por columnas de la lámina anterior.
 
 === El dual en PuLP || paso=7 || ejemplo=●●○ Cafetería
 :::cols 42 58
@@ -568,7 +550,6 @@ for s2 in range(2):                                   #@c
 mostrar(dual)
 ```
 :::
-??? Recorrer `for (s, a) in x` recorre las llaves del diccionario, es decir, los pares. Compare las dos filas de la salida con las columnas de la tabla de la lámina 19.
 
 === Solución del dual y precios del primal || paso=7,8 || ejemplo=●●○ Cafetería
 :::cols 44 56
@@ -632,7 +613,6 @@ Las activas son (A, N) y (B, N). La publicidad deja de convenir cuando su retorn
 
 </details>
 :::
-??? **Minuto 68.** Cinco minutos en parejas. La respuesta se abre con la tecla R o con un clic.
 
 === La ferretería: tamaño del programa || paso=2,3,6 || ejemplo=●●● Ferretería
 :::cols 50 50
@@ -662,7 +642,6 @@ print("Variables:", S, "| restricciones:", pares)
 :::
 
 Hay dos dificultades nuevas. El número de decisiones cambia con el estado, y los retornos y las transiciones se calculan a partir de la demanda.
-??? **Minuto 74.** Antes de mostrar la lámina, pregunte cuántas variables y restricciones tendrá el primal. Error frecuente: contestar 16 restricciones, sin quitar los pedidos que no caben.
 
 === Retornos de la ferretería || paso=4 || ejemplo=●●● Ferretería
 :::cols 44 56
@@ -724,7 +703,6 @@ print("Pedir 1:")
 print(P_fer[1])
 ```
 :::
-??? La fila $s=3$ de «pedir 1» queda en cero porque no hay espacio. La restricción de ese par no se escribe.
 
 === Las diez restricciones de la ferretería || paso=7 || ejemplo=●●● Ferretería
 :::cols 44 56
@@ -748,7 +726,6 @@ primal_fer, V_var = crear_primal(
 mostrar(primal_fer)
 ```
 :::
-??? **Minuto 82.** Pida que cada fila del salón calcule una restricción distinta y la compare con la salida.
 
 === Solución y política de la ferretería || paso=7,8 || ejemplo=●●● Ferretería
 :::cols 42 58
@@ -814,7 +791,6 @@ Pedir 2 con la bodega vacía vale
 $$-3{,}1+0{,}9\,[0{,}2V(0)+0{,}5V(1)+0{,}3V(2)]$$
 $$=-18{,}6836=V^*(0)-0{,}3836$$
 :::
-??? Pregunta: si el proveedor solo vende paquetes de 2, ¿cuánto pierde la tienda en un día en que abre vacía? 0,3836, si después vuelve a la política óptima.
 
 === Del modelo al programa lineal en los tres ejemplos || paso=1,2,3,4,5,6,7,8
 | | | Bicicleta | Cafetería | Ferretería |

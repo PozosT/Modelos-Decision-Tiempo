@@ -50,7 +50,6 @@ La planta quiere desechar toda pieza que lleve dos reprocesos y no se apruebe en
 
 También puede pagar 4 más por pieza en mecanizado y bajar de 0,15 a 0,08 el paso a reproceso. ¿Lo haría?
 :::
-??? **Minuto 0.** Pida las dos decisiones por escrito y cuál de los dos cambios vale más. Se retoman en las láminas 26, 28 y 29.
 
 === Costo por pieza aprobada si nunca se reprocesa || ejemplo=Línea con reprocesos
 :::cols 48 52
@@ -85,7 +84,6 @@ print("Costo por pieza aprobada:",
 print("Margen diario:", round(margen, 1))
 ```
 :::
-??? Error frecuente: dar 74,75 como costo de una pieza vendida. El margen diario supone que entran 200 piezas al día.
 
 === Una apuesta de 50 para llegar a 100 || ejemplo=●○○ Ruleta
 ```python oculto alt="Con apuestas de 25, el capital pasa por 0, 25, 50, 75 y 100; sube con probabilidad 18/38 y baja con 20/38"
@@ -111,7 +109,6 @@ Apuesta siempre lo mismo. El diagrama muestra el capital cuando apuesta de a 25.
 | 10 | |
 | 50 | |
 :::
-??? **Minuto 8.** Haga votar a mano alzada y pida una razón a favor de cada tamaño. Se compara en las láminas 10 y 11.
 
 === El juego como cadena de Markov || paso=1,2,3 || ejemplo=●○○ Ruleta
 :::cols 50 50
@@ -239,7 +236,6 @@ for n in range(41):
 
 `suma[1]` es la fila de 2 y se acerca a la de $N$.
 :::
-??? **Minuto 20.** Escriba en el tablero los recorridos 2–1–2 y 2–3–2, cada uno con probabilidad $pq$. De ahí sale $2pq$. Error frecuente: `1 - Q` en lugar de `np.eye(3) - Q`.
 
 === Duración y probabilidad de llegar a la meta || paso=5 || ejemplo=●○○ Ruleta
 :::cols 48 52
@@ -323,7 +319,6 @@ En los dos casos la ruleta es la misma. Lo que cambia es el número de rondas, q
 
 Compare con las probabilidades que escribió.
 :::
-??? **Minuto 32.** Comprobación rápida: con apuestas de 1 se espera terminar con $100\cdot 0{,}0051=0{,}5$, y $50-49{,}5=0{,}5$.
 
 === La línea: del enunciado al modelo || paso=1,2,3,4 || ejemplo=●●○ Línea con reprocesos
 | | Dato del enunciado | Elemento del modelo |
@@ -338,7 +333,6 @@ Compare con las probabilidades que escribió.
 La dificultad nueva es el costo. En la ruleta bastaba con la probabilidad de llegar a la meta. Aquí cada visita a una estación cuesta, y unas piezas hacen más visitas que otras.
 
 La letra R nombra la estación de reproceso y también el bloque $R$ de la forma canónica. En el código, la estación se llama `RE`.
-??? **Minuto 34.** Pregunta: ¿por qué el período es una operación y no una hora? Porque el costo y las probabilidades dependen de la estación, sin importar cuánto se demore.
 
 === Espacio de estados y transiciones de la línea || paso=3,4 || ejemplo=●●○ Línea con reprocesos
 :::cols 42 58
@@ -384,7 +378,6 @@ print("Sumas:",
 | M | a mecanizado no se vuelve | $N_{MM}=1$, $N_{IM}=0$ y $N_{RM}=0$ |
 
 El 0,135 es $0{,}15\cdot 0{,}9$, la probabilidad de salir de inspección hacia reproceso y volver. Cada pieza que entra pasa una vez por mecanizado, 1,098 veces por inspección y 0,165 veces por reproceso.
-??? **Minuto 40.** Resuelva en el tablero la columna de I y deje la de R para el curso. Las visitas a I y a R son promedios: la mayoría de las piezas nunca va a reproceso.
 
 === Carga diaria de las estaciones || paso=5,6 || ejemplo=●●○ Línea con reprocesos
 :::cols 46 54
@@ -447,7 +440,6 @@ print("g =", g_linea)
 
 `N_linea @ costo_operacion` hace el ciclo para cada fila de $N$. La primera entrada es el costo desde M.
 :::
-??? **Minuto 46.** Error frecuente: escribir `costo_operacion @ N_linea`. Esa cuenta suma por columnas y no da el costo desde cada estación.
 
 === Aprobación y costo por pieza aprobada || paso=5,6 || ejemplo=●●○ Línea con reprocesos
 :::cols 50 50
@@ -475,7 +467,6 @@ print("Costo por pieza aprobada:",
 
 Sin reprocesos, la pieza aprobada costaba 98,36. Reprocesar agrega un gasto pequeño y salva piezas que ya tenían pagados el material y el mecanizado.
 :::
-??? $1{,}98/77{,}47=2{,}6\,\%$. Pregunta: si el reproceso cuesta tan poco, ¿vale la pena evitarlo? Se contesta con la mejora del mecanizado.
 
 === Función que resume una línea y su margen diario || paso=6 || ejemplo=●●○ Línea con reprocesos
 :::cols 44 56
@@ -541,7 +532,6 @@ El margen baja 657 al día y sigue mucho más cerca de 5593. Reprocesar todavía
 
 </details>
 :::
-??? **Minuto 58.** Seis minutos en parejas. Error frecuente: cambiar solo $Q$ y dejar una fila que suma 0,8.
 
 === Un dato que falta en el estado para aplicar el límite || paso=2 || ejemplo=●●● Límite de reprocesos
 La regla dice que una pieza con dos reprocesos encima no va a un tercero. Estas dos piezas están hoy en inspección:
@@ -556,7 +546,6 @@ Las dos están en I y su futuro es distinto. Una cadena de Markov exige que el e
 {2} La solución es incluir ese dato en la variable. $X_n$ pasa a ser la estación **y** el número de reprocesos que lleva la pieza.
 
 La dificultad nueva está en el modelo. Una vez escrito el espacio de estados, el algoritmo es el mismo.
-??? **Minuto 64.** Antes de mostrar la solución, pregunte: ¿qué le tendría que decir la pieza al inspector para poder aplicar la regla? Cuántos reprocesos lleva.
 
 === Espacio de estados ampliado || paso=3 || ejemplo=●●● Límite de reprocesos
 ```python oculto alt="Cadena ampliada M, I0, R1, I1, R2, I2 con sus probabilidades de avance, aprobación y desecho"
@@ -628,7 +617,6 @@ En la fila de $I_2$ no hay salida hacia otro transitorio.
 :::
 
 Cada probabilidad positiva de $Q$ está justo a la derecha de la diagonal, en la casilla `Q[i, i + 1]`. Por eso basta un ciclo que recorra las inspecciones. En cada vuelta se llenan la fila de la inspección y la del reproceso que la sigue.
-??? **Minuto 72.** Tape la fila de $I_2$ y pida que la dicten. Error frecuente: dejar 0,05 en desecho y una fila que suma 0,85.
 
 === Función que construye la línea con límite || paso=3,4 || ejemplo=●●● Límite de reprocesos
 :::cols 36 64
@@ -732,7 +720,6 @@ print("Diferencia de margen:",
 
 El costo por pieza que entra baja con el límite. Si se decide solo con esa fila se escoge el límite, porque ese costo no incluye las ventas que se pierden.
 :::
-??? **Minuto 80.** Compare con la primera decisión que escribieron. Pregunta: ¿qué indicador usaría usted para decidir y por qué?
 
 === Valor de un tercer reproceso || paso=6 || ejemplo=●●● Límite de reprocesos
 :::cols 50 50
@@ -800,7 +787,6 @@ print("El margen baja:", round(baja, 1))
 print("Conviene si cuesta menos de", round(maximo_pago, 2))
 ```
 :::
-??? Error frecuente: decidir porque los reprocesos bajan a la mitad. Un reproceso cuesta 12 y salva la mayoría de las piezas, así que evitarlo vale poco.
 
 === Respuesta: margen según el límite que se ponga || paso=6 || ejemplo=●●● Límite de reprocesos
 :::cols 48 52
@@ -830,7 +816,6 @@ eje.set_xticks(range(5)); eje.set_ylim(3000, 6000); eje.set_xlim(-0.2, 4.3)
 eje.set_xlabel("Máximo de reprocesos"); eje.set_ylabel("Margen diario")
 ```
 :::
-??? **Minuto 86.** Vuelva a las decisiones que escribieron. ¿Quién acertó las dos? El eje vertical empieza en 3000.
 
 === Los tres ejemplos con el mismo procedimiento || paso=1,2,3,4,5,6
 | | | Ruleta | Línea con reprocesos | Límite de reprocesos |

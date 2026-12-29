@@ -22,7 +22,6 @@ Hoy funcionan las cinco máquinas. ¿Qué probabilidad hay de tener al menos una
 
 Con dos técnicos y dos o más máquinas dañadas se atienden dos a la vez, y la probabilidad de terminar una reparación en la hora sube a $2\cdot 0{,}15=0{,}30$.
 :::
-??? **Minuto 0.** Cada estudiante escribe dos probabilidades. Se comparan en la lámina 29.
 
 === Estimación con diez semanas simuladas || ejemplo=Taller
 :::cols 42 58
@@ -59,7 +58,6 @@ print("Semanas con crisis:", len(primeras), "de 10")
 print("Hora de la primera crisis:", primeras)
 ```
 :::
-??? Pregunta: ¿cuántas semanas habría que simular para confiar en la segunda cifra decimal? Unas diez mil. El método de hoy da el valor exacto con 168 productos de una matriz pequeña.
 
 === La impresora y su modelo || paso=1,2,3,4 || ejemplo=●○○ Impresora
 :::cols 52 48
@@ -85,7 +83,6 @@ print("Suma de cada fila:", P.sum(axis=1))
 
 Las probabilidades de mañana dependen solo del estado de hoy. Un modelo con esa propiedad es una **cadena de Markov**, y $P$ es su matriz de transición.
 :::
-??? **Minuto 7.** Deje que el curso arriesgue las dos respuestas. Las dos preguntas de la impresora son las dos preguntas de la clase.
 
 === Probabilidad de que la impresora dure más de tres días || paso=5 || ejemplo=●○○ Impresora
 ![La distribución del tiempo hasta el primer daño: la probabilidad de más de tres días es la suma de las barras desde el día 4](../../../diagramas/c03_distribucion.svg)
@@ -95,7 +92,6 @@ El **tiempo de primera pasada** $T_D$ es el primer día, contado desde el día 1
 $$P(T_D>n\mid X_0=F)=0{,}8^{\,n}$$
 
 Para que se dañe justo el día 3 tiene que haber durado más de 2 días y no más de 3: $0{,}8^2-0{,}8^3=0{,}64-0{,}512=0{,}128$.
-??? **Minuto 12.** Pregunta: ¿por qué se calcula primero $P(T_D>n)$ y después $P(T_D=n)$? Porque «todavía no ha llegado» se actualiza con un solo producto por día.
 
 === Cálculo día a día || paso=5 || ejemplo=●○○ Impresora
 :::cols 44 56
@@ -154,7 +150,6 @@ print("Media:", round(m, 3))
 
 La media es mayor que la mediana porque algunas esperas son muy largas.
 :::
-??? $0{,}8^3=0{,}512$ y $0{,}8^4=0{,}4096$. El mismo razonamiento del primer paso se usa en el taller, en la lámina 25, con tres ecuaciones.
 
 === Días de ocupación de la impresora || paso=5 || ejemplo=●○○ Impresora
 ![El tiempo de ocupación suma, período a período, la probabilidad de estar dañada](../../../diagramas/c03_ocupacion.svg)
@@ -163,7 +158,6 @@ La segunda pregunta es cuántos días estará dañada. Cada día aporta su proba
 
 El **tiempo de ocupación** suma las potencias de $P$ entre el día 0 y el día $n$:
 $$\mathbb M^n=\sum_{t=0}^{n}P^t,\qquad \mathbb M^2_{FD}=0+0{,}2+0{,}24=0{,}44$$
-??? **Minuto 24.** Error frecuente: contar $n$ días en lugar de $n+1$. Entre el día 0 y el día 2 hay tres días.
 
 === Función de ocupación || paso=5 || ejemplo=●○○ Impresora
 :::cols 42 58
@@ -222,7 +216,6 @@ for dias in [3, 7, 30]:
           "| rápido:", round(rapido, 2))
 ```
 :::
-??? **Minuto 32.** `P.T` cambia filas por columnas, porque cada ecuación de $\boldsymbol\pi^*$ usa una columna de $P$.
 
 === Una ferretería con pedidos cuando se vacía || ejemplo=●●○ Ferretería
 :::cols 56 44
@@ -244,7 +237,6 @@ Una ferretería vende un taladro y guarda hasta 3 unidades. Cada día, al abrir,
 :::
 
 Respecto a la impresora hay una dificultad nueva. Fuera del destino, que es la bodega vacía, hay tres estados, y en lugar del número 0,8 se tiene una matriz.
-??? **Minuto 36.** Pida una cifra para cada pregunta. La primera se responde en la lámina 16 y la segunda, en la 18.
 
 === Modelo y transiciones de la ferretería || paso=1,2,3,4 || ejemplo=●●○ Ferretería
 :::cols 48 52
@@ -357,7 +349,6 @@ for n in range(1, 4):
 
 {5} El inventario de 3 unidades está en la posición 2 de `v`, porque `fuera[2]` es 3. De esa posición se lee la respuesta y se resta la del día anterior.
 :::
-??? Error frecuente: leer `v[3]`. La matriz $Q_0$ tiene tres filas y sus posiciones van de 0 a 2.
 
 === Función para $P(T_A>n)$ || paso=5 || ejemplo=●●○ Ferretería
 :::cols 40 60
@@ -394,7 +385,6 @@ print("P(T > n), n = 0 a 5:", mayor[:6].round(4))
 print("P(T <= 3) =", round(1 - mayor[3], 3))
 ```
 :::
-??? **Minuto 48.** `resultado[n]` es $P(T_A>n)$, porque la lista empieza con $n=0$. Es la función que después se usa en el taller con 168 horas.
 
 === Vaciarse por primera vez y estar vacía || paso=6 || ejemplo=●●○ Ferretería
 :::cols 52 48
@@ -426,7 +416,6 @@ for n in range(1, 6):
 
 La primera baja hacia 0. La segunda se acerca a 0,279 y es la que se suma para contar días de ocupación.
 :::
-??? **Minuto 53.** Pregunta: ¿cuál de las dos curvas usa $Q_0$ y cuál usa $P$? La primera vez usa $Q_0$, que deja por fuera los casos que ya llegaron.
 
 === Días con la bodega vacía en un mes || paso=6 || ejemplo=●●○ Ferretería
 :::cols 50 50
@@ -453,7 +442,6 @@ print("Días entre pedidos, a largo plazo:",
       round(1 / pi[0], 2))
 ```
 :::
-??? **Minuto 57.** Error frecuente: usar `ocupacion(P_ferr, 30)`, que cuenta 31 días.
 
 === Ejercicio: hoy quedan dos unidades || ejemplo=●●○ Ferretería
 :::cols 46 54
@@ -483,7 +471,6 @@ Con dos unidades la bodega llega vacía antes del día 4 con probabilidad 0,838,
 
 </details>
 :::
-??? **Minuto 60.** Cinco minutos en parejas. Los días con bodega vacía salen de la misma matriz `M`, en la fila del estado 2.
 
 === El taller: del enunciado al modelo || paso=1,2,3,4 || ejemplo=●●● Taller
 | | Frase del enunciado | Elemento del modelo |
@@ -498,7 +485,6 @@ Con dos unidades la bodega llega vacía antes del día 4 con probabilidad 0,838,
 Como en una hora ocurre a lo sumo un evento, el número de máquinas dañadas sube uno, baja uno o queda igual.
 
 Hay dos dificultades nuevas. El destino es un conjunto de tres estados y el horizonte es de 168 períodos, demasiados para hacerlos a mano.
-??? **Minuto 66.** Muestre primero la columna de frases. Pregunta: ¿por qué con 2 máquinas dañadas la probabilidad de otra falla es 0,06? Porque quedan 3 funcionando.
 
 === Transiciones del taller || paso=4 || ejemplo=●●● Taller
 :::cols 42 58
@@ -602,7 +588,6 @@ print("Mediana:", n, "horas")
 
 La primera crisis cuenta aunque dure una sola hora. Cuánto dura se calcula aparte.
 :::
-??? **Minuto 73.** `sin_crisis[n]` es $P(T_A>n)$ desde cero máquinas dañadas. Compare 0,715 con las semanas simuladas de la lámina 3.
 
 === Tiempo medio hasta la crisis || paso=5 || ejemplo=●●● Taller
 :::cols 48 52
@@ -632,7 +617,6 @@ print("Desde 0, 1 y 2:", m[:3].round(2))
 
 {a} Se separan los estados fuera del destino. La media desde 0 es de 136 horas, más que la mediana de 97, porque unas pocas esperas muy largas la suben.
 :::
-??? **Minuto 77.** $m_0=136{,}04$ y $m_2=94{,}79$ salen de reemplazar $m_1$. En las posiciones del destino la función deja 0, porque esas filas se quitaron.
 
 === El segundo técnico en la matriz || paso=4,6 || ejemplo=●●● Taller
 :::cols 48 52
@@ -663,7 +647,6 @@ m = tiempo_medio(P_2, crisis)
 print("Media:", round(m[0], 2), "| mediana:", n)
 ```
 :::
-??? **Minuto 81.** Pregunta antes de mostrar la salida: si el técnico nuevo duplica la capacidad, ¿la probabilidad baja a la mitad?
 
 === Duración de una crisis || paso=5,6 || ejemplo=●●● Taller
 :::cols 48 52
@@ -721,7 +704,6 @@ for P_t in [P_1, P_2]:
 
 Se usa $P$ completa porque se cuentan todas las horas en crisis, también las de la segunda o la tercera crisis de la semana.
 :::
-??? Con un técnico, el 7 % de la semana se pasa en crisis ($12{,}18/168$). La ocupación cuenta las 168 horas que empiezan en $0,1,\dots,167$. La lámina 24 mira hasta el comienzo de la hora 168.
 
 === Respuesta al problema del taller || paso=6 || ejemplo=●●● Taller
 :::cols 48 52
@@ -758,7 +740,6 @@ print(round(p2 / p1 - 1, 3),             #@6
       round(horas[1] / horas[0] - 1, 3)) #@6
 ```
 :::
-??? **Minuto 86.** Pida que cada estudiante diga con qué medida evaluaría al técnico y por qué.
 
 === Distribución y ocupación en los tres ejemplos || paso=1,2,3,4,5,6
 | | | Impresora | Ferretería | Taller |

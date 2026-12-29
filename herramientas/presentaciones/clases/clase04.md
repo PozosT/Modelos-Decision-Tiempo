@@ -30,7 +30,6 @@ La demanda que no se puede atender se pierde.
 | Por unidad en bodega al cierre | 1 |
 | Por venta perdida | 4 |
 :::
-??? **Minuto 0.** Pida las dos respuestas por escrito. La primera se retoma en la lámina 16 y la segunda, en la 14.
 
 === Costo de un día que empieza con una unidad || ejemplo=Ferretería
 :::cols 52 48
@@ -77,7 +76,6 @@ Una oficina revisa su impresora cada mañana. Si hoy funciona, mañana amanece d
 | {4} | Transiciones: qué puede pasar de un día al siguiente | $p_{ij}$ es la probabilidad de amanecer en $j$ si hoy está en $i$ |
 
 La condición de mañana depende solo de la de hoy. Un sistema con esa propiedad se llama **cadena de Markov**. Al modelo se le agrega un costo $c(j)$ por cada día que empieza en el estado $j$.
-??? **Minuto 8.** Pida una cifra para el costo medio. Error frecuente: responder 20, el promedio de 0 y 40.
 
 === Matriz de transición y vector de costos || paso=3,4 || ejemplo=●○○ Impresora
 ![Diagrama de transición de la impresora y su matriz](../../../diagramas/c01_matriz.svg)
@@ -118,7 +116,6 @@ for n in range(7):
 
 Si desde cualquier estado se puede llegar a todos los demás, $\boldsymbol\pi^*$ es única y es también la fracción de los días que se pasa en cada estado. De mil días, la impresora funciona unos 750 y está dañada unos 250.
 :::
-??? **Minuto 16.** Pida $\pi_F(1)=0{,}8$ y $\pi_F(2)=0{,}8\cdot 0{,}8+0{,}2\cdot 0{,}6=0{,}76$ antes de correr el código.
 
 === Las ecuaciones de $\boldsymbol\pi^*$ en una función || paso=5 || ejemplo=●○○ Impresora
 :::cols 48 52
@@ -149,7 +146,6 @@ print("pi* =", np.round(pi, 4))
 
 El tamaño sale de `len(P)`. La misma función sirve para los cuatro estados de la ferretería y los seis del taller.
 :::
-??? **Minuto 21.** `A[-1, :]` es la última fila. Pregunta: ¿por qué sobra una ecuación? Porque las filas de $P$ suman uno.
 
 === Costo promedio por día de la impresora || paso=6 || ejemplo=●○○ Impresora
 ![El costo promedio pondera el costo de cada estado por la fracción del tiempo](../../../diagramas/c02_metricas.svg)
@@ -183,7 +179,6 @@ Son 10 mil pesos por día. `pi @ c` hace la misma suma.
 | {4} | «la demanda que no se puede atender se pierde» | $X_{n+1}=\max(\ell_{X_n}-D_n,\ 0)$ |
 
 $D_n$ es la demanda del día $n$, independiente de los demás días, así que el inventario de mañana depende solo del de hoy. Hay dos dificultades nuevas respecto a la impresora. El costo de un día depende de la demanda, y en el vector $\mathbf c$ va un costo **esperado**. Además, la regla de pedido cambia tanto la matriz como los costos.
-??? **Minuto 28.** Pregunta: con $s=1$, ¿cuál es $\ell_1$? Es 3, porque se piden 2 unidades.
 
 === Dos filas de la matriz y sus costos, a mano || paso=4 || ejemplo=●●○ Ferretería
 Regla $s=0$. Con 0 unidades al abrir se piden 3 y el nivel es $\ell_0=3$. Con 1 unidad no se pide y $\ell_1=1$.
@@ -200,7 +195,6 @@ $$\text{fila }0=(0;\ 0{,}2;\ 0{,}5;\ 0{,}3)\qquad \text{fila }1=(0{,}5+0{,}2;\ 0
 
 {b} **Costos esperados.** Se pondera cada costo por la probabilidad de la demanda:
 $$c(0)=3+0{,}3\cdot 3+0{,}5\cdot 2+0{,}2\cdot 1=5{,}1\qquad c(1)=0{,}3\cdot 1+0{,}5\cdot 0+0{,}2\cdot 4=1{,}1$$
-??? **Minuto 32.** Pida la fila y el costo de $i=2$: $(0{,}2;\ 0{,}5;\ 0{,}3;\ 0)$ y $0{,}3\cdot 2+0{,}5\cdot 1=1{,}1$. Error frecuente: olvidar el costo del pedido en $c(0)$.
 
 === Matriz y costos de cualquier regla de pedido || paso=4 || ejemplo=●●○ Ferretería
 :::cols 38 62
@@ -255,7 +249,6 @@ $$\pi^*_0\,\frac{343+390+350+147}{343}=\pi^*_0\,\frac{1230}{343}=1$$
 $$\boldsymbol\pi^*=\left(\tfrac{343}{1230};\ \tfrac{390}{1230};\ \tfrac{350}{1230};\ \tfrac{147}{1230}\right)$$
 $$\boldsymbol\pi^*=(0{,}2789;\ 0{,}3171;\ 0{,}2846;\ 0{,}1195)$$
 :::
-??? **Minuto 40.** La ecuación descartada sirve de comprobación: $0{,}2\cdot 343+0{,}3\cdot 390+0{,}5\cdot 350+0{,}2\cdot 147=390$.
 
 === El sistema de la ferretería en `np.linalg.solve` || paso=5 || ejemplo=●●○ Ferretería
 :::cols 50 50
@@ -315,7 +308,6 @@ print("Días sin inventario:",
 
 Compare el 27,9 % con la fracción que escribió al comienzo.
 :::
-??? **Minuto 46.** Los aportes se calculan con todos los decimales de $\boldsymbol\pi^*$ y su suma es 2,3350. Pregunta: ¿qué estado aporta más y por qué? El 0, que ocurre en más de la cuarta parte de los días y es el más costoso.
 
 === La regla $s=1$: matriz, sistema y solución || paso=4,5 || ejemplo=●●○ Ferretería
 :::cols 50 50
@@ -376,7 +368,6 @@ for s in range(3):
 
 Compare con la regla que escogió al comienzo. Los pedidos son la fracción de los días en que se pide.
 :::
-??? **Minuto 52.** Con $s=2$ tampoco se pierden ventas y se paga más bodega, así que siempre cuesta más que $s=1$.
 
 === Costo promedio en 3000 días simulados || paso=6 || ejemplo=●●○ Ferretería
 :::cols 52 48
@@ -447,7 +438,6 @@ print("k =", round(4 + diferencia / (0.2 * pi_s0[1]), 3))
 
 </details>
 :::
-??? **Minuto 59.** Seis minutos en parejas. Con $k=7{,}917$ las dos cuestan lo mismo. Por debajo conviene $s=0$ y por encima, $s=1$.
 
 === Un taller con cinco máquinas || ejemplo=●●● Taller
 :::cols 52 48
@@ -472,7 +462,6 @@ Si hay máquinas dañadas, el técnico termina la reparación de una en la hora 
 :::
 
 Respecto a la ferretería hay una dificultad nueva. La probabilidad de falla cambia con el estado, porque depende de cuántas máquinas funcionan. A cambio, el estado solo sube o baja de a uno, lo que permite calcular $\boldsymbol\pi^*$ sin resolver un sistema.
-??? **Minuto 65.** Una máquina falla en promedio cada 50 horas y una reparación tarda casi siete. Las respuestas se comparan en las láminas 26 y 28.
 
 === Modelo del taller y probabilidades de cada estado || paso=1,2,3,4 || ejemplo=●●● Taller
 {1} Cada hora. {2} $X_n$ es el número de máquinas dañadas al comenzar la hora $n$. {3} $\mathcal S=\{0,1,2,3,4,5\}$.
@@ -489,7 +478,6 @@ Respecto a la ferretería hay una dificultad nueva. La probabilidad de falla cam
 | 5 | 0 | 0 | 0,15 | $1-0{,}15=0{,}85$ |
 
 Una cadena que solo sube o baja de a una unidad se llama **de nacimiento y muerte**. Desde cualquier estado se llega a todos los demás, de modo que $\boldsymbol\pi^*$ es única y mide la fracción de las horas en cada estado.
-??? Pida la fila $i=2$ antes de mostrarla. Error frecuente: usar $i\cdot 0{,}02$, que cuenta las máquinas dañadas en lugar de las que funcionan.
 
 === La matriz del taller en Python || paso=3,4 || ejemplo=●●● Taller
 :::cols 42 58
@@ -596,7 +584,6 @@ print("Balance:", np.round(pi_1, 4))
 print("¿Iguales?", np.allclose(x, pi_1))
 ```
 :::
-??? **Minuto 78.** El coeficiente $-0{,}23$ es $0{,}77-1$. Pida la tercera fila: $0{,}08\,\pi^*_1-0{,}21\,\pi^*_2+0{,}15\,\pi^*_3=0$.
 
 === Disponibilidad, ocupación y costo con un técnico || paso=6 || ejemplo=●●● Taller
 :::cols 48 52
@@ -655,7 +642,6 @@ np.set_printoptions(suppress=True)
 print("pi* =", np.round(pi_2, 4))
 ```
 :::
-??? `suppress=True` evita la notación científica al imprimir. En la función de la matriz cambia un solo dato, `tecnicos`. Pregunta: ¿por qué la fila $i=1$ es igual con uno y con dos técnicos? Porque hay una sola máquina para reparar.
 
 === Costo por hora con uno y con dos técnicos || paso=6 || ejemplo=●●● Taller
 :::cols 48 52
@@ -686,7 +672,6 @@ print("Costo por hora:", round(costo_1, 2),
 
 El segundo técnico evita en promedio 0,2879 máquinas dañadas, que valen $120\cdot 0{,}2879=34{,}5$ por hora, y cuesta 40. No conviene contratarlo.
 :::
-??? **Minuto 84.** Compare con la decisión que escribieron. Las horas con dos o más máquinas dañadas bajan del 24,5 % al 11,6 %.
 
 === Costo de parada que justifica el segundo técnico || paso=6 || ejemplo=●●● Taller
 :::cols 46 54

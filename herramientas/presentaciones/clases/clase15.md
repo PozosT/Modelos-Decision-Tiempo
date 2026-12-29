@@ -25,7 +25,6 @@ Cargar cuesta el precio de la hora. Al descargar se recibe el 90&nbsp;% del prec
 | Precio bajo | | | |
 | Precio alto | | | |
 :::
-??? **Minuto 0.** Cada estudiante llena las seis casillas con cargar, esperar o descargar y guarda la hoja. Se retoma en la lámina 29.
 
 === Ganancia del operador que solo mira la hora actual || ejemplo=Batería
 :::cols 46 54
@@ -52,7 +51,6 @@ print("Batería llena, precio bajo:",
       round(llena, 2))
 ```
 :::
-??? El corchete es el promedio de la segunda venta, 26,1. Va multiplicado por 0,9 porque se recibe una hora después. Los dos 0,9 son distintos, uno es la eficiencia de la batería y el otro es el factor de descuento.
 
 === Una bicicleta que se usa o se repara || ejemplo=●○○ Bicicleta
 ![La bicicleta con sus estados buena y mala y las transiciones de usar y reparar](../../../diagramas/c05_bicicleta.svg)
@@ -60,7 +58,6 @@ print("Batería llena, precio bajo:",
 Una tienda alquila una bicicleta. Al empezar cada semana mira si está buena o mala y decide qué hacer. Usar la buena deja 22 mil pesos, y la semana siguiente amanece buena o mala con probabilidad 0,5. Usar la mala deja mil pesos y sigue mala. Repararla cuesta 8 mil, toma la semana completa y la deja buena.
 
 El negocio no tiene fecha final, y el dinero de la semana siguiente vale la mitad del de hoy. ¿Conviene reparar la bicicleta mala?
-??? **Minuto 6.** Los valores van siempre en el orden buena, mala. Pregunta: si el dueño solo mira esta semana, ¿repara la bicicleta mala? Es el ejemplo de la clase 11, y aquí se desarrolla completo otra vez.
 
 === Épocas, estados, decisiones y retornos de la bicicleta || paso=1,2,3,4 || ejemplo=●○○ Bicicleta
 :::cols 46 54
@@ -137,7 +134,6 @@ print("P(buena | mala, reparar) =",
 {b} Se aplica solo la decisión de hoy. {c} Se observa el estado siguiente y se vuelve a planear.
 
 El método sirve cuando hay demasiados estados para resolver el problema completo. Una bodega con 10 productos y hasta 3 unidades de cada uno tiene $4^{10}\approx 10^6$ estados, y aquí solo se planea desde el que se observa.
-??? **Minuto 14.** Señale en el dibujo la época 1. La decisión que se había planeado para ella en la época 0 se vuelve a calcular con el estado que de verdad se observó.
 
 === Ventanas de una y de dos semanas a mano || paso=7 || ejemplo=●○○ Bicicleta
 ![La bicicleta mala con ventana de una y de dos semanas](../../../diagramas/c08_ventana.svg)
@@ -213,7 +209,6 @@ print("H = 1, usar la mala:   ", V_1)
 print("H = 2, reparar la mala:", V_2)
 ```
 :::
-??? **Minuto 26.** Pida que comprueben el segundo resultado: $-8+0{,}5\cdot 32=8$ y $22+0{,}5\,[0{,}5\cdot 32+0{,}5\cdot 8]=32$.
 
 === Valor óptimo y pérdida de cada ventana || paso=8 || ejemplo=●○○ Bicicleta
 :::cols 46 54
@@ -247,7 +242,6 @@ print("Pérdida con H = 2:",
       np.round(abs(V_opt - V_2), 2))
 ```
 :::
-??? El 32 de la cota es la mayor diferencia entre $\hat g=(0;0)$ y $V^*=(32;8)$. La pérdida real es mucho menor que la cota, y eso es lo usual.
 
 === La batería: del enunciado al modelo || paso=1,2,3,4,5,6 || ejemplo=●●○ Batería
 | | Frase del enunciado | Elemento del modelo |
@@ -260,7 +254,6 @@ print("Pérdida con H = 2:",
 | {6} | «vale 0,9 del de hoy» | $\gamma=0{,}9$ |
 
 Frente a la bicicleta hay una dificultad nueva. El estado tiene dos componentes, la carga que se controla y el precio que no se controla, y la misma decisión conviene o no según las dos.
-??? **Minuto 32.** Muestre la columna de frases y pida el elemento. Error frecuente: dejar el precio por fuera del estado, y entonces no se puede saber cuánto cuesta cargar hoy.
 
 === Épocas, estados y decisiones de la batería || paso=1,2,3 || ejemplo=●●○ Batería
 :::cols 44 56
@@ -453,7 +446,6 @@ mostrar(Q, pol_3)
 W = np.nanmax(Q, axis=1)               #@7
 ```
 :::
-??? Pida a los estudiantes que calculen cargar en $(1,B)$ antes de mirar la salida: $-20+0{,}9\,[0{,}7\cdot 41{,}49+0{,}3\cdot 75{,}78]=26{,}60$.
 
 === Ventana de cuatro horas || paso=7 || ejemplo=●●○ Batería
 :::cols 52 48
@@ -509,7 +501,6 @@ for H in range(1, 6):
     print()
 ```
 :::
-??? **Minuto 60.** Error frecuente: poner `range(H)` en el ciclo. Eso da la política de la ventana $H+1$, porque la última comparación se hace fuera del ciclo.
 
 === Ocho horas de operación con la ventana rodante || paso=7 || ejemplo=●●○ Batería
 :::cols 40 60
@@ -542,7 +533,6 @@ for hora in range(8):
         p = 1                                        #@c
 ```
 :::
-??? La ganancia de esta lámina está sin descontar. Pregunta: ¿por qué se vuelve a planear si la tabla sale igual? Porque así se opera cuando el problema es grande y solo se calcula lo que hace falta desde el estado observado.
 
 === Pérdida de cada ventana frente a la óptima || paso=8 || ejemplo=●●● Función terminal
 :::cols 42 58
@@ -579,7 +569,6 @@ for H in [1, 2, 3, 4]:
 
 Las funciones `iteracion_valor` y `evaluar_politica` son las que se escribieron para la bicicleta. Solo cambian los datos que reciben.
 :::
-??? `abs` evita que se imprima un cero con signo menos por el redondeo. La mayor pérdida con $H=1$ ocurre en $(1,B)$, donde se vende a 18 una unidad que vale 56,01. Los valores 0, 18, 45, 41,49 y 75,78 de $H=1$ se pueden comprobar a mano con la cuenta de la lámina 3.
 
 === Función terminal a partir del precio de largo plazo || paso=7 || ejemplo=●●● Función terminal
 :::cols 48 52
@@ -612,7 +601,6 @@ for s in range(6):
 print("g =", g_30)
 ```
 :::
-??? La distribución estacionaria es la de la clase 3. **Minuto 72.**
 
 === Ventana de una hora con función terminal $30\,c$ || paso=7 || ejemplo=●●● Función terminal
 :::cols 56 44
@@ -666,7 +654,6 @@ pol, Q = horizonte_rodante(P_bat, r_bat, GAMMA,
 print("Q en (1,B) con H = 2:", np.round(Q[2], 2))
 ```
 :::
-??? La cota de la lámina 11 con $\hat g=30\,c$ y $H=1$ da cerca de 795, y la pérdida real es 0. La cota sirve para saber qué conviene mejorar y suele ser mucho mayor que la pérdida real.
 
 === Pérdida según la ventana y la función terminal || paso=8 || ejemplo=●●● Función terminal
 :::cols 56 44
@@ -726,7 +713,6 @@ La batería se llena aun con precio alto y nunca vende. Ninguna venta deja más 
 
 </details>
 :::
-??? **Minuto 80.** Cinco minutos en parejas. Con una ventana de tres horas, la misma función terminal ya da la política óptima.
 
 === Regla de operación de la batería || paso=8 || ejemplo=●●● Batería
 :::cols 48 52
@@ -758,7 +744,6 @@ for s in range(6):
           str(round(V_opt[s], 2)).rjust(8))
 ```
 :::
-??? **Minuto 86.** Pida dos o tres reglas distintas y evalúelas en vivo cambiando la lista. Si alguien vende siempre que tiene energía, compare con la regla de la hora actual.
 
 === Del enunciado a la solución con horizonte rodante || paso=1,2,3,4,5,6,7,8
 | | | Bicicleta | Batería, $\hat g=0$ | Batería, $\hat g=30\,c$ |

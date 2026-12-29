@@ -38,7 +38,6 @@ Ordene las cuatro páginas de la más visitada a la menos visitada.
 |---|---|---|---|---|
 | Su orden | | | | |
 :::
-??? **Minuto 0.** Pida que sigan con el dedo unos veinte clics antes de llenar la tabla. El orden se retoma en las láminas 20 y 25.
 
 === Un primer orden: contar los enlaces que recibe cada página || ejemplo=Red de cuatro páginas
 :::cols 44 56
@@ -77,7 +76,6 @@ Una oficina revisa su impresora cada mañana. Si hoy funciona, mañana amanece d
 | {4} | Transiciones: qué puede pasar de un día al siguiente | $p_{ij}$ es la probabilidad de amanecer en $j$ si hoy está en $i$ |
 
 La condición de mañana depende solo de la de hoy. Un sistema con esa propiedad se llama **cadena de Markov** y queda descrito por sus probabilidades $p_{ij}$.
-??? **Minuto 5.** Es la impresora de las clases 1 y 2. Pida una cifra para la fracción de mañanas dañadas; se responde en la lámina 9.
 
 === Matriz de transición de la impresora || paso=3,4 || ejemplo=●○○ Impresora
 ![Diagrama de transición de la impresora y su matriz](../../../diagramas/c01_matriz.svg)
@@ -119,7 +117,6 @@ for n in range(7):
     desde_D = desde_D @ P             #@5
 ```
 :::
-??? **Minuto 10.** Pida $\pi_D(2)=0{,}8\cdot 0{,}2+0{,}2\cdot 0{,}4=0{,}24$. Pregunta: ¿se puede hallar el 0,75 sin repetir el ciclo?
 
 === Una distribución que se repite de un día al siguiente || paso=5 || ejemplo=●○○ Impresora
 ![Si hoy la distribución es 0,75 y 0,25, mañana también](../../../diagramas/c02_estacionaria.svg)
@@ -164,7 +161,6 @@ def ecuaciones(P, nombres):
 ecuaciones(P, estados)
 ```
 :::
-??? Error frecuente: usar la fila. La fila de $F$ dice a dónde va la impresora desde $F$; la ecuación necesita de dónde llega. **Minuto 17.**
 
 === Solución a mano de la impresora || paso=5,6 || ejemplo=●○○ Impresora
 ![Cálculo de la distribución estacionaria en cuatro pasos](../../../diagramas/c02_calculo.svg)
@@ -182,7 +178,6 @@ $$3\,\pi^*_D+\pi^*_D=1\ \Rightarrow\ \pi^*_D=0{,}25,\quad \pi^*_F=0{,}75$$
 
 A la larga, la impresora está dañada una de cada cuatro mañanas. De mil mañanas, se esperan unas 250 con la impresora dañada.
 :::
-??? En toda cadena sobra una ecuación, porque las filas de $P$ suman uno. En el tablero, reste $\pi^*_F$ en los dos lados de la primera.
 
 === De las ecuaciones a la matriz $A$ y el vector $\mathbf b$ || paso=5 || ejemplo=●○○ Impresora
 :::cols 50 50
@@ -214,7 +209,6 @@ print("pi_D =", round(x[D], 4))
 
 La respuesta `x` sale en el mismo orden de las columnas de `A`, primero $F$ y después $D$.
 :::
-??? **Minuto 24.** Pida que dicten la fila 0 de $A$ antes de mostrarla. Error frecuente: escribir $0{,}8$ en lugar de $0{,}8-1$, que ocurre cuando no se pasa $\pi^*_F$ a la izquierda.
 
 === La matriz $A$ construida a partir de $P$ || paso=5 || ejemplo=●○○ Impresora
 :::cols 47 53
@@ -256,7 +250,6 @@ print("pi =", np.linalg.solve(A, b))
 | {4} | «escoge al azar uno de sus enlaces» | $p_{ij}=\dfrac{1}{\text{enlaces que da }i}$ si $i$ enlaza a $j$, y $p_{ij}=0$ si no |
 
 El navegante escoge entre los enlaces de la página actual sin recordar las anteriores, así que es una cadena de Markov. Respecto a la impresora hay dos dificultades nuevas. La matriz se construye a partir de una lista de enlaces y hay una página a la que nadie llega, de modo que conviene clasificar los estados antes de calcular.
-??? **Minuto 33.** Muestre primero la columna de frases. Pregunta: ¿por qué basta la página actual para predecir la siguiente?
 
 === De los enlaces a la matriz de transición || paso=3,4 || ejemplo=●●○ Red de cuatro páginas
 :::cols 44 56
@@ -333,7 +326,6 @@ ecuaciones(P_red, paginas)            #@a
 :::
 
 La última ecuación confirma la clasificación. Como nadie enlaza a $D$, el navegante deja de pasar por esa página.
-??? **Minuto 42.** Dos minutos para que escriban la ecuación de $C$ antes de mostrar la tabla. Error frecuente: poner los enlaces que salen de $C$.
 
 === Solución a mano de la red || paso=5,6 || ejemplo=●●○ Red de cuatro páginas
 Se expresan todas las incógnitas en función de una, en este caso $\pi^*_A$, y se normaliza al final.
@@ -363,7 +355,6 @@ $$\begin{array}{l@{\qquad}rrrrl}
 $$\begin{array}{cccc}\begin{pmatrix}-1&0&1&\tfrac13\\[2pt] \tfrac12&-1&0&\tfrac13\\[2pt] \tfrac12&1&-1&\tfrac13\\[2pt] 1&1&1&1\end{pmatrix}&\begin{pmatrix}\pi^*_A\\[2pt] \pi^*_B\\[2pt] \pi^*_C\\[2pt] \pi^*_D\end{pmatrix}&=&\begin{pmatrix}0\\[2pt] 0\\[2pt] 0\\[2pt] 1\end{pmatrix}\\[3pt] A&\boldsymbol\pi^*&&\mathbf b\end{array}$$
 
 La fila dice de qué ecuación se trata y la columna, a qué incógnita multiplica el número. En la fila de $C$, el 1 de la segunda columna es $p_{BC}$.
-??? **Minuto 51.** Pida que un estudiante lea la fila de $B$ y otro la escriba como fila de la matriz. El $-1$ aparece siempre en la diagonal cuando $p_{jj}=0$.
 
 === La matriz $A$ de la red en Python || paso=5 || ejemplo=●●○ Red de cuatro páginas
 :::cols 44 56
@@ -423,7 +414,6 @@ print("Impresora:", np.round(estacionaria(P), 4))
 print("Red:", np.round(estacionaria(P_red), 4))
 ```
 :::
-??? **Minuto 57.** Pida que señalen en la función cada una de las líneas escritas en la lámina anterior. La función se usa en las clases 4, 5 y siguientes.
 
 === Orden de las páginas según la distribución estacionaria || paso=6 || ejemplo=●●○ Red de cuatro páginas
 :::cols 46 54
@@ -482,7 +472,6 @@ $D$ pasa de 0 a 0,1875 y $A$ baja de 0,4 a 0,25. $C$ queda sola en el primer pue
 
 </details>
 :::
-??? **Minuto 62.** Seis minutos en parejas. La fila de $A$ es $(-1;\ 0;\ 0{,}5;\ 0{,}3333)$.
 
 === Una red con dos clases cerradas || paso=4,5 || ejemplo=●●● Salto aleatorio
 :::cols 46 54
@@ -509,7 +498,6 @@ except np.linalg.LinAlgError as error:
 
 `try` intenta correr una línea que puede fallar. Si falla, se corre lo que está en `except`.
 :::
-??? **Minuto 70.** Pregunta: ¿qué distribución estacionaria se alcanza si se empieza en la página 1? La mitad de las veces se termina en 2 y la mitad en 3.
 
 === El salto aleatorio y la matriz $G$ || paso=4 || ejemplo=●●● Salto aleatorio
 :::cols 50 50
@@ -543,7 +531,6 @@ print("Suma de cada fila:", G.sum(axis=1))
 
 Todas las entradas son positivas. Desde cualquier página se llega a cualquier otra en un clic, así que hay una sola clase y $\boldsymbol\pi^*$ es única.
 :::
-??? **Minuto 74.** Pregunta: ¿cuál es la fila de $C$? $(0{,}8875;\ 0{,}0375;\ 0{,}0375;\ 0{,}0375)$. Tape la salida antes de preguntar.
 
 === Solución a mano con el salto || paso=5 || ejemplo=●●● Salto aleatorio
 :::cols 50 50
@@ -600,7 +587,6 @@ for k in orden:
     print(paginas[k], end=" ")
 ```
 :::
-??? `np.argsort(-v)` devuelve las posiciones de mayor a menor. El signo menos invierte el orden. **Minuto 78.**
 
 === Fracción de visitas en 20 000 clics simulados || paso=6 || ejemplo=●●● Salto aleatorio
 :::cols 50 50
@@ -742,7 +728,6 @@ print("pi_9:", round(pi_grande[9], 4))
 
 Un enlace exclusivo de una página importante aporta más que varios enlaces de páginas poco visitadas.
 :::
-??? **Minuto 86.** Los aportes se calculan con todos los decimales, por eso el de la página 7 es 0,0625. Es la misma idea que hizo empatar a $A$ y $C$ en la red pequeña.
 
 === De la matriz a la distribución estacionaria en los tres ejemplos || paso=1,2,3,4,5,6
 | | | Impresora | Red de cuatro páginas | Con salto, 4 y 30 páginas |

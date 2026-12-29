@@ -28,7 +28,6 @@ El dueño no conoce las probabilidades de la demanda. Con el registro de seis d�
 
 Los seis días cuestan 18, es decir, 3 por día. Si todos los días costaran 3, el costo con descuento sería $3+0{,}9\cdot 3+0{,}81\cdot 3+\dots=3/(1-0{,}9)=30$.
 :::
-??? **Minuto 0.** Cada estudiante anota un número. Se retoma en la lámina 29. Pregunta: ¿por qué el día 5 cuesta 4? Había un taladro, llegaron dos clientes y se perdió una venta.
 
 === Lo que Monte Carlo obtiene con los seis días || ejemplo=Ferretería
 :::cols 46 54
@@ -55,7 +54,6 @@ for t in range(6):
 print("G0 truncado:", round(G, 4))
 ```
 :::
-??? Los costos entran con signo menos. Un valor de −14,34 es un costo de 14,34.
 
 === Una bicicleta que se usa hasta que se retira || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
 :::cols 48 52
@@ -133,7 +131,6 @@ La tienda no puede hacer esta cuenta, porque no conoce $P$. Los valores 32 y 8 s
 Un episodio observado fue B, B, M, con retornos 22, 22 y 6. Los dos métodos corrigen una estimación $\hat V(s)$ con la misma forma, $\hat V(s)\leftarrow\hat V(s)+\alpha\,[\text{objetivo}-\hat V(s)]$. Monte Carlo usa como objetivo el retorno acumulado $G_t$. TD(0) usa la ecuación del valor con lo que se observó, el retorno de la semana más la estimación del estado siguiente, $r_{t+1}+\gamma\,\hat V(s_{t+1})$.
 
 El número $\alpha$, entre 0 y 1, es el tamaño del paso. Aquí se deja constante.
-??? **Minuto 10.** Pregunta: si la estimación del estado siguiente es mala, ¿el objetivo de TD(0) sirve? Al comienzo tiene sesgo; el sesgo disminuye a medida que mejoran las estimaciones.
 
 === Primera actualización: de B a B || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 46 54
@@ -162,7 +159,6 @@ print("objetivo", objetivo, "| delta", delta)
 print("V(B) =", V[B], " V(M) =", V[M])
 ```
 :::
-??? El vector tiene una tercera posición para el final, que siempre vale 0. Así la misma línea sirve cuando el episodio termina.
 
 === Segunda y tercera actualización: de B a M y de M al final || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 50 50
@@ -202,7 +198,6 @@ print("V(B) =", V[B], " V(M) =", V[M])
 :::
 
 Las tres líneas de la actualización no cambian; cambia la transición observada. Al terminar el episodio, TD(0) ya hizo tres correcciones, y $\hat V(B)=16{,}5$ y $\hat V(M)=3$ siguen lejos de 32 y 8.
-??? Error frecuente: actualizar `V[siguiente]`. Se corrige el estado de donde se salió, porque de él se observó el retorno.
 
 === Las actualizaciones en un ciclo || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 5 90 5
@@ -226,7 +221,6 @@ for estado, retorno, siguiente in transiciones:
           "delta", delta, "| V =", V[:2])
 ```
 :::
-??? **Minuto 24.** Tape la salida y pida la cuarta actualización: $\delta=23{,}5-16{,}5=7$ y $\hat V(B)=16{,}5+3{,}5=20$.
 
 === TD(0) con muchos episodios de la bicicleta || paso=7,8 || ejemplo=●○○ Bicicleta
 :::cols 42 58
@@ -273,7 +267,6 @@ for alfa in [0.5, 0.05, 0.005]:
 La dificultad nueva es que el proceso no termina. Los días se encadenan uno tras otro y no hay un final desde donde calcular los $G_t$.
 
 La demanda $D$ vale 0, 1 o 2 con probabilidades 0,3, 0,5 y 0,2. El simulador las usa y TD(0) no las recibe.
-??? **Minuto 32.** Muestre primero la columna de frases. $y$ son las unidades después de pedir y $(x)^+$ es el mayor entre $x$ y 0. El dueño ve el retorno realizado y el estado siguiente, pero no sus promedios.
 
 === Épocas, estados, política y descuento en Python || paso=1,2,3,6 || ejemplo=●●○ Ferretería
 :::cols 46 54
@@ -301,7 +294,6 @@ for s in range(S):                     #@2
           politica[s], "| V =", V[s])
 ```
 :::
-??? Pregunta: ¿qué pasa si se empieza en 0? El método llega al mismo sitio, pero tarda más días.
 
 === Simulador de la ferretería || paso=4,5 || ejemplo=●●○ Ferretería
 :::cols 44 56
@@ -331,7 +323,6 @@ for demanda in [1, 2]:
     s = siguiente
 ```
 :::
-??? Error frecuente: contar los sobrantes antes de atender la demanda. Se cuentan al cerrar.
 
 === Transiciones de los seis días || paso=2,3,4,5 || ejemplo=●●○ Ferretería
 :::cols 50 50
@@ -399,7 +390,6 @@ for t in [0, 1]:
     print("  V nuevo ", round(V[s], 4))
 ```
 :::
-??? **Minuto 44.** Haga el día 0 en el tablero y deje el día 1 a los estudiantes. Un $\delta$ negativo significa que el día resultó peor de lo que decía la estimación.
 
 === Actualización con los días 2 y 3 || paso=7 || ejemplo=●●○ Ferretería
 :::cols 50 50
@@ -505,7 +495,6 @@ def td0(demandas, politica, alfa, mostrar=False):
     return V, np.array(historia)
 ```
 :::
-??? **Minuto 54.** `V.copy()` guarda una copia. Con `historia.append(V)` todas las filas de la historia serían la última estimación.
 
 === Los seis días con la función || paso=7 || ejemplo=●●○ Ferretería
 :::cols 54 46
@@ -577,7 +566,6 @@ print("Exacto:   ", np.round(V_exacto, 4))
 print("Seis días:", np.round(V_6, 4))
 ```
 :::
-??? Pida la fila del estado 1, que no pide: con $D=0$ queda 1 (0,3) y con $D=1$ o $2$ queda 0 (0,7).
 
 === TD(0) durante 10 000 días || paso=7,8 || ejemplo=●●○ Ferretería
 :::cols 52 48
@@ -652,7 +640,6 @@ for alfa in [0.2, 0.5]:
 
 </details>
 :::
-??? **Minuto 66.** Cinco minutos en parejas. Error frecuente: usar $\hat V(3)$, el inventario después de pedir, en lugar de $\hat V(2)$, el de la mañana siguiente.
 
 === Monte Carlo con episodios de 40 días || paso=1,7 || ejemplo=●●● TD(0) y Monte Carlo
 :::cols 46 54
@@ -681,7 +668,6 @@ for H in [10, 40, 80]:
 
 Un $H$ corto omite más y uno largo deja menos episodios para promediar.
 :::
-??? **Minuto 72.** Monte Carlo pide que la bodega empiece cada episodio con cierto inventario. En la ferretería real eso no siempre se puede; TD(0) sigue los días como llegan.
 
 === Función de Monte Carlo truncado || paso=7 || ejemplo=●●● TD(0) y Monte Carlo
 :::cols 40 60
@@ -882,7 +868,6 @@ for politica_x in [[3, 0, 0, 0], [1, 0, 0, 0]]:   #@3
           np.round(valor_exacto(politica_x), 2))
 ```
 :::
-??? **Minuto 86.** Pregunta: ¿por qué cuesta menos pedir de a 1? Casi no quedan sobrantes, y la demanda es de a lo sumo un taladro el 80 % de los días. TD(0) evalúa cada regla, pero no propone otra; eso lo hacen SARSA y Q-learning, que son la semana 10.
 
 === Del registro al valor en los tres ejemplos || paso=1,2,4,5,7,8
 | | | Bicicleta | Ferretería, seis días | Ferretería, 20 000 días |

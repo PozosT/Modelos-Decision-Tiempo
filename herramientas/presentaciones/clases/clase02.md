@@ -31,7 +31,6 @@ El dueño también quiere saber cuánto le costará ese día.
 |---|---|
 | Probabilidad, día 3 | |
 :::
-??? **Minuto 0.** Cada estudiante escribe un número antes de avanzar. Se responde en la lámina 14 y se retoma en la 30. Aclare que se pregunta por el día 3 y no por los tres días juntos.
 
 === Estados en los que se puede perder una venta || ejemplo=Ferretería
 :::cols 48 52
@@ -71,7 +70,6 @@ Una oficina revisa cada mañana si su impresora funciona (F) o está dañada (D)
 {4} Cada flecha es la probabilidad de pasar de un estado a otro en un día. La **matriz de transición** $P$ reúne esas probabilidades, y $p_{FD}=0{,}2$ está en la fila F y la columna D.
 
 Hoy, día 0, la impresora funciona. ¿Con qué probabilidad funcionará el día 2?
-??? **Minuto 6.** Pida una respuesta a ojo antes de calcular. Error frecuente: leer primero la columna. La fila es el estado de hoy.
 
 === Los cuatro pasos del modelo de la impresora || paso=1,2,3,4 || ejemplo=●○○ Impresora
 :::cols 46 54
@@ -108,7 +106,6 @@ print("Suma de cada fila:", P.sum(axis=1))
 
 La última línea revisa que cada fila sume uno.
 :::
-??? **Minuto 9.** Pregunta: si el técnico tardara siempre dos días exactos, ¿bastaría saber que hoy está dañada? No. Habría que separar el primero y el segundo día dañada.
 
 === Distribución inicial y distribución del día 1 || paso=5 || ejemplo=●○○ Impresora
 :::cols 50 50
@@ -142,7 +139,6 @@ print("Suma:", pi_1.sum())
 
 Como hoy funciona con certeza, $\boldsymbol\pi(1)$ es la fila F de la matriz.
 :::
-??? **Minuto 13.** Pregunta: ¿qué vector se escribe si hoy está dañada? $(0;\ 1)$. Error frecuente: recorrer la fila en lugar de la columna. Para llegar a F se usan `P[F, F]` y `P[D, F]`, que están en la columna F.
 
 === Dos caminos hasta el día 2 || paso=5 || ejemplo=●○○ Impresora
 ![De F a D en dos pasos hay dos caminos, uno por F y otro por D](../../../diagramas/c01_pasos.svg)
@@ -184,7 +180,6 @@ print("Suma:", round(pi_2.sum(), 4))
 
 El vector va a la izquierda de la matriz, porque cada probabilidad de hoy multiplica una fila.
 :::
-??? **Minuto 22.** Recorra la tabla con el dedo sobre el código. Error frecuente: escribir `P @ pi_1` o usar `*`, que multiplica casilla por casilla sin sumar.
 
 === El ciclo que avanza $n$ períodos || paso=5,6 || ejemplo=●○○ Impresora
 :::cols 47 53
@@ -217,7 +212,6 @@ for n in range(4):
 
 La función recibe la matriz, la distribución inicial y el número de períodos, y sirve para cualquier matriz de transición.
 :::
-??? **Minuto 28.** Pregunta: si hoy está dañada, ¿qué se cambia para repetir la cuenta? Solo `pi_0`, que pasa a ser `[0.0, 1.0]`.
 
 === La ferretería: del enunciado al modelo || paso=1,2,3,4 || ejemplo=●●○ Ferretería
 Al abrir, si no queda ninguna unidad, se piden 3, que llegan antes del primer cliente. Si queda alguna, no se pide. La demanda del día es 0, 1 o 2, con probabilidades 0,3, 0,5 y 0,2, y la que no se puede atender se pierde.
@@ -251,7 +245,6 @@ Abrir con 0 o con 3 deja 3 unidades para atender, y por eso las dos filas son ig
 |||
 $$P=\quad\begin{array}{c|cccc} & 0&1&2&3\\ \hline 0&0&0{,}2&0{,}5&0{,}3\\ 1&0{,}7&0{,}3&0&0\\ 2&0{,}2&0{,}5&0{,}3&0\\ 3&0&0{,}2&0{,}5&0{,}3\end{array}$$
 :::
-??? **Minuto 35.** Reparta las cuatro filas entre cuatro grupos. Error frecuente: poner 1 en la primera casilla de la fila 0, como si la bodega vacía se quedara vacía.
 
 === La función que llena la matriz de la ferretería || paso=3,4 || ejemplo=●●○ Ferretería
 :::cols 42 58
@@ -322,7 +315,6 @@ for n in range(4):
 
 {6} Cada fila es un día y cada columna, un número de unidades. En tres días, la probabilidad de abrir con la bodega vacía pasa de 0 a 0,319.
 :::
-??? **Minuto 42.** Reparta los cuatro renglones del día 2 y arme el vector en el tablero. Después pida las otras tres casillas del día 3 como tarea y compruébelas con la salida.
 
 === Probabilidad de perder una venta cada día || paso=6 || ejemplo=●●○ Ferretería
 :::cols 48 52
@@ -350,7 +342,6 @@ De estos cuatro días, el de mayor riesgo es el día 2, porque es cuando más pr
 
 Compare 0,0654 con el número que escribió al comienzo.
 :::
-??? **Minuto 45.** Pregunta: ¿por qué el riesgo del día 0 es cero? Porque se abre con 3 unidades y la demanda no pasa de 2.
 
 === Costo esperado del día según el estado || paso=5 || ejemplo=●●○ Ferretería
 Se paga 1 por unidad pedida, 1 por unidad en bodega al cierre y 4 por venta perdida. Los dos últimos dependen de la demanda y se promedian con sus probabilidades.
@@ -363,7 +354,6 @@ Se paga 1 por unidad pedida, 1 por unidad en bodega al cierre y 4 por venta perd
 | 3 | 3 | 0 | $3\cdot 0{,}3+2\cdot 0{,}5+1\cdot 0{,}2=2{,}1$ | 0 | 2,1 |
 
 El estado más costoso es abrir con la bodega vacía, porque ese día se pagan las 3 unidades del pedido. Abrir con 1 o con 2 cuesta lo mismo en promedio, aunque por motivos distintos. Con 1 se paga sobre todo por la venta que se puede perder, y con 2, por las unidades que se guardan.
-??? **Minuto 50.** Haga la fila 1 con el curso y deje la fila 2 para que la calculen en parejas.
 
 === El costo por estado en Python || paso=5 || ejemplo=●●○ Ferretería
 :::cols 40 60
@@ -464,7 +454,6 @@ print("Simulada: ", np.round(frecuencia, 4))  #@6
 print("Calculada:", np.round(dist[3], 4))     #@6
 ```
 :::
-??? **Minuto 60.** Cambie la semilla y corra varias veces. Los números cambian en la segunda o tercera cifra decimal.
 
 === Otra regla: pedir cuando queda una unidad || paso=4,5,6 || ejemplo=●●○ Ferretería
 :::cols 50 50
@@ -500,7 +489,6 @@ for s in [0, 1]:
 
 Entre las dos reglas, conviene la actual cuando una venta perdida cuesta 4. La conclusión puede cambiar si ese costo sube.
 :::
-??? **Minuto 64.** En el capítulo 2 se calcula desde qué costo de venta perdida conviene cambiar de regla.
 
 === Una estación de bicicletas compartidas || ejemplo=●●● Bicicletas
 :::cols 56 44
@@ -521,7 +509,6 @@ En cada hora llegan primero las devoluciones y después los retiros. Si la estac
 :::
 
 Hay dos dificultades nuevas. En una misma hora ocurren dos eventos aleatorios, y las probabilidades cambian a las 9:00.
-??? **Minuto 67.** Pida el número y el riesgo del que se protege cada estudiante, quedarse sin bicicletas o sin anclajes.
 
 === La estación: del enunciado al modelo || paso=1,2,3,4 || ejemplo=●●● Bicicletas
 | | Frase del enunciado | Paso del modelo |
@@ -687,7 +674,6 @@ Solo cambia el orden del producto. La probabilidad baja de 0,37 a 0,22, porque l
 
 </details>
 :::
-??? **Minuto 80.** Tres minutos en parejas. La respuesta se abre con la tecla R o con un clic.
 
 === La mañana completa con dos matrices || paso=5,6 || ejemplo=●●● Bicicletas
 :::cols 48 52
@@ -807,7 +793,6 @@ for x0 in range(7):                            #@a
 
 {6} Conviene empezar con 4 bicicletas, con 2,07 clientes no atendidos en promedio. Compare con el número que escribió.
 :::
-??? **Minuto 87.** La decisión se toma una sola vez, a las 6:00. Si un camión pudiera mover bicicletas cada hora, habría que decidir en cada hora y cada estado, que es el tema de la clase 9.
 
 === El estado después de $n$ períodos en los tres ejemplos || paso=1,2,3,4,5,6
 | | | Impresora | Ferretería | Bicicletas |

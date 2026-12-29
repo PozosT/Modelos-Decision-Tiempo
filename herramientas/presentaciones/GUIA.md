@@ -13,7 +13,7 @@ La clase 9 (`clases/clase09.md`) es la referencia aprobada por la profesora. Una
 - Después de cada resultado, qué significa en el problema y qué decisión cambia.
 - Un ejercicio corto por clase, con la respuesta dentro de `<details><summary>Respuesta (tecla R)</summary>`.
 - Última lámina: tabla que compara los ejemplos por el mismo procedimiento, qué necesita y qué entrega el método, cuándo deja de servir y qué trae la clase siguiente.
-- Notas de la profesora (`??? `) en unas 10 a 15 láminas: minuto (sesión de unos 90), pregunta literal al curso, error frecuente.
+- Notas de la profesora en `notas/claseNN.md`, un archivo que Git no guarda, para unas 10 a 15 láminas: minuto (sesión de unos 90), pregunta literal al curso, error frecuente.
 
 ## Clase autocontenida
 

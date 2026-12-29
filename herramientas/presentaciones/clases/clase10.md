@@ -30,7 +30,6 @@ El agua que queda al final vale 30 por unidad.
 | Guardar todo | nada | todo |
 | Dejar un espacio | 1 si está lleno; si no, nada | todo |
 :::
-??? **Minuto 0.** Pida que cada estudiante escriba el orden y una cifra por regla. Se responde en la lámina 17. Las semanas 1 y 2 son de lluvia y las semanas 3 y 4, de la temporada seca.
 
 === Una bicicleta que se usa o se repara || ejemplo=●○○ Bicicleta
 ![La bicicleta con sus estados buena y mala y las transiciones de usar y reparar](../../../diagramas/c05_bicicleta.svg)
@@ -38,7 +37,6 @@ El agua que queda al final vale 30 por unidad.
 Una tienda alquila una bicicleta durante tres semanas. Al empezar cada semana decide qué hacer con ella. Si está buena, usarla deja 22 mil pesos; si está mala, deja mil. La buena que se usa amanece mala la semana siguiente con probabilidad 0,5. Reparar la mala cuesta 8 mil, toma la semana completa y la deja buena. Al final de la temporada la bicicleta no vale nada.
 
 La dueña propone usarla siempre y no gastar en reparaciones. Se quiere saber cuánto recibe con esa regla y cuánto deja de recibir.
-??? **Minuto 5.** Este ejemplo se desarrolló en la clase 9 y aquí se repite completo, más rápido. Pregunta: si la bicicleta está mala en la última semana, ¿la repararía?
 
 === Épocas, estados, decisiones y retornos de la bicicleta || paso=1,2,3,4 || ejemplo=●○○ Bicicleta
 :::cols 46 54
@@ -79,7 +77,6 @@ print("r(buena, reparar) =", r[B, REPARAR])
 
 `np.nan` marca la decisión que no es factible.
 :::
-??? Error frecuente: poner 0 en la casilla no factible. Al buscar el máximo se podría escoger esa decisión.
 
 === Transiciones y contorno de la bicicleta || paso=5,6 || ejemplo=●○○ Bicicleta
 :::cols 46 54
@@ -187,7 +184,6 @@ V_usar = evaluar_politica([P] * T, [r] * T,
 print(V_usar)
 ```
 :::
-??? **Minuto 20.** Pida que señalen en el código cada símbolo de la fórmula. `[P] * T` repite las mismas matrices en las tres semanas. La salida tiene la semana 1 arriba y el contorno en la última fila.
 
 === La mejor decisión en cada semana, a mano || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 48 52
@@ -260,7 +256,6 @@ def induccion_hacia_atras(P, r, contorno):
     return V, politica, Q
 ```
 :::
-??? **Minuto 31.** Compare esta función con `evaluar_politica` línea por línea. Aparecen el ciclo de decisiones y el máximo. `np.nanmax` busca el máximo sin contar los `nan`, y `np.nanargmax` devuelve su posición.
 
 === «Usar siempre» frente a la política óptima || paso=8 || ejemplo=●○○ Bicicleta
 :::cols 44 56
@@ -327,7 +322,6 @@ print(r_emb[2])         # semana 3
 print("Contorno:", contorno_emb)
 ```
 :::
-??? **Minuto 40.** `range(s + 1)` recorre 0, 1, …, s. Las casillas con $a>s$ se quedan en `nan` y ninguna función las escoge.
 
 === Transiciones del embalse || paso=5 || ejemplo=●●○ Embalse
 :::cols 45 55
@@ -431,7 +425,6 @@ for t in range(4):
     print(t + 1, "    ", todo[t], guardar[t], espacio[t])
 ```
 :::
-??? `espacio[:3, 3] = 1` escribe en las filas 0, 1 y 2 (semanas 1 a 3) de la columna del nivel 3. Pregunta: ¿qué falla si una regla pone $a>s$? El retorno es `nan` y el valor también.
 
 === Valor de turbinar todo, a mano y con la función || paso=7,8 || ejemplo=●●○ Embalse
 Con esta regla quedan 0 unidades. El nivel siguiente es el aporte, y el futuro es el mismo para los cuatro niveles.
@@ -478,7 +471,6 @@ for k in range(4):
           "| pierde", round(optimo - valor, 2))
 ```
 :::
-??? La óptima también se puede evaluar, y `evaluar_politica` devuelve 345,12. Es una buena comprobación de las dos funciones. Pregunta: ¿en qué casilla de la semana 1 difieren «dejar un espacio» y la óptima si el embalse está lleno? La óptima turbina 2.
 
 === Semanas en las que se pierden los 49,12 || paso=7,8 || ejemplo=●●○ Embalse
 :::cols 44 56
@@ -521,7 +513,6 @@ print("Corregir solo la 2:", round(V_solo[0, 3], 2))
 
 {d} Corregir solo la semana 2 sube el valor de 296 a 322,70.
 :::
-??? Las cuatro pérdidas suman 49,12. Corregir solo la semana 3 da 304,60, y corregir solo la 1 o solo la 4 deja 296. Error frecuente: escribir `mezcla = pol_emb` sin `.copy()`, que cambia también la política óptima.
 
 === Simulación de 10 000 temporadas || paso=7,8 || ejemplo=●●○ Embalse
 :::cols 40 60
@@ -567,7 +558,6 @@ print("Todo:   ", round(ing_todo.mean(), 1),
       "| vierte", round(ver_todo.mean(), 2))
 ```
 :::
-??? **Minuto 64.** La semilla va dentro de la función para que las dos políticas reciban los mismos aportes. `np.random.choice(3, p=...)` devuelve 0, 1 o 2 con esas probabilidades.
 
 === Valor del agua en la semana 1, a mano || paso=7 || ejemplo=●●○ Embalse
 Sea $W_t(y)$ el valor esperado de dejar $y$ unidades después de turbinar. El **valor del agua** de la unidad $y$ es lo que agrega guardarla, $W_t(y)-W_t(y-1)$. En la semana 1 se usan los valores óptimos de la semana 2, $V_2=(140{,}6;\ 213{,}6;\ 263;\ 303)$.
@@ -646,7 +636,6 @@ Un cupo que no se vende antes de la salida no vale nada.
 :::
 
 Respecto al embalse hay una dificultad nueva. Al decidir todavía no se sabe si habrá venta, y el precio cambia la probabilidad de vender. El retorno es un ingreso **esperado**.
-??? **Minuto 73.** Dos minutos para llenar las seis casillas con A o B. Pregunta: ¿qué empuja el precio hacia abajo, que queden muchos cupos o que quede poco tiempo?
 
 === Épocas, estados, decisiones y retornos del vuelo || paso=1,2,3,4 || ejemplo=●●● Vuelo
 :::cols 46 54
@@ -684,7 +673,6 @@ print("Ingreso esperado con un cupo:",
 
 En un solo período el precio bajo deja más dinero. El alto puede convenir porque conserva el cupo para después.
 :::
-??? Error frecuente: poner 200 y 120 como retornos. Ese ingreso solo se recibe si hay venta.
 
 === Transiciones y contorno del vuelo || paso=2,4,5,6 || ejemplo=●●● Vuelo
 :::cols 40 60
@@ -738,7 +726,6 @@ print("Período 2, un cupo:", Q_vue[1, 1].round(3), "| dos cupos:", Q_vue[1, 2].
 ```
 
 Con un cupo conviene esperar al cliente que paga 200, porque todavía queda otro período para venderlo a 120. Con dos cupos vender uno no reduce el futuro: en el período 3 vale lo mismo tener uno que dos.
-??? **Minuto 79.** Pida que calculen la fila de $c=2$ antes de mostrarla. La función es la misma de la bicicleta y del embalse.
 
 === Período 1 y política óptima con dos cupos || paso=7,8 || ejemplo=●●● Vuelo
 :::cols 50 50
@@ -830,7 +817,6 @@ Solo cambia la probabilidad de aceptar. Con dos cupos en el período 1 ahora se 
 
 </details>
 :::
-??? **Minuto 83.** Cinco minutos en parejas. La respuesta se abre con la tecla R o con un clic. $\Delta_2(2)=129{,}6-105{,}36$.
 
 === Diez cupos y cuarenta períodos frente a un precio fijo || paso=7,8 || ejemplo=●●● Vuelo
 :::cols 48 52
@@ -872,7 +858,6 @@ print("Siempre 120:", round(V_120[0, 10], 2))       #@8
 
 Cobrar siempre 200 pierde 47,7, un 2,7 % de la óptima, y puede bastar. Cobrar siempre 120 pierde 590,7.
 :::
-??? **Minuto 88.** Pregunta: si en el período 25 quedan 8 cupos, ¿qué precio se cobra? En el mapa es 120, porque con 8 cupos el precio de 200 llega hasta el período 22.
 
 === Evaluación y comparación en los tres ejemplos || paso=2,3,7,8
 | | | Bicicleta | Embalse | Vuelo |

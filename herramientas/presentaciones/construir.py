@@ -2,8 +2,8 @@
 
 Uso: python construir.py [--notas] [claseNN ...]        (sin clases, todas)
 
-Las presentaciones del sitio salen sin las notas de la profesora. Con --notas se escribe una copia que sí las trae en
-con_notas/, una carpeta que Git no guarda.
+Las presentaciones del sitio salen sin las notas de la profesora. Con --notas se leen las notas de notas/claseNN.md y se
+escribe en con_notas/ una copia que sí las trae. Git no guarda ninguna de las dos carpetas.
 
 El código de cada clase se ejecuta en orden, en un mismo espacio de nombres, y su salida se incrusta en la
 lámina. Cada HTML queda completo en un solo archivo y se puede abrir sin conexión. El formato de los .md está descrito en README.md.
@@ -29,7 +29,7 @@ from pygments.lexers import PythonLexer
 AQUI = Path(__file__).resolve().parent
 RAIZ = AQUI.parents[1]
 SALIDA = RAIZ / "_extra" / "presentaciones"
-CON_NOTAS = AQUI / "con_notas"
+NOTAS, CON_NOTAS = AQUI / "notas", AQUI / "con_notas"
 MD = MarkdownIt("commonmark", {"html": True}).enable("table")
 AZUL, VINO, DORADO, VERDE, GRIS = "#1C2B4A", "#8B1538", "#A9852B", "#1b7a3c", "#6b7280"
 plt.rcParams.update({"figure.figsize": (6.4, 3.6), "font.family": "sans-serif", "font.size": 11, "axes.spines.top": False,
@@ -48,14 +48,28 @@ class Clase:
         cabeza, *partes = re.split(r"^=== ", self.ruta.read_text(encoding="utf-8"), flags=re.M)
         datos = dict(re.findall(r"^(\w+): *(.+)$", cabeza, flags=re.M))
         datos["pasos"] = [p.strip() for p in datos.get("pasos", "").split("|") if p.strip()]
+        apuntes = self.lee_notas()
         laminas = []
         for p in partes:
             titulo, _, cuerpo = p.partition("\n")
             titulo, *ops = [x.strip() for x in titulo.split(" || ")]
             ops = dict(o.split("=", 1) for o in ops)
-            cuerpo, _, nota = cuerpo.partition("\n??? ")
-            laminas.append((titulo, ops, cuerpo.strip(), nota.strip()))
+            if re.search(r"^\?\?\?", cuerpo, flags=re.M):
+                sys.exit(f"{self.ruta.name}, «{titulo}»: las notas van en notas/{self.ruta.name}, que Git no guarda.")
+            laminas.append((titulo, ops, cuerpo.strip(), apuntes.pop(titulo, "")))
+        if apuntes:
+            sys.exit(f"notas/{self.ruta.name}: no hay láminas con estos títulos: {', '.join(apuntes)}")
         return datos, laminas
+
+    def lee_notas(self):
+        """notas/claseNN.md: «=== título de la lámina» y debajo su nota."""
+        if not self.notas:
+            return {}
+        ruta = NOTAS / self.ruta.name
+        if not ruta.exists():
+            sys.exit(f"Falta notas/{ruta.name}")
+        partes = re.split(r"^=== ", ruta.read_text(encoding="utf-8"), flags=re.M)[1:]
+        return {t.strip(): n.strip() for t, _, n in (p.partition("\n") for p in partes)}
 
     # Los trozos ya convertidos se guardan aparte para que Markdown no los toque.
     def guarda(self, h, bloque=False):

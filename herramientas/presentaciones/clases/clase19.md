@@ -27,7 +27,6 @@ Registro de tres herramientas que se usaron hasta que se rompieron. Junto a cada
 :::
 
 Escriba también cuántas herramientas cree que hay que gastar para aprender la regla correcta, y cuántas para conocer su valor con un error menor que 1.
-??? **Minuto 0.** Cada estudiante anota tres respuestas: el desgaste y los dos números de herramientas. Se retoman en la lámina 29. El registro es el de la clase 17.
 
 === Valor de usar la herramienta hasta que se rompa || ejemplo=Herramienta
 :::cols 46 54
@@ -59,7 +58,6 @@ for retornos in registro:
 print("Promedio:", round(suma / 3, 4))
 ```
 :::
-??? Pregunta: ¿qué regla siguió el jefe de taller en estas tres herramientas? Siempre «usar», también en G. Por eso el registro no dice nada sobre retirar.
 
 === Una bicicleta que se usa o se repara || ejemplo=●○○ Bicicleta
 ![La bicicleta con sus estados buena y mala y las transiciones de usar y reparar](../../../diagramas/c05_bicicleta.svg)
@@ -69,7 +67,6 @@ Una tienda alquila una bicicleta. Cada semana la encuentra buena o mala y decide
 No hay fecha final, y un peso de la próxima semana vale la mitad de uno de hoy. ¿Repararía usted la bicicleta mala?
 
 Las flechas del diagrama llevan las probabilidades. Quien no conoce el diagrama solo observa cada semana una **transición** $(s,a,r,s')$, es decir, el estado, la decisión, el retorno y el estado siguiente. Por ejemplo, $(B,\text{usar},22,M)$.
-??? **Minuto 6.** Pregunta: con una sola transición $(B, \text{usar}, 22, M)$, ¿se puede saber que la probabilidad de amanecer mala es 0,5? El ejemplo muestra que no hace falta estimarla.
 
 === Modelo de la bicicleta || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
 :::cols 47 53
@@ -110,7 +107,6 @@ print("r(M, reparar) =", r[M, REPARAR])
 print("P(B | M, reparar) =", P[REPARAR][M, B])
 ```
 :::
-??? La casilla no factible lleva `np.nan`. Su fila en `P_reparar` se llena para completar la matriz y nunca se usa. No hay un `T` porque el problema no termina.
 
 === El simulador conoce el modelo y el algoritmo no || paso=4,5 || ejemplo=●○○ Bicicleta
 :::cols 46 54
@@ -144,7 +140,6 @@ for semana in range(4):
     s = s2
 ```
 :::
-??? Insista en la separación: todo lo que está arriba de `return` desaparece cuando se trabaja con una máquina real.
 
 === Valor exacto de la bicicleta || paso=6,8 || ejemplo=●○○ Bicicleta
 :::cols 50 50
@@ -175,7 +170,6 @@ print("En M: usar", round(usar, 4),
 
 El código empieza en cero y repite la ecuación hasta que los números dejan de cambiar. `P_usar[B] @ V` es el promedio $\sum_{s'}P(s'\mid s,a)V(s')$. Este método se llama iteración de valor.
 :::
-??? **Minuto 14.** Este cálculo usa `r` y `P`. Sirve de referencia para juzgar lo que aprende el algoritmo, que no los recibe.
 
 === Por qué se aprende $Q$ en lugar de $V$ || ejemplo=●○○ Bicicleta
 ![Con la tabla V* hace falta el modelo para decidir; con la tabla Q* basta mirar la fila del estado](../../../diagramas/c10_tablas.svg)
@@ -192,7 +186,6 @@ $$\hat Q(s,a)\ \leftarrow\ \hat Q(s,a)+\alpha\Big[\underbrace{r+\gamma\max_{a'}\
 ![La actualización de Q-learning usa el mayor valor de la fila del estado siguiente](../../../diagramas/c10_qlearning.svg)
 
 $\hat Q$ es la estimación de $Q^*$ que guarda el algoritmo. Suponga que ya va en $\hat Q(B,\text{usar})=20$, $\hat Q(M,\text{usar})=4$ y $\hat Q(M,\text{reparar})=6$. El objetivo es lo que se ganó hoy más el mejor valor que la tabla da al estado siguiente. El tamaño del paso $\alpha$ dice qué fracción del camino se avanza. Con $\alpha=0{,}5$, la casilla avanza la mitad entre 20 y 25.
-??? **Minuto 20.** Pregunta: ¿qué parte de la fórmula de TD(0) cambió? El valor $\hat V(s')$ se reemplazó por el máximo de la fila de $s'$.
 
 === Cuatro actualizaciones desde una tabla en ceros || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 47 53
@@ -227,7 +220,6 @@ for s, a, retorno, s2 in observadas:
 
 `np.nanmax` da el mayor valor de la fila sin contar la casilla no factible. {e} Cada transición cambia una sola casilla.
 :::
-??? Error frecuente: usar en la tercera actualización el valor 0 de $\hat Q(B,\text{usar})$. La primera semana ya lo cambió a 11.
 
 === Política de la bicicleta después de 5000 semanas || paso=7,8 || ejemplo=●○○ Bicicleta
 :::cols 44 56
@@ -262,7 +254,6 @@ print("Bicicleta mala:", acciones[np.nanargmax(Q[M])])   #@8
 
 {b} Escoger. {c} Observar. {d} Objetivo. {e} Corregir. {f} Pasar al estado siguiente.
 :::
-??? **Minuto 28.** Pida que señalen la única línea en que el algoritmo se comunica con el simulador. Es la {c}.
 
 === Épocas, estados, decisiones y descuento de la herramienta || paso=1,2,3,6 || ejemplo=●●○ Herramienta
 :::cols 46 54
@@ -293,7 +284,6 @@ print("Filas y columnas:", Q.shape)
 print("Valor del estado terminal:", max(Q[R]))
 ```
 :::
-??? Error frecuente: numerar los días de forma continua entre herramientas. Cada herramienta es un episodio y empieza otra vez en N.
 
 === Retornos y transiciones que usa el simulador || paso=4,5 || ejemplo=●●○ Herramienta
 :::cols 47 53
@@ -324,7 +314,6 @@ for s in range(3):
 
 El promedio de un día con la herramienta gastada es negativo. El algoritmo nunca recibe ese −9; solo observa retornos de 3 y de −17.
 :::
-??? Pregunta: ¿por qué $r(N,\text{usar})=10$ sin descuento por rotura? Porque la fila N tiene probabilidad 0 de llegar a R.
 
 === Simulador de un día con la herramienta || paso=4,5 || ejemplo=●●○ Herramienta
 :::cols 44 56
@@ -363,7 +352,6 @@ for dia in range(4):
     print("G usar", retorno, estados[s2])
 ```
 :::
-??? `break` detiene el ciclo y `s2` conserva el estado sorteado. **Minuto 38.**
 
 === Valores exactos para juzgar lo aprendido || paso=8 || ejemplo=●●○ Herramienta
 :::cols 46 54
@@ -402,7 +390,6 @@ print("Usar hasta que se rompa:", round(V_romper[N], 2))
 
 `max` corresponde a la regla óptima. La otra regla siempre usa.
 :::
-??? **Minuto 44.** El 0,45 es $0{,}9\cdot 0{,}5$ y el 0,36 es $0{,}9\cdot 0{,}4$. En un taller real esta lámina no existe, porque nadie conoce `P_usar`.
 
 === Decisión $\varepsilon$-voraz || paso=7 || ejemplo=●●○ Herramienta
 :::cols 46 54
@@ -436,7 +423,6 @@ print("Voraz en G:", acciones[np.argmax(ejemplo[G])])
 print("Fracción que usa:", veces_usar / 10000)
 ```
 :::
-??? Pregunta: ¿por qué la fracción es cercana a 0,1 y no a 0,2? La mitad de las veces que se explora sale otra vez la voraz.
 
 === Primera herramienta a mano || paso=7 || ejemplo=●●○ Herramienta
 Con $\alpha=0{,}5$, $\varepsilon=0{,}2$ y la tabla en cero. $U_t$ sortea la decisión y $U'_t$, el estado siguiente.
@@ -450,7 +436,6 @@ Con $\alpha=0{,}5$, $\varepsilon=0{,}2$ y la tabla en cero. $U_t$ sortea la deci
 Los objetivos de los dos primeros días solo contienen el retorno del día, porque la fila del estado siguiente todavía está en cero.
 
 La herramienta se rompió estando gastada y la casilla $\hat Q(G,\text{usar})$ quedó en $-8{,}5$. Retirar en $G$ sigue en 0, que es mayor. Con una sola herramienta, la decisión voraz en $G$ ya es retirar.
-??? **Minuto 48.** Los sorteos hacen las veces del taller. En la columna de $s'$ se usa la tabla de la lámina 14.
 
 === Segunda herramienta a mano || paso=7 || ejemplo=●●○ Herramienta
 La tabla empieza con lo que dejó la primera: $\hat Q(N,\text{usar})=5$, $\hat Q(U,\text{usar})=4$, $\hat Q(G,\text{usar})=-8{,}5$ y retirar en 0.
@@ -492,7 +477,6 @@ for s, a, retorno, s2 in dias:
 print(Q)
 ```
 :::
-??? Este código sirve para un registro histórico. Cualquier archivo con cuatro columnas, estado, decisión, retorno y estado siguiente, se procesa igual.
 
 === *Q‑learning*: del algoritmo a la función || paso=7 || ejemplo=●●○ Herramienta
 :::cols 42 58
@@ -528,7 +512,6 @@ def q_learning(herramientas, epsilon, alfa):
     return Q, historia
 ```
 :::
-??? **Minuto 58.** Pida que tapen la línea {c} y digan qué se escribiría en su lugar en un taller real: leer del registro del día el retorno y el estado en que amaneció.
 
 === Tabla aprendida con 5000 herramientas || paso=7,8 || ejemplo=●●○ Herramienta
 :::cols 52 48
@@ -584,7 +567,6 @@ print("Con 0.1:", round(7.9 + 0.1 * (-12 - 7.9), 2))
 
 </details>
 :::
-??? **Minuto 66.** Cinco minutos en parejas. El objetivo de la primera es $10+0{,}9\cdot 7{,}9=17{,}11$, con el valor de $U$ antes de la rotura.
 
 === Cambios de decisión con un paso de 0,5 || paso=7 || ejemplo=●●● Exploración y paso
 :::cols 46 54
@@ -616,7 +598,6 @@ eje.set_xlim(0, 200); eje.set_xlabel("Herramientas")
 eje.set_title("Estimación de $Q$(U, usar) con paso 0,5", loc="left", color=AZUL, fontsize=12)
 ```
 :::
-??? **Minuto 70.** La gráfica muestra las primeras 200 herramientas. Pregunta: si se detiene el aprendizaje en una herramienta cualquiera, ¿qué regla se entrega? Depende de lo que pasó con la última.
 
 === Peso de cada objetivo según el tamaño del paso || paso=7 || ejemplo=●●● Exploración y paso
 ![El peso de cada objetivo en la estimación con paso 1/n y con paso constante 0,5](../../../diagramas/c10_pasos.svg)
@@ -629,7 +610,6 @@ Una casilla empieza en 0 y recibe los objetivos 10, 20 y 12. La letra $n$ cuenta
 | $\alpha=0{,}5$ | $0+0{,}5\,(10-0)=5$ | $5+0{,}5\,(20-5)=12{,}5$ | $12{,}5+0{,}5\,(12-12{,}5)=12{,}25$ |
 
 Con $1/n$ la estimación es el promedio de todos los objetivos y cada vez se mueve menos. El paso constante da más peso a lo reciente y nunca deja de moverse.
-??? Pregunta: ¿cuál conviene si los primeros objetivos se calcularon con una tabla casi en cero? Uno que los olvide, pero que también vaya disminuyendo. De ahí sale $1/n^{0{,}8}$.
 
 === Paso decreciente con el número de visitas || paso=7 || ejemplo=●●● Exploración y paso
 :::cols 40 60
@@ -670,7 +650,6 @@ sale = q_learning_visitas(5000, np.full(5000, 0.2), 0.8)
 print("Usar en N, U y G:", np.round(sale[0][:3, USAR], 2))
 ```
 :::
-??? Con las mismas 5000 herramientas, el error en N baja de 2,09 a 0,01. La casilla (G, usar) solo se corrigió 281 veces, porque en G casi siempre se retira. Las condiciones exactas del teorema de Watkins y Dayan están en el capítulo 10.
 
 === Comparación de tres reglas para el paso || paso=7,8 || ejemplo=●●● Exploración y paso
 :::cols 53 47
@@ -741,7 +720,6 @@ Con $\varepsilon=1$ se decide siempre al azar. El taller gana mucho menos, y aun
 
 Con $\varepsilon=0{,}05$ se aprende la regla óptima y se pierde poco mientras tanto.
 :::
-??? **Minuto 82.** La propiedad de la última fila se llama aprendizaje fuera de política. SARSA no la tiene y se estudia en la clase 20.
 
 === Exploración que disminuye con el tiempo || paso=7 || ejemplo=●●● Exploración y paso
 :::cols 50 50
@@ -816,7 +794,6 @@ La regla queda aprendida desde la herramienta 3, porque una gastada casi siempre
 
 Compare las tres cifras con las que escribió al comienzo.
 :::
-??? **Minuto 86.** Los valores 27,11 y 19,58 se calcularon en la lámina 15. El promedio de las tres herramientas del registro había dado 19,50.
 
 === De las transiciones observadas a la política || paso=1,2,3,4,5,6,7,8
 | | | Bicicleta | Herramienta | Exploración y paso |

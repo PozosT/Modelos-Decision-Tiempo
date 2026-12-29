@@ -25,7 +25,6 @@ La llenadora calibrada vale 10. Ningún otro intento da retorno.
 :::
 
 Usted quiere que el técnico aprenda rápido y puede premiarlo por el camino. ¿Qué premiaría y con cuánto? Piense después qué haría un técnico que solo busca cobrar lo más posible.
-??? **Minuto 0.** Cada estudiante escribe un premio y su monto. La propuesta más frecuente es pagar cada prueba que pasa. Se evalúa en la lámina 16, y la respuesta está en la última.
 
 === Intentos hasta el primer retorno || ejemplo=Calibración
 :::cols 50 50
@@ -55,7 +54,6 @@ for s in range(4):
           round(m[s], 1), "intentos")
 ```
 :::
-??? Compruebe la ecuación de $s=3$ con la salida: $1+\tfrac23\cdot 120=81$.
 
 === Un bono y un potencial en un pasillo || paso=4 || ejemplo=●○○ Pasillo
 Un robot recorre tres casillas, avanza o retrocede, y recibe 10 al llegar a la meta. Para que aprenda más rápido se le paga un **bono** de 1 cada vez que avanza. Ir directo cobra $10+1+1=12$. Si retrocede y vuelve a avanzar cobra 13, y cada vuelta suma otro 1, así que le conviene dar vueltas. Cobrar sin cumplir lo que se quería es ***reward hacking***.
@@ -65,7 +63,6 @@ Un robot recorre tres casillas, avanza o retrocede, y recibe 10 al llegar a la m
 El **potencial** $\Phi(s)$ es un número por estado; aquí, la distancia a la meta con signo menos. En lugar del bono se suma
 $$F(s,a,s')=\gamma\,\Phi(s')-\Phi(s)$$
 Retroceder devuelve lo que se cobró al avanzar. Este cambio se llama **moldeado basado en potenciales**.
-??? **Minuto 7.** Pregunta: ¿cuánto cobra con el bono si da diez vueltas? $12+10=22$.
 
 === Una bicicleta que se usa o se repara || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
 :::cols 50 50
@@ -105,7 +102,6 @@ for s, a in pares:
           r_bici[s, a], "| mañana", P_bici[s, a])
 ```
 :::
-??? `P_bici[s, a]` es la fila de probabilidades del estado siguiente. La casilla (B, reparar) no es factible y no se usa.
 
 === Q-learning aprende con las transiciones que observa || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 50 50
@@ -139,7 +135,6 @@ print("Q(B, usar) =", Q[B, USAR])
 
 La función sirve para cualquier problema con tabla. Cambian los estados, las decisiones y las transiciones que se le dan.
 :::
-??? **Minuto 14.** `Q[s, a] += ...` cambia la tabla que recibió la función. No hace falta devolverla.
 
 === Potencial de la bicicleta y término que se suma || paso=4 || ejemplo=●○○ Bicicleta
 :::cols 46 54
@@ -171,7 +166,6 @@ for s in [B, M]:
               " F =", F)
 ```
 :::
-??? Error frecuente: olvidar el factor $\gamma$ y escribir $\Phi(s')-\Phi(s)$. Con $\gamma<1$ se pierde la garantía de la lámina 9.
 
 === Tres actualizaciones con el potencial y sin él || paso=4,7 || ejemplo=●○○ Bicicleta
 :::cols 54 46
@@ -204,7 +198,6 @@ print("Con potencial:")
 print(aprender_registro(phi_bici))
 ```
 :::
-??? **Minuto 20.** Pida la cuenta de la segunda fila antes de mostrar la columna con potencial. La casilla (B, reparar) no es factible y se queda en cero; su valor no altera estas tres cuentas.
 
 === El potencial no cambia la política óptima || paso=7,8 || ejemplo=●○○ Bicicleta
 :::cols 46 54
@@ -239,7 +232,6 @@ print("Decisión en M:", np.argmax(Q_sin[M]), "y",   #@8
       np.argmax(Q_con[M]))                            #@8
 ```
 :::
-??? **Minuto 26.** `np.nan` marca la casilla no factible y `np.nanmax` la salta. El teorema vale para cualquier potencial. Uno malo deja la misma política óptima, pero puede demorar el aprendizaje.
 
 === Épocas, estados y decisiones de la calibración || paso=1,2,3 || ejemplo=●●○ Calibración
 :::cols 46 54
@@ -325,7 +317,6 @@ print("Mejor posición:",
 
 El código repite 300 veces la ecuación de Bellman desde una tabla en cero. Este cálculo se llama **iteración de valor**. El técnico no puede hacerlo porque no conoce `clave`.
 :::
-??? **Minuto 32.** La fila de L se queda en cero, y por eso el último acierto vale exactamente 10.
 
 === El potencial de la calibración || paso=4 || ejemplo=●●○ Calibración
 :::cols 50 50
@@ -352,7 +343,6 @@ for s in range(4):
 
 La función `termino_F` es la de la bicicleta. Solo cambian el potencial y el descuento.
 :::
-??? Error frecuente: poner $\Phi(\text{L})=4$. Con un estado terminal el potencial tiene que ser 0; de lo contrario se le regala un retorno a la llegada y se pierde la garantía.
 
 === Cinco intentos a mano || paso=7 || ejemplo=●●○ Calibración
 Son los cinco intentos del comienzo de la clase, con $\alpha=0{,}5$ y la tabla en cero. El objetivo con moldeado es $r+F+0{,}95\max_{a'}\hat Q(s',a')$.
@@ -366,7 +356,6 @@ Son los cinco intentos del comienzo de la clase, con $\alpha=0{,}5$ y la tabla e
 | 5 | 1, posición 3 | 2 | 0,90 | $0{,}9+0{,}95\cdot 0=0{,}9$ | $0{,}5\cdot 0{,}9=0{,}45$ | 0 |
 
 Sin moldeado, los cinco objetivos son cero y la tabla no aprende nada. Con moldeado, la tabla ya prefiere la posición 2 en el primer parámetro y la 3 en el segundo, que son las correctas.
-??? **Minuto 38.** Deje el intento 3 para que lo calculen. El máximo de la fila 0 es 0,475 porque el intento 2 ya la cambió.
 
 === Los cinco intentos en Python || paso=7 || ejemplo=●●○ Calibración
 :::cols 40 60
@@ -429,7 +418,6 @@ vuelta += GAMMA**3 * termino_F(3, 0, phi, GAMMA)
 print("Ciclo con potencial:", round(abs(vuelta), 6))
 ```
 :::
-??? **Minuto 45.** Compare con los premios que escribieron al comienzo. El resultado supone que cada llenadora se evalúa por separado. Si se contaran las llenadoras siguientes, terminar y repetir valdría $15{,}99/(1-0{,}95^4)=86{,}2$ y el bono no cambiaría la política.
 
 === Escoger la posición y saber cuándo se aprendió || paso=3,7 || ejemplo=●●○ Calibración
 :::cols 40 60
@@ -502,7 +490,6 @@ Q, n = q_learning(clave, 3, np.zeros(5), 2.0, 20000, 0, False)
 print("Con bono, posiciones:", Q[:4].argmax(axis=1) + 1)
 ```
 :::
-??? **Minuto 52.** `if a == clave[s]` está en el lado de quien paga el bono, no en el del técnico.
 
 === Intentos necesarios en treinta repeticiones || paso=8 || ejemplo=●●○ Calibración
 :::cols 50 50
@@ -565,7 +552,6 @@ Con $\Phi(s)=5s$, terminar recibe $10-15=-5$ y fallar en $s=3$ recibe $-15$. La 
 
 </details>
 :::
-??? **Minuto 58.** Cinco minutos en parejas. El retorno −5 al terminar parece un castigo, pero se compara con −15 más el valor de volver a empezar.
 
 === Una herramienta de corte que se usa o se retira || ejemplo=●●● Herramienta
 :::cols 54 46
@@ -587,7 +573,6 @@ La decisión se toma con tres niveles de información:
 :::
 
 ¿En qué estado la retiraría usted? En las láminas que siguen se resuelve este problema con ocho métodos, se explica qué hace cada uno y se comparan sus resultados.
-??? **Minuto 64.** Cada estudiante anota su respuesta. Con un solo problema se ve qué pide cada método y qué devuelve.
 
 === El modelo de la herramienta en Python || paso=1,2,3,4,5,6 || ejemplo=●●● Herramienta
 :::cols 44 56
@@ -702,7 +687,6 @@ while True:
 
 En la salida, 0 es usar y 1 es retirar. Retirar la gastada sube el valor de la herramienta nueva de 19,576 a 27,107.
 :::
-??? En R las dos decisiones valen lo mismo; se fija retirar para que la comparación no dependa de ese estado.
 
 === Con modelo: programa lineal || paso=7 || ejemplo=●●● Herramienta
 :::cols 46 54
@@ -744,7 +728,6 @@ print("Valores:", V_lp[:3].round(3))
 print("Decisión:", tabla_Q(V_lp)[:3].argmax(axis=1))  #@c
 ```
 :::
-??? **Minuto 74.** `lp +=` agrega primero el objetivo y después cada restricción. `tabla_Q` convierte los valores en decisiones.
 
 === Con un simulador: rollout || paso=7 || ejemplo=●●● Herramienta
 :::cols 50 50
@@ -787,7 +770,6 @@ for s in [N, U, G]:
 
 En G se retira, porque usar promedia −14,12. La regla mejorada es la óptima.
 :::
-??? El rollout es la primera mejora de la iteración de política, con los valores estimados por simulación. Compare con la primera línea de la lámina 24: 19,576; 1,705 y −14,063 son los valores exactos de usar siempre.
 
 === Sin modelo: control Monte Carlo || paso=7 || ejemplo=●●● Herramienta
 :::cols 40 60
@@ -892,7 +874,6 @@ for metodo in ["SARSA", "Q-learning",
 Las tres últimas columnas son lo que vale usar la herramienta. Retirar vale 0, y en las ocho filas se usa en N y en U y se retira en G.
 
 El rollout califica la regla «usar siempre», Monte Carlo y SARSA califican una política que explora, y los demás estiman la óptima. Con modelo no se gasta ninguna herramienta. Sin modelo hay que observar miles y los valores quedan aproximados.
-??? **Minuto 86.** Pida que comparen con lo que anotaron en la lámina 21. El valor exacto de la política que explora con $\varepsilon=0{,}2$ es 23,29 en N y 9,52 en U, cerca de las filas de Monte Carlo y SARSA.
 
 === Los tres ejemplos de la clase y el recorrido del curso || paso=2,3,4,7,8
 | | | Bicicleta | Calibración | Herramienta |

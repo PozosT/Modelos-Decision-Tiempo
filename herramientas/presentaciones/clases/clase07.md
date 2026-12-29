@@ -27,7 +27,6 @@ Hoy la cartera suma 185 millones. La empresa debe separar una provisión, es dec
 | 31–60 | 0,4 | 0,1 | 0,5 | 0 |
 | 61–90 | 0,3 | 0,3 | – | 0,4 |
 :::
-??? **Minuto 0.** Pida que cada estudiante escriba las dos cifras, la provisión en millones y la fracción. La fracción se retoma en la lámina 25 y la provisión, en las láminas 26 y 29.
 
 === Lo que se castiga en los dos primeros meses || ejemplo=Cuentas por cobrar
 :::cols 46 54
@@ -56,7 +55,6 @@ print("Mes 2:", round(castigo_mes_2, 2))
 print("Suma:", round(castigo_mes_1 + castigo_mes_2, 2))
 ```
 :::
-??? Error frecuente: dar por respuesta 8 millones. Es el castigo de un solo mes, y los 120 millones de 0–30 todavía pueden terminar castigados.
 
 === Un trámite que se corrige y se reenvía || ejemplo=●○○ Trámite
 ![Diagrama de transiciones del trámite y su matriz, con los bloques Q, R, cero e identidad](../../../diagramas/c04_canonica.svg)
@@ -64,7 +62,6 @@ print("Suma:", round(castigo_mes_1 + castigo_mes_2, 2))
 Una oficina mira cada trámite una vez al día. De revisión pasa a corrección con probabilidad 0,4, se aprueba con 0,5 o se rechaza con 0,1. De corrección vuelve a revisión con probabilidad 0,5, se aprueba con 0,3 o se rechaza con 0,2. Un trámite aprobado o rechazado ya no se mueve.
 
 ¿Cuántos días dura en promedio un trámite que hoy entra a revisión y con qué probabilidad se aprueba?
-??? **Minuto 8.** Pida una estimación de los dos números. Pregunta: ¿qué tienen en común A y X en el diagrama? Cada uno vuelve a sí mismo con probabilidad 1.
 
 === Temporalidad, variable y espacio de estados del trámite || paso=1,2,3 || ejemplo=●○○ Trámite
 :::cols 46 54
@@ -148,7 +145,6 @@ print("Termina:      ", R.sum(axis=1))
 
 `P[:k, :k]` toma las primeras $k$ filas y las primeras $k$ columnas. `P[:k, k:]` toma las mismas filas y las columnas desde la $k$ en adelante.
 :::
-??? Error frecuente: escribir `P[k:, :k]`, que es el bloque de ceros. Pida que señalen cada bloque sobre la matriz de la lámina anterior.
 
 === Días que el trámite pasa en cada estado || paso=5 || ejemplo=●○○ Trámite
 ![La matriz fundamental suma la identidad, Q, Q al cuadrado, Q al cubo y las potencias siguientes](../../../diagramas/c04_fundamental.svg)
@@ -184,7 +180,6 @@ print("Suma de cuatro términos =")
 print(suma)
 ```
 :::
-??? Error frecuente: `1 - Q` en lugar de `np.eye(k) - Q`. Python resta 1 a todas las entradas y no avisa.
 
 === Duración y destino del trámite || paso=5 || ejemplo=●○○ Trámite
 :::cols 48 52
@@ -212,7 +207,6 @@ print("Aprobado desde V:", round(aprobado, 3))
 print("Suma de la fila de V:", round(B[V].sum(), 3))
 ```
 :::
-??? En `R` la columna 0 es A y la columna 1 es X. Pregunta: ¿por qué suman uno las filas de $B$? Porque todo trámite termina aprobado o rechazado.
 
 === Solución del trámite || paso=6 || ejemplo=●○○ Trámite
 ![Distribución de los días hasta terminar el trámite, con media 1,75](../../../diagramas/c04_varianza.svg)
@@ -252,7 +246,6 @@ Si empieza con 2 fichas, está a la misma distancia de la ruina y de la meta. ¿
 :::
 
 Respecto al trámite hay una dificultad nueva. Desde 2 fichas no se termina en una sola ronda, así que hay que seguir recorridos de varias rondas.
-??? **Minuto 32.** Deje un minuto para llenar la tabla. Error frecuente: escribir 0,4 en la casilla de 2 fichas, que es la probabilidad de ganar una sola ronda. Se compara en la lámina 18.
 
 === Temporalidad, variable y espacio de estados del juego || paso=1,2,3 || ejemplo=●●○ Ruina del jugador
 :::cols 46 54
@@ -343,7 +336,6 @@ print("B, fila de V:", B[V])
 print("t, desde V:  ", t[V])
 ```
 :::
-??? **Minuto 42.** Pida que digan qué forma tiene cada resultado si hay $k$ transitorios y $r$ absorbentes: $N$ es $k\times k$, $B$ es $k\times r$ y $\mathbf t$ tiene $k$ números.
 
 === La fila de 2 fichas en la matriz fundamental, a mano || paso=5 || ejemplo=●●○ Ruina del jugador
 :::cols 54 46
@@ -371,7 +363,6 @@ print("13 N =")
 print(np.round(13 * N_jug, 4))
 ```
 :::
-??? En la adjunta los índices van cruzados: para $N_{21}$ se tachan la fila 1 y la columna 2. Es el error más común al invertir a mano.
 
 === Rondas que dura el juego || paso=5,6 || ejemplo=●●○ Ruina del jugador
 :::cols 48 52
@@ -499,7 +490,6 @@ Solo cambian las transiciones. El juego dura $1+2+1=4$ rondas y se llega a la me
 
 </details>
 :::
-??? **Minuto 58.** Seis minutos en parejas. Si alguien termina antes, pida la duración desde 1 ficha, que es $1{,}5+1+0{,}5=3$.
 
 === La cartera: del enunciado al modelo || paso=1,2,3,4 || ejemplo=●●● Cuentas por cobrar
 | | Frase del enunciado | Elemento del modelo |
@@ -513,7 +503,6 @@ Solo cambian las transiciones. El juego dura $1+2+1=4$ rondas y se llega a la me
 La cadena sigue a **un** peso, y la empresa tiene 185 millones repartidos en tres tramos. Esa es la dificultad nueva. Después de resolver la cadena hay que multiplicar los resultados por la cartera que hay en cada tramo.
 
 También hay un cambio en las transiciones, porque un peso puede quedarse en el mismo tramo de un mes a otro.
-??? **Minuto 65.** Muestre primero solo la columna de frases y pida el elemento. Error frecuente: tomar como estado los millones de cada tramo.
 
 === Transiciones de un peso de la cartera || paso=3,4 || ejemplo=●●● Cuentas por cobrar
 :::cols 44 56
@@ -560,7 +549,6 @@ $N_{ij}$ es el número esperado de meses en el tramo $j$ de un peso que empieza 
 A un tramo anterior no se vuelve, así que $N_{21}=N_{31}=N_{32}=0$, y el primer tramo se visita una sola vez, $N_{11}=1$.
 
 El 1 aparece en $N_{33}$ y en $N_{22}$ porque el mes inicial cuenta como visita. En las demás se empieza en otro tramo.
-??? **Minuto 70.** Escriba en el tablero $N_{33}$ y $N_{23}$ y deje que ellos hagan $N_{12}$ y $N_{13}$. Las cinco ecuaciones son $N=I+QN$ entrada por entrada.
 
 === Meses que tarda un peso en resolverse || paso=5,6 || ejemplo=●●● Cuentas por cobrar
 :::cols 46 54
@@ -646,7 +634,6 @@ print("Porcentaje:",
 print(round(cartera @ B_cxc[:, CASTIGADO], 2))    #@6
 ```
 :::
-??? **Minuto 77.** Pida que comparen con la provisión que escribieron. Pregunta: si los 185 millones fueran todos de 0–30, ¿cuánto se provisionaría? $185\cdot 0{,}127=23{,}5$ millones.
 
 === Cartera de largo plazo con ventas de 100 millones al mes || paso=6 || ejemplo=●●● Cuentas por cobrar
 :::cols 50 50
@@ -709,7 +696,6 @@ print("Provisión de hoy con cobro:",
       round(cartera @ B_g[:, CASTIGADO], 2))   #@6
 ```
 :::
-??? Error frecuente: cambiar solo una de las dos probabilidades. La fila debe seguir sumando uno, $0{,}3+0{,}5+0{,}2$.
 
 === Respuesta al problema inicial, mes por mes || paso=6 || ejemplo=●●● Cuentas por cobrar
 :::cols 50 50
@@ -742,7 +728,6 @@ eje.set_ylim(0, 47); eje.set_xlim(0, 12.3); eje.set_xlabel("Mes"); eje.set_ylabe
 :::
 
 {6} Los 8 y los 19,4 millones de la lámina 3 son los dos primeros puntos de la curva. Con $N$ se suman de una vez todos los meses y se llega a la provisión de 40,95 millones.
-??? **Minuto 86.** Vuelva a las dos cifras del comienzo: provisión de unos 41 millones y 12,7 centavos castigados por cada peso vendido.
 
 === El mismo procedimiento en los tres ejemplos || paso=1,2,3,4,5,6
 | | | Trámite | Ruina del jugador | Cuentas por cobrar |

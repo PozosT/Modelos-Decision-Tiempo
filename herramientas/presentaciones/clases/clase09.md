@@ -24,7 +24,6 @@ Hoy el embalse está lleno. ¿Cuántas unidades turbinaría usted esta semana?
 
 El agua que queda al final de la semana 4 vale 30 por unidad.
 :::
-??? **Minuto 0.** Pida que cada estudiante escriba su cifra para la semana 1 antes de avanzar. Se retoma en la lámina 29.
 
 === Ingreso esperado si se turbina todo cada semana || ejemplo=Embalse
 :::cols 46 54
@@ -51,7 +50,6 @@ print("Ingreso esperado:", round(semana_1 + semana_2
       + semana_3 + semana_4 + final, 2))
 ```
 :::
-??? El nivel al comienzo de la semana 3 es el aporte de la semana 2, que todavía es de lluvia. Error frecuente: usar 0,5 en la semana 3.
 
 === Los seis elementos del modelo y su lugar en el código
 | | Elemento | Pregunta que responde | En Python |
@@ -64,13 +62,11 @@ print("Ingreso esperado:", round(semana_1 + semana_2
 | {6} | Contorno $V_{T+1}(s)$ | ¿Cuánto vale terminar en ese estado? | un vector con un valor por estado |
 
 En toda la clase, el número en círculo que acompaña una línea de código indica qué elemento del modelo se escribe en ella.
-??? Al pasar el ratón sobre un número se resaltan las líneas que tienen el mismo número en la lámina.
 
 === Una bicicleta que se usa o se repara || ejemplo=●○○ Bicicleta
 ![La bicicleta con sus estados buena y mala y las transiciones de usar y reparar](../../../diagramas/c05_bicicleta.svg)
 
 Una tienda alquila una bicicleta durante tres semanas. Si está buena, usarla deja 22 mil pesos; si está mala, deja mil. La buena amanece mala con probabilidad 0,5. Reparar la mala cuesta 8 mil, toma la semana completa y la deja buena. Al final de la temporada la bicicleta no vale nada.
-??? **Minuto 8.** Pregunta: si la bicicleta está mala en la última semana, ¿la repararía? ¿Y en la primera?
 
 === Épocas, estados y decisiones de la bicicleta || paso=1,2,3 || ejemplo=●○○ Bicicleta
 :::cols 46 54
@@ -123,7 +119,6 @@ print("¿Reparar la buena es factible?",
       not np.isnan(r[B, REPARAR]))
 ```
 :::
-??? Error frecuente: poner 0 en la casilla no factible. El máximo podría escoger esa decisión.
 
 === Transiciones de la bicicleta || paso=5 || ejemplo=●○○ Bicicleta
 :::cols 46 54
@@ -214,7 +209,6 @@ print("V2 =", V2)
 $$V_t(s)=\max_{a\in\mathcal A(s)}\Big\{\,r(s,a)+\sum_{s'}P(s'\mid s,a)\,V_{t+1}(s')\Big\}$$
 
 La ecuación dice en general lo que se hizo en las tres semanas. Lo que vale una decisión, $Q_t(s,a)$, es el retorno de hoy más el valor promedio del estado en que se amanece. El valor del estado es el mayor de esos números.
-??? **Minuto 22.** Antes de mostrar la lámina siguiente, pida calcular $V_1(B)$: $22+0{,}5\cdot 33{,}5+0{,}5\cdot 14=45{,}75$.
 
 === Las tres semanas escritas con un ciclo || paso=1,6,7 || ejemplo=●○○ Bicicleta
 :::cols 38 62
@@ -246,7 +240,6 @@ for t in range(T, 0, -1):                          #@a
           "| si está mala:", acciones[politica[t, M]])
 ```
 :::
-??? `range(T, 0, -1)` da 3, 2, 1. Pregunta: ¿qué falla si se escribe `range(1, T + 1)`? Se usarían valores de $V_{t+1}$ que todavía valen 0.
 
 === Política óptima de la bicicleta || paso=8 || ejemplo=●○○ Bicicleta
 ![La inducción llena valores y política de la semana 3 a la 1](../../../diagramas/c05_induccion.svg)
@@ -275,7 +268,6 @@ Guardar la máquina una semana más cuesta 0,3 millones. Si al final de la seman
 :::
 
 Respecto a la bicicleta hay una dificultad nueva. El azar trae la oferta **antes** de decidir, y por eso la oferta forma parte del estado.
-??? **Minuto 32.** Deje un minuto para que llenen la tabla. Se compara en la lámina 22.
 
 === Épocas, estados y decisiones de la venta || paso=1,2,3 || ejemplo=●●○ Máquina usada
 :::cols 46 54
@@ -305,7 +297,6 @@ print(len(estados), "estados y",
 print("Oferta media:", round(ofertas @ prob_oferta, 2))
 ```
 :::
-??? Pregunta: ¿por qué no basta el estado «no vendida»? Porque la decisión depende de la oferta que se acaba de ver.
 
 === Retornos y contorno de la venta || paso=4,6 || ejemplo=●●○ Máquina usada
 :::cols 46 54
@@ -333,7 +324,6 @@ print(r)
 print("V5 =", contorno)
 ```
 :::
-??? Error frecuente: poner 5 también en «vendida». Se cobraría la venta y además la chatarra.
 
 === Transiciones de la venta || paso=5 || ejemplo=●●○ Máquina usada
 :::cols 46 54
@@ -399,7 +389,6 @@ def induccion_hacia_atras(P, r, contorno):
     return V, politica, Q
 ```
 :::
-??? **Minuto 45.** Pida que señalen en el código dónde está cada símbolo de la ecuación de Bellman. El ciclo de `s2` es la suma.
 
 === Semana 4 a mano y en la función || paso=7 || ejemplo=●●○ Máquina usada
 :::cols 46 54
@@ -434,7 +423,6 @@ def mostrar(semana):
 mostrar(4)
 ```
 :::
-??? `[r] * T` repite la misma tabla cuatro veces, porque los retornos no cambian de una semana a otra.
 
 === Semana 3: rechazar vale más que una oferta de 6 || paso=7 || ejemplo=●●○ Máquina usada
 :::cols 46 54
@@ -559,7 +547,6 @@ Solo cambia el retorno de rechazar. Esperar vale menos, y la oferta de 8 se acep
 
 </details>
 :::
-??? **Minuto 60.** Cinco minutos en parejas. La respuesta se abre con la tecla R o con un clic.
 
 === El embalse: del enunciado al modelo || paso=1,2,3,4,5,6 || ejemplo=●●● Embalse
 | | Frase del enunciado | Elemento del modelo |
@@ -572,7 +559,6 @@ Solo cambia el retorno de rechazar. Esperar vale menos, y la oferta de 8 se acep
 | {6} | «el agua que queda al final vale 30 por unidad» | $V_5(s)=30\,s$ |
 
 Hay dos dificultades nuevas. Las decisiones factibles dependen del nivel, y los precios y los aportes cambian de una semana a otra.
-??? **Minuto 66.** Muestre primero solo la columna de frases y pida el elemento.
 
 === Decisiones factibles y retornos del embalse || paso=1,2,3,4,6 || ejemplo=●●● Embalse
 :::cols 44 56
@@ -620,7 +606,6 @@ Semana de lluvia, nivel $s=3$ y se turbina $a=1$. Quedan $3-1=2$ unidades, y el 
 $$P(\,\cdot\mid 3,1)=\begin{array}{cccc} s'=0&1&2&3\\ \hline 0&0&0{,}2&0{,}5+0{,}3=0{,}8\end{array}$$
 
 Dos aportes distintos llevan al mismo nivel, así que sus probabilidades se suman. En el código, esa suma es la razón para escribir `+=` en lugar de `=`.
-??? Pregunta: ¿qué fila resulta con $s=2$ y $a=0$? La misma, porque también quedan 2 unidades.
 
 === Transiciones del embalse || paso=5 || ejemplo=●●● Embalse
 :::cols 42 58
@@ -655,7 +640,6 @@ print("Turbinar 1 en semana de lluvia:")
 print(lluvia[1])
 ```
 :::
-??? `range(a, S)` recorre los niveles $s=a,\dots,3$, que son los que permiten turbinar $a$.
 
 === Semana 3 con el embalse lleno, a mano || paso=7 || ejemplo=●●● Embalse
 La semana 4 ya está resuelta: $V_4=(15;\ 95;\ 175;\ 255)$. Con $s=3$ se comparan las cuatro decisiones al precio de 70.
@@ -673,7 +657,6 @@ Conviene turbinar una sola unidad. Bajar de 3 a 2 unidades reduce el futuro en 4
 V_emb, pol_emb, Q_emb = induccion_hacia_atras(P_emb, r_emb, contorno_emb)
 print(Q_emb[2, 3])
 ```
-??? La función devuelve los cuatro valores en `Q_emb[2, 3]`: semana 3, nivel 3. **Minuto 78.**
 
 === Política óptima del embalse || paso=8 || ejemplo=●●● Embalse
 :::cols 50 50

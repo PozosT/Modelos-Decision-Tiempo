@@ -26,7 +26,6 @@ Hoy la ferretería abre con 2 taladros. ¿Con cuántos abrirá mañana? ¿Qué p
 | Unidades mañana | |
 | Probabilidad de bodega vacía | |
 :::
-??? **Minuto 0.** Cada estudiante escribe los dos números antes de avanzar. Se comparan en la lámina 29.
 
 === Estimación con la demanda media || ejemplo=Ferretería
 :::cols 46 54
@@ -68,7 +67,6 @@ Con los cuatro primeros pasos queda modelado el sistema. En toda la clase, el n�
 Una oficina revisa cada mañana si su impresora funciona (F) o está dañada (D). La que funciona se daña antes de la mañana siguiente con probabilidad 0,2. La dañada queda reparada al día siguiente con probabilidad 0,6, sin importar cuándo se dañó.
 
 El diagrama muestra lo que pasó en seis días. Otra semana daría otra secuencia, porque los daños y las reparaciones son aleatorios.
-??? **Minuto 10.** Pregunta: ¿qué hay que saber hoy para decir qué tan probable es que la impresora funcione mañana?
 
 === Temporalidad y variable de estado de la impresora || paso=1,2 || ejemplo=●○○ Impresora
 :::cols 46 54
@@ -93,7 +91,6 @@ print("Día", n, "estado", semana[n])       #@2
 print("Días observados:", len(semana))
 ```
 :::
-??? Error frecuente: creer que `semana[2]` es el segundo valor. Es el tercero, porque el primero es `semana[0]`. `len` cuenta cuántos valores hay.
 
 === Espacio de estados de la impresora || paso=3 || ejemplo=●○○ Impresora
 :::cols 46 54
@@ -125,7 +122,6 @@ print("El estado", D, "es", estados[D])
 Si hoy está dañada, mañana funciona con probabilidad 0,6, tanto después de F, F, D como después de D, D, D. Esta es la **propiedad de Markov**, según la cual el estado de hoy basta para predecir el de mañana. Un modelo que la cumple, con probabilidades que no cambian de un día a otro, es una **cadena de Markov**.
 
 Si el técnico tardara siempre dos días exactos, haría falta saber cuántos días lleva dañada. La propiedad se recupera con tres estados, que son F, D1 (primer día dañada) y D2 (segundo día).
-??? **Minuto 20.** Muestre el caso del técnico de dos días antes de dar la solución y pida un estado que sí alcance. Elegir el estado es la parte más importante del modelo.
 
 === De dos datos del enunciado a cuatro probabilidades || paso=4 || ejemplo=●○○ Impresora
 :::cols 46 54
@@ -158,7 +154,6 @@ print("Hoy dañada:  ", p_DF, "y", p_DD)
 Cada flecha del diagrama es una casilla de la matriz $P$. La fila es el estado de hoy y la columna, el de mañana. La flecha que sale de F y llega a D es $p_{FD}=0{,}2$, en la fila F y la columna D.
 
 Las flechas que salen de un estado suman uno, y por eso cada fila suma uno. Las columnas suman 1,4 y 0,6, porque reúnen probabilidades que parten de estados distintos.
-??? Pregunta: ¿qué flecha es la casilla de la fila D y la columna F? Error frecuente: leer primero la columna.
 
 === La matriz como arreglo de `numpy` || paso=4 || ejemplo=●○○ Impresora
 :::cols 46 54
@@ -217,7 +212,6 @@ print("P(funciona mañana | dañada hoy) =",
 
 `P.sum(axis=1)` hace las mismas sumas en una sola instrucción. Será la primera revisión de toda matriz de transición.
 :::
-??? **Minuto 32.** Recorra la tabla con el dedo sobre el código. La sangría indica qué se repite: el `print` de la línea {c} está dentro del ciclo de `i` y fuera del de `j`.
 
 === Vocales y consonantes en un texto || ejemplo=●●○ Vocales
 :::cols 56 44
@@ -235,7 +229,6 @@ Respecto a la impresora hay una dificultad nueva. Las probabilidades de transici
 | Pares vocal-vocal | 1104 |
 | Pares consonante-consonante | 3827 |
 :::
-??? **Minuto 36.** Pida levantar la mano por «más», «menos» e «igual» y anote los votos en el tablero. Se retoman en la lámina 19.
 
 === Los tres primeros pasos en una frase corta || paso=1,2,3 || ejemplo=●●○ Vocales
 :::cols 46 54
@@ -291,7 +284,6 @@ $$\text{conteo}=\quad\begin{array}{c|cc} & V & C\\ \hline V&2&4\\ C&5&3\end{arra
 
 De las 6 veces que una vocal inicia un par, 2 van seguidas de otra vocal.
 :::
-??? **Minuto 45.** Deje que cuenten los pares antes de mostrar la tabla. Error frecuente: saltar de dos en dos. La letra 1 termina el par (0, 1) y empieza el par (1, 2).
 
 === El conteo con un ciclo || paso=5 || ejemplo=●●○ Vocales
 :::cols 46 54
@@ -323,7 +315,6 @@ print("Pares contados:", conteo.sum())
 
 La tabla es la misma que se obtuvo a mano. `numpy` escribe `2.` para el número decimal 2,0.
 :::
-??? Pregunta: ¿qué pasa si se escribe `range(len(x))`? En la última vuelta se pediría `x[15]`, que no existe, y Python se detiene con un error de índice.
 
 === De los conteos a las probabilidades || paso=5 || ejemplo=●●○ Vocales
 :::cols 47 53
@@ -442,7 +433,6 @@ print("Frase corta:")
 print(np.round(estimar_matriz(x), 3))
 ```
 :::
-??? **Minuto 58.** Las líneas dentro de `def` solo se ejecutan cuando se llama la función. Pregunta: ¿qué línea habría que cambiar si hubiera tres estados? Las dos tablas de ceros y el `range(2)`.
 
 === La misma estimación con un texto en español || paso=2,5,6 || ejemplo=●●○ Vocales
 ```python oculto
@@ -525,7 +515,6 @@ print("Matriz de Markov, en ruso:")
 print(np.round(P_markov, 4))
 ```
 :::
-??? **Minuto 61.** El texto completo está en la lectura del capítulo 1. Error frecuente: olvidar las vocales con tilde, que quedarían contadas como consonantes.
 
 === La ferretería: del enunciado al modelo || paso=1,2,3,4 || ejemplo=●●● Ferretería
 | | Frase del enunciado | Paso del modelo |
@@ -538,7 +527,6 @@ print(np.round(P_markov, 4))
 Hay una dificultad nueva. Cada probabilidad de transición se calcula a partir de la demanda y de la regla de pedido.
 
 La demanda de cada día no depende de los anteriores. Por eso las unidades de hoy bastan para predecir las de mañana, y se cumple la propiedad de Markov.
-??? **Minuto 64.** Muestre primero solo la columna de frases y pida el paso. Pregunta: ¿qué cambia si se observa al cerrar en lugar de al abrir?
 
 === Demanda y unidades disponibles después de pedir || paso=2,3,4,5 || ejemplo=●●● Ferretería
 :::cols 46 54
@@ -636,7 +624,6 @@ print("Con +=", fila, "suma", fila.sum())
 print("Con = ", fila_mala, "suma", fila_mala.sum())
 ```
 :::
-??? La revisión de que cada fila suma uno detecta este error, uno de los más comunes al programar una matriz de transición.
 
 === Las filas de 0 y de 3 unidades y la matriz completa || paso=4 || ejemplo=●●● Ferretería
 :::cols 48 52
@@ -687,7 +674,6 @@ print(P_actual)
 print("Sumas:", P_actual.sum(axis=1))
 ```
 :::
-??? **Minuto 80.** Pida que señalen las líneas que ya se habían escrito en las láminas 23 a 25. Lo único nuevo es que ahora todo queda dentro del ciclo de `i`. La `P` de adentro de la función es distinta de la matriz de la impresora.
 
 === Ejercicio: pedir también cuando queda una unidad || ejemplo=●●● Ferretería
 :::cols 50 50
@@ -714,7 +700,6 @@ Siempre se atiende con 2 unidades o más, y la demanda máxima es 2, así que no
 
 </details>
 :::
-??? **Minuto 83.** Tres minutos en parejas. La respuesta se abre con la tecla R o con un clic. En la próxima clase se calcula cuánto cuesta cada regla.
 
 === Con cuántos taladros abrirá mañana la ferretería || paso=6 || ejemplo=●●● Ferretería
 :::cols 50 50

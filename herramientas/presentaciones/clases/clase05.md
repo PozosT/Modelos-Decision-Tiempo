@@ -25,7 +25,6 @@ El proveedor necesita esa cifra para programar las entregas, porque cada vez que
 |---|---|
 | De bodega llena a bodega vacía | |
 :::
-??? **Minuto 0.** Pida que cada estudiante escriba su cifra antes de avanzar. Se retoma en la lámina 29.
 
 === Estimación con la demanda media || ejemplo=Ferretería
 :::cols 44 56
@@ -56,7 +55,6 @@ for viaje in range(4):
     print("Viaje", viaje + 1, "->", dias, "días")
 ```
 :::
-??? Pregunta: ¿qué supone la división $3/0{,}9$ sobre la última venta? Supone que la demanda agota exactamente las 3 unidades. Deje la pregunta abierta hasta la lámina 29.
 
 === Tiempo de primera pasada de la impresora || ejemplo=●○○ Impresora
 ![Una trayectoria que empieza en F y llega a D por primera vez en el día 3](../../../diagramas/c03_pasada.svg)
@@ -64,7 +62,6 @@ for viaje in range(4):
 Una oficina revisa su impresora cada mañana. Funciona (F) o está dañada (D). Si hoy funciona, mañana amanece dañada con probabilidad 0,2; si hoy está dañada, amanece reparada con probabilidad 0,6. ¿Cuántos días pasan, en promedio, hasta que se daña una impresora que hoy funciona?
 
 El **tiempo de primera pasada** a D es el primer día, contado desde el día 1, en que está dañada, $T_D=\min\{n\ge 1: X_n=D\}$. Su valor esperado al salir del estado $i$ se escribe $m_{iD}=E[T_D\mid X_0=i]$.
-??? **Minuto 7.** Pregunta: en esta trayectoria, ¿cuánto vale $T_F$? Vale 1, porque se cuenta desde el día 1 y ese día está en F. Error frecuente: contestar 0.
 
 === Modelo de la impresora || paso=1,2,3,4 || ejemplo=●○○ Impresora
 :::cols 46 54
@@ -102,7 +99,6 @@ Se escribe qué puede pasar mañana y cuántos días se cuentan en cada caso.
 $$m_{FD}=\underbrace{0{,}2\cdot 1}_{\text{llega a D}}+\underbrace{0{,}8\cdot(1+m_{FD})}_{\text{sigue en F}}=1+0{,}8\,m_{FD}\quad\Longrightarrow\quad m_{FD}=\frac{1}{0{,}2}=5$$
 
 La espera media es de 5 días. Si mañana sigue en F, ya pasó un día y falta lo mismo que hoy, porque la probabilidad de lo que sigue depende solo del estado en que se amanece.
-??? **Minuto 12.** Pregunta: ¿por qué el 1 aparece solo al final? Porque $0{,}2\cdot 1+0{,}8\cdot 1=1$: en los dos casos pasa un día.
 
 === Una ecuación por estado || paso=5 || ejemplo=●○○ Impresora
 :::cols 52 48
@@ -131,7 +127,6 @@ print("m_DD =", round(m_DD, 3), "días")
 
 Una impresora que funciona tarda en promedio 5 días en dañarse. Entre un día dañado y el siguiente día dañado pasan en promedio 4.
 :::
-??? Error frecuente: escribir $m_{FD}=0{,}2+0{,}8\,m_{FD}$ y olvidar el día que ya pasó cuando sigue en F.
 
 === Fila y columna que se quitan de $P$ || paso=5 || ejemplo=●○○ Impresora
 :::cols 48 52
@@ -166,7 +161,6 @@ print("Regreso a D:", round(regreso, 3))
 
 `np.linalg.solve(A, b)` resuelve $A\,m=b$. Aquí $A=I-Q_D$ y $b$ es el vector de unos.
 :::
-??? **Minuto 20.** Con un solo estado fuera del destino, la matriz tiene un número. Los mismos cuatro pasos, con las mismas letras, se usan en la urna y en la ferretería. La respuesta queda en días porque hay un período por día.
 
 === Distribución estacionaria de la impresora || paso=5 || ejemplo=●○○ Impresora
 :::cols 46 54
@@ -194,7 +188,6 @@ print("pi P =", (pi @ P).round(4))
 
 `P.T` cambia filas por columnas, porque cada ecuación de $\boldsymbol\pi^*$ usa una columna de $P$. `pi @ P` multiplica y suma, y devuelve el mismo vector.
 :::
-??? **Minuto 24.** Esta función calcula por otro camino los tiempos de regreso de los tres ejemplos. Error frecuente: olvidar la suma igual a uno; el sistema queda sin solución única.
 
 === Tiempo de regreso a un estado || paso=6 || ejemplo=●○○ Impresora
 ![Veinte días de la impresora con cinco días dañada: las visitas a D ocurren en promedio cada cuatro días](../../../diagramas/c03_recurrencia.svg)
@@ -242,7 +235,6 @@ eje.set_xlabel("Viajes simulados"); eje.set_ylabel("Promedio de días hasta D")
 
 El promedio de 5000 viajes desde F difiere de 5 en menos de una décima.
 :::
-??? **Minuto 29.** Pregunta: ¿qué pasa si se borra la línea que da el primer paso y se empieza en `x = inicio`, `n = 0`? Desde D daría 0 en lugar del tiempo de regreso.
 
 === Una urna con cuatro bolas || ejemplo=●●○ Urna
 :::cols 58 42
@@ -259,7 +251,6 @@ La urna $A$ está vacía. ¿Cuántos pasos pasan, en promedio, hasta que vuelve 
 :::
 
 Respecto a la impresora hay una dificultad nueva. Fuera del destino quedan cuatro estados, y la ecuación de cada uno contiene los tiempos de sus vecinos. Hay que resolver las cuatro ecuaciones a la vez.
-??? **Minuto 33.** Un minuto para escribir las dos respuestas. Se comparan en la lámina 19.
 
 === Modelo y matriz de transición de la urna || paso=1,2,3,4 || ejemplo=●●○ Urna
 :::cols 48 52
@@ -304,7 +295,6 @@ El destino es el estado 0 y $m_{i0}$ es el número medio de pasos hasta llegar a
 Solo desde el estado 1 se puede llegar a 0 en un paso. En ese caso se cuenta 1 y no falta nada más, así que en ninguna ecuación aparece $m_{00}$.
 
 Son cuatro ecuaciones con cuatro incógnitas.
-??? **Minuto 40.** Escriba la primera en el tablero y pida la segunda y la tercera al curso. Error frecuente: agregar $\tfrac14 m_{00}$ en la ecuación del estado 1.
 
 === De las cuatro ecuaciones a la matriz $Q_0$ || paso=5 || ejemplo=●●○ Urna
 :::cols 47 53
@@ -350,7 +340,6 @@ print(A)
 print("m =", m.round(4))
 ```
 :::
-??? Error frecuente: escribir `P_urna[fuera, fuera]`, que devuelve solo la diagonal. Hágalo en vivo.
 
 === Solución a mano por sustitución || paso=5 || ejemplo=●●○ Urna
 :::cols 54 46
@@ -417,7 +406,6 @@ print("Impresora hasta D:", primera_pasada(P, [D]))
 print("Urna hasta 0:", primera_pasada(P_urna, [0]).round(4))
 ```
 :::
-??? **Minuto 55.** Pida que señalen en el código dónde está cada parte de $(I-Q)\mathbf m=\mathbf 1$. `P[j, fuera]` es la fila que se quitó en {b}, sin la columna del destino.
 
 === Tiempos de regreso en la urna || paso=6 || ejemplo=●●○ Urna
 :::cols 52 48
@@ -448,7 +436,6 @@ A largo plazo cada bola está en $A$ o en $B$ con probabilidad 1/2. Las $N$ est�
 
 El modelo permite que el aire se concentre en una mitad, pero con 100 moléculas habría que esperar en promedio $4\cdot 10^{22}$ años. Compare con sus respuestas.
 :::
-??? **Minuto 60.** Los numeradores 1, 4, 6, 4, 1 son las maneras de escoger qué bolas están en $A$. El código comprueba $2^{10}=1024$ con el sistema lineal.
 
 === La ferretería: del enunciado al modelo || paso=1,2,3,4 || ejemplo=●●● Ferretería
 | | Frase del enunciado | Elemento del modelo |
@@ -544,7 +531,6 @@ print("Lo que falta en cada fila de Q:",
 
 A cada fila de $Q_0$ le falta para sumar uno la probabilidad de llegar a 0 mañana, que está en la columna que se quitó.
 :::
-??? El 0,7 de la diagonal de $I-Q_0$ es $1-0{,}3$, uno menos la probabilidad de no tener demanda. Error frecuente: restar $Q$ solo en la diagonal y olvidar el signo menos de las demás casillas.
 
 === Solución a mano de arriba hacia abajo || paso=5 || ejemplo=●●● Ferretería
 :::cols 52 48
@@ -575,7 +561,6 @@ print("Función:", m.round(3))
 
 La función devuelve cuatro números, porque agrega en la posición 0 el tiempo de regreso.
 :::
-??? **Minuto 73.** Pregunta: ¿en qué orden se resolverían las ecuaciones si la lista fuera `fuera = [3, 2, 1]`? Las ecuaciones son las mismas y se empieza por la de $m_{10}$, que quedaría en la última fila.
 
 === Días entre dos pedidos || paso=6 || ejemplo=●●● Ferretería
 :::cols 50 50
@@ -653,7 +638,6 @@ La diagonal coincide con $1/\boldsymbol\pi^*$. Es una comprobación de los cuatr
 
 Las filas 0 y 3 son iguales, por la misma razón que en la lámina 25.
 :::
-??? Pregunta: ¿por qué $m_{12}=4$ es mayor que $m_{10}=1{,}43$? Desde una unidad hay que vaciar la bodega y pedir antes de volver a abrir con dos.
 
 === Ejercicio: días hasta que quede una unidad o ninguna || ejemplo=●●● Ferretería
 :::cols 44 56
@@ -688,7 +672,6 @@ Desde la bodega llena, el aviso llega en promedio 1,137 días antes del pedido.
 
 </details>
 :::
-??? **Minuto 80.** Cinco minutos en parejas. El promedio de 1,137 incluye los viajes en que se pasa de 2 a 0 en un día, en los que el aviso y el pedido son el mismo día.
 
 === Respuesta al problema de la bodega || paso=6 || ejemplo=●●● Ferretería
 :::cols 44 56
@@ -721,7 +704,6 @@ print("Clientes por viaje:",
 print("Exacto:", round(H[3, 0], 3))                #@6
 ```
 :::
-??? **Minuto 86.** El valor exacto de los clientes por viaje es $0{,}9\cdot 3{,}586=3{,}227$.
 
 === Del enunciado al sistema en los tres ejemplos || paso=1,2,3,4,5,6
 | | | Impresora | Urna | Ferretería |

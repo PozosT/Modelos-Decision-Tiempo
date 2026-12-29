@@ -14,7 +14,7 @@ pip install numpy matplotlib markdown-it-py pygments pulp
 python construir.py clase09
 ```
 
-Las presentaciones del sitio salen sin las notas para dictar. Esta orden escribe en `con_notas/` una copia que sí las trae. Git no guarda esa carpeta.
+Las presentaciones del sitio salen sin las notas para dictar. Las notas están en `notas/claseNN.md`, cada una debajo de una línea `=== ` con el título de su lámina. La profesora guarda esa carpeta y la copia aquí cuando la necesita. Esta orden escribe en `con_notas/` las presentaciones con notas. Git no guarda ninguna de las dos carpetas.
 
 ```bash
 python construir.py --notas
@@ -29,6 +29,5 @@ python construir.py --notas
 - `:::cols 46 54`, `|||` y `:::` arman dos columnas con esos anchos.
 - `{4}` en el texto y `#@4` al final de una línea de código ponen la misma marca. Los números son pasos del modelo y las letras `a` a `h`, pasos de un algoritmo.
 - Los bloques `python` comparten variables en toda la clase. Opciones: `chico` (letra menor), `oculto` (solo la gráfica), `ver` (no se ejecuta), `nosalida`.
-- `??? ` al final de la lámina abre las notas de la profesora.
 
 Las reglas de contenido, redacción y código están en `GUIA.md`. `node revisar.mjs clase09 carpeta` avisa de desbordes y guarda una imagen de cada lámina.

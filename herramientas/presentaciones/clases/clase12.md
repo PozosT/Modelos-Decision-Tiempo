@@ -32,7 +32,6 @@ Se busca el menor costo de todos los días que siguen, sin fecha final. Un peso 
 | Regla actual | 3 | 0 | 0 | 0 |
 | Su pedido | | | | |
 :::
-??? **Minuto 0.** Cada estudiante escribe cuatro números. Se retoman en la lámina 29.
 
 === Matriz de transición y costo diario de la regla actual || ejemplo=Ferretería
 :::cols 46 54
@@ -100,7 +99,6 @@ print("Costo de un día lejano:", round(pi @ costo, 3))
 
 `pi @ costo` multiplica cada probabilidad por el costo de su estado y suma. `pi @ P_regla` da las probabilidades del día siguiente.
 :::
-??? **Minuto 7.** La fila 0 y la fila 3 de la matriz son iguales, porque en los dos casos el día empieza con 3 unidades.
 
 === La cafetería: enunciado y modelo || paso=1,2,3,4,5,6 || ejemplo=●○○ Cafetería
 Una cafetería clasifica cada mes sus ventas como altas (A) o bajas (B). Al comienzo del mes decide si hace publicidad (P) o no (N). La publicidad cuesta 3 millones y aumenta la probabilidad de tener ventas altas el mes siguiente. El negocio no tiene fecha de cierre y descuenta el futuro con 0,9 por mes. ¿En qué meses conviene la publicidad?
@@ -124,7 +122,6 @@ Una cafetería clasifica cada mes sus ventas como altas (A) o bajas (B). Al comi
 :::
 
 La cafetería tiene dos estados y dos decisiones, y sirve para hacer a mano todo el procedimiento. En la ferretería el mismo procedimiento se aplica con cuatro estados.
-??? **Minuto 10.** Pida una respuesta rápida: ¿publicidad con ventas altas, con ventas bajas, siempre o nunca?
 
 === Retornos, transiciones y descuento de la cafetería || paso=2,3,4,5,6 || ejemplo=●○○ Cafetería
 :::cols 44 56
@@ -195,7 +192,6 @@ for s in range(2):
 
 `P_cafe[a]` es la matriz de la decisión y `P_cafe[a][s]`, su fila `s`. Asignarla a `P_pi[s]` copia los dos números de una vez.
 :::
-??? **Minuto 16.** Pregunta: ¿qué fila se copiaría para B si la política fuera (N, P)? La fila B de $P^{\text P}$, (0,7; 0,3).
 
 === De las ecuaciones a la matriz del sistema || paso=7 || ejemplo=●○○ Cafetería
 :::cols 46 54
@@ -224,7 +220,6 @@ print(np.eye(2) - gamma * P_pi)                   #@d
 
 `np.eye(2)` es la matriz identidad $I$, con unos en la diagonal. A cada casilla se le resta $\gamma P^\pi(s,s')$. Las dos formas dan los mismos coeficientes.
 :::
-??? Haga en el tablero el paso $V(A)-0{,}54\,V(A)=0{,}46\,V(A)$. Error frecuente: escribir $1-0{,}36$ fuera de la diagonal.
 
 === Solución del sistema de dos ecuaciones || paso=7 || ejemplo=●○○ Cafetería
 :::cols 46 54
@@ -343,7 +338,6 @@ for s in range(2):
 
 Se resolvieron dos sistemas de dos ecuaciones y el valor obtenido es exacto.
 :::
-??? **Minuto 36.** Pregunta: ¿cuántas políticas quedaron sin evaluar? Dos de las cuatro.
 
 === La ferretería: del enunciado al modelo || paso=1,2,3,4,5,6 || ejemplo=●●○ Ferretería
 | | Frase del enunciado | Elemento del modelo |
@@ -396,7 +390,6 @@ for s in range(4):                                   #@2
 print(np.round(r_fer, 2))
 ```
 :::
-??? Error frecuente: olvidar el signo. Los costos entran negativos y el algoritmo maximiza.
 
 === Transiciones de la ferretería || paso=5 || ejemplo=●●○ Ferretería
 :::cols 44 56
@@ -462,7 +455,6 @@ for s in range(4):
 
 La forma es la misma de la cafetería. Solo cambian el número de estados y los datos.
 :::
-??? **Minuto 47.** Pida que un estudiante dicte las filas de la política (2, 1, 0, 0) mirando `P_fer`.
 
 === El sistema de cuatro ecuaciones de la regla actual || paso=7 || ejemplo=●●○ Ferretería
 :::cols 50 50
@@ -490,7 +482,6 @@ iguales = np.allclose(sistema,
 print("¿Igual a I - gamma P_pi?", iguales)
 ```
 :::
-??? En la fila 0 la diagonal es 1, porque con 3 unidades nunca se amanece con la bodega vacía. **Minuto 52.**
 
 === Evaluación de una política en una función || paso=7 || ejemplo=●●○ Ferretería
 :::cols 42 58
@@ -600,7 +591,6 @@ def iteracion_politica(P, r, gamma, inicial):
         politica = nueva                             #@g
 ```
 :::
-??? `pasos` guarda cada política con su valor para compararla con las cuentas a mano. Sin `.copy()`, `nueva` y `politica` serían el mismo vector.
 
 === Segunda iteración: pedir hasta tener 2 || paso=7 || ejemplo=●●○ Ferretería
 :::cols 50 50
@@ -632,7 +622,6 @@ print(np.round(tabla_Q(P_fer, r_fer, gamma,          #@f
 
 El valor subió en los cuatro estados. La política nueva es $\pi_2=(1,0,0,0)$, pedir una sola unidad cuando la bodega está vacía.
 :::
-??? El 0,1 del corchete es $0{,}2\cdot(-1)+0{,}3\cdot(+1)$. **Minuto 63.**
 
 === Tercera iteración: la política se repite || paso=7,8 || ejemplo=●●○ Ferretería
 :::cols 50 50
@@ -702,7 +691,6 @@ Llega a la misma, después de pasar por $(2,1,0,0)$.
 
 </details>
 :::
-??? **Minuto 67.** Cinco minutos en parejas. Error frecuente: olvidar el 1 de la diagonal y escribir $-0{,}9\,V(0)=-3{,}6$.
 
 === Un transformador que se desgasta || ejemplo=●●● Transformador
 :::cols 54 46
@@ -726,7 +714,6 @@ Si falla, la única opción es repararlo. La reparación cuesta 15 millones, tom
 :::
 
 La dificultad nueva es que el problema se resuelve muchas veces con datos distintos. Por eso el modelo se escribe como una función que recibe el costo del mantenimiento.
-??? **Minuto 72.** Pida la decisión en cada estado y el costo desde el que dejarían de hacer mantenimiento.
 
 === El modelo del transformador como función del costo || paso=1,2,3,4,5,6 || ejemplo=●●● Transformador
 :::cols 44 56
@@ -799,7 +786,6 @@ for politica_k, V_k in pasos:
 
 En la salida, 0 es operar y 1 es mantenimiento.
 :::
-??? **Minuto 78.** El valor de un transformador nuevo sube siempre, 71,94, 78,64 y 79,49, aunque la decisión con desgaste leve cambie y vuelva.
 
 === Cambio de la política con el costo del mantenimiento || paso=4,8 || ejemplo=●●● Transformador
 :::cols 50 50
@@ -913,7 +899,6 @@ for regla in [[3, 0, 0, 0], [2, 1, 0, 0], [1, 0, 0, 0]]:
           "| pierde", round(perdida, 4))
 ```
 :::
-??? **Minuto 87.** Pregunta: ¿qué pasaría si cada venta perdida costara más de 4? La unidad adicional puede convenir. Se cambia el 4 de `costo_dia` y se vuelve a resolver.
 
 === Del enunciado a la solución en los tres ejemplos || paso=1,2,3,4,5,6,7,8
 | | | Cafetería | Ferretería | Transformador |

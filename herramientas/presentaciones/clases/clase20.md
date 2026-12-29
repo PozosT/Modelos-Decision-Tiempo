@@ -26,7 +26,6 @@ Suponga que en tres de cada diez horas un aprendiz mueve la palanca al azar. ¿A
 :::
 
 En esta clase el controlador no conoce la tabla y aprende ensayando. Para conocer todas las decisiones, con probabilidad $\varepsilon=0{,}3$ toma una al azar, igual que el aprendiz. A esas decisiones al azar se les llama **exploración**.
-??? **Minuto 0.** Cada estudiante anota dos ritmos, uno con el aprendiz y otro sin él. Se retoman en la lámina 29. El aprendiz representa la exploración.
 
 === Una bicicleta que se usa o se repara || ejemplo=●○○ Bicicleta
 ![La bicicleta con sus estados buena y mala y las transiciones de usar y reparar](../../../diagramas/c05_bicicleta.svg)
@@ -36,7 +35,6 @@ Una tienda alquila una bicicleta. Cada semana la encuentra buena o mala y decide
 No hay fecha final, y un peso de la próxima semana vale la mitad de uno de hoy. ¿Repararía usted la bicicleta mala?
 
 Este ejemplo es pequeño y sirve para ver, en una sola cuenta, en qué se distinguen SARSA y *Q‑learning*.
-??? **Minuto 5.** Dé un minuto para que cada estudiante decida si repara. La respuesta sale dos láminas después.
 
 === Modelo de la bicicleta || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
 :::cols 47 53
@@ -78,7 +76,6 @@ print("P(M | B, usar) =", P_bici[USAR][B, M])
 
 La casilla no factible lleva $-\infty$. Así `max` y `argmax`, que buscan el mayor valor de una fila, nunca la escogen.
 :::
-??? La fila de $B$ en `P_reparar` se llena para completar la matriz y no se usa.
 
 === Valor exacto de cada decisión || paso=6,8 || ejemplo=●○○ Bicicleta
 :::cols 50 50
@@ -113,7 +110,6 @@ print("Mejor en M:", np.argmax(Q_bici[M]))    #@8
 
 El código empieza en cero y repite la ecuación hasta que los números dejan de cambiar. Este método se llama iteración de valor y necesita conocer `r_bici` y `P_bici`.
 :::
-??? **Minuto 12.** La decisión 1 es reparar. Estos números sirven de referencia; SARSA y *Q‑learning* no reciben el modelo.
 
 === Lo que el algoritmo guarda y observa || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 44 56
@@ -152,7 +148,6 @@ Con $\varepsilon=0{,}2$ se repara con probabilidad $0{,}8+0{,}1=0{,}9$, porque e
 
 {e} Se corrige una fracción $\alpha=0{,}5$ de la distancia.
 :::
-??? Error frecuente: dar probabilidad 0,8 a reparar. La mitad de las exploraciones también repara.
 
 === SARSA usa la decisión que se va a tomar mañana || paso=7 || ejemplo=●○○ Bicicleta
 $$\hat Q(s,a)\ \leftarrow\ \hat Q(s,a)+\alpha\Big[r+\gamma\,\hat Q(s',\underbrace{a'}_{\text{la del sorteo}})-\hat Q(s,a)\Big]$$
@@ -160,7 +155,6 @@ $$\hat Q(s,a)\ \leftarrow\ \hat Q(s,a)+\alpha\Big[r+\gamma\,\hat Q(s',\underbrac
 ![La actualización de SARSA usa el valor de la decisión que de verdad se toma mañana](../../../diagramas/c10_sarsa.svg)
 
 Antes de corregir, SARSA escoge la decisión siguiente $a'$ con la regla $\varepsilon$-voraz. Aquí el sorteo dio usar, una exploración, y el objetivo lleva el 4. El nombre viene de los cinco datos que necesita, $s,\ a,\ r,\ s',\ a'$.
-??? **Minuto 22.** Pregunta: ¿qué objetivo se obtiene si el sorteo da reparar? $22+0{,}5\cdot 6=25$.
 
 === *Q‑learning* usa el mayor valor de la fila || paso=7 || ejemplo=●○○ Bicicleta
 $$\hat Q(s,a)\ \leftarrow\ \hat Q(s,a)+\alpha\Big[r+\gamma\,\underbrace{\max_{a'}\hat Q(s',a')}_{\text{la mejor de la fila}}-\hat Q(s,a)\Big]$$
@@ -203,7 +197,6 @@ print("Q(B, usar) =", Q[s, a])
 :::
 
 {d} Los programas difieren en la línea del objetivo. SARSA lee la casilla `Q[s2, a2]` y por eso necesita conocer `a2`. *Q‑learning* lee el máximo de la fila, `Q[s2].max()`, y no necesita ese dato.
-??? Pregunta: si `a2 = REPARAR`, ¿en qué cambia la salida de SARSA? Da lo mismo que *Q‑learning*, 25 y 22,5.
 
 === SARSA esperado promedia la decisión siguiente || paso=7 || ejemplo=●○○ Bicicleta
 $$\text{objetivo}=r+\gamma\Big[(1-\varepsilon)\max_{a'}\hat Q(s',a')+\varepsilon\cdot\underbrace{\tfrac{1}{m}\textstyle\sum_{a'}\hat Q(s',a')}_{\text{promedio de la fila}}\Big]$$
@@ -211,7 +204,6 @@ $$\text{objetivo}=r+\gamma\Big[(1-\varepsilon)\max_{a'}\hat Q(s',a')+\varepsilon
 ![La actualización de SARSA esperado usa el promedio de la fila según la política épsilon-voraz](../../../diagramas/c10_esperado.svg)
 
 La letra $m$ es el número de decisiones factibles en $s'$. El promedio de la fila es 5, y $0{,}8\cdot 6+0{,}2\cdot 5=5{,}8$. El objetivo es $22+0{,}5\cdot 5{,}8=24{,}9$, cualquiera que sea el sorteo. SARSA obtiene 25 con probabilidad 0,9 y 24 con probabilidad 0,1, que en promedio también dan 24,9. Este tercer algoritmo se usa en el último ejemplo.
-??? Con $\varepsilon=0$ la fórmula se reduce al máximo de la fila y coincide con *Q‑learning*.
 
 === Épocas, estados, decisiones y descuento de la línea || paso=1,2,3,6 || ejemplo=●●○ Línea de empaque
 :::cols 46 54
@@ -244,7 +236,6 @@ def tabla_inicial(factibles, decisiones):
 print(tabla_inicial(factibles, 3))
 ```
 :::
-??? Error frecuente: confundir el ritmo 1 con la posición 1. Los nombres `BAJO`, `MEDIO` y `ALTO` evitan ese error.
 
 === Simulador de una hora de la línea || paso=4,5 || ejemplo=●●○ Línea de empaque
 :::cols 46 54
@@ -276,7 +267,6 @@ for s in range(3):
               str(retorno).rjust(6), "     ", s2 + 1)
 ```
 :::
-??? `a - 1` convierte la posición de la decisión en el cambio de nivel, porque bajar es 0, mantener es 1 y subir es 2.
 
 === Tabla $Q^*$ de la línea || paso=8 || ejemplo=●●○ Línea de empaque
 :::cols 48 52
@@ -308,7 +298,6 @@ for s in range(3):
 
 Como no hay azar, una sola llamada al simulador da el retorno y el estado siguiente de cada par.
 :::
-??? Es la misma iteración de valor de la bicicleta. Si hubiera azar, habría que promediar con las probabilidades.
 
 === Dos horas con SARSA y con *Q‑learning* || paso=7 || ejemplo=●●○ Línea de empaque
 Dos controladores tienen la misma tabla, con $\varepsilon=0{,}3$ y $\alpha=0{,}1$. En el orden bajar, mantener, subir, la fila del ritmo 1 es (–; 40; 45), la del 2 es (41; 44; 46) y la del 3 es (44; 46; 15).
@@ -332,7 +321,6 @@ print("Ritmo 3 con SARSA:", Q_s[ALTO], " con Q-learning:", Q_l[ALTO])
 ```
 
 En el ritmo 3, la voraz de SARSA pasa a ser bajar.
-??? **Minuto 40.** Haga la cuenta de SARSA en el tablero y pida la de *Q‑learning* al curso. Una sola exploración bajó la estimación de SARSA en 2,65.
 
 === SARSA y *Q‑learning* línea por línea || paso=7 || ejemplo=●●○ Línea de empaque
 Los dos programas usan `tabla_inicial`, `simulador` y `elegir`, la función $\varepsilon$-voraz que se escribió con la bicicleta.
@@ -374,7 +362,6 @@ def q_learning(horas, epsilon, alfa):
 :::
 
 {d} Esta es la línea en que difieren. La línea de `a2` es igual en los dos y solo cambia de lugar. SARSA la necesita antes del objetivo; *Q‑learning* escoge después, con la tabla ya corregida.
-??? **Minuto 46.** Pida que tapen la línea {d} y digan qué programa es cada uno por la posición de `a2`. Pregunta: ¿dónde aparece la pérdida de 20? Solo en el simulador.
 
 === Tablas aprendidas en 100 000 horas || paso=7,8 || ejemplo=●●○ Línea de empaque
 :::cols 54 46
@@ -409,7 +396,6 @@ mostrar("Q-learning", Q_q, ret_q)
 
 La regla de SARSA opera en el ritmo medio. Sus casillas de los ritmos 2 y 3 valen entre 12 y 15 puntos menos que las de $Q^*$, porque incluyen el costo de seguir explorando.
 :::
-??? **Minuto 52.** Pregunta: ¿se equivocó SARSA? La lámina siguiente muestra que aprendió la mejor de las dos reglas para quien explora tres de cada diez horas.
 
 === Valor de las dos reglas si se sigue explorando || paso=8 || ejemplo=●●○ Línea de empaque
 :::cols 45 55
@@ -447,7 +433,6 @@ for epsilon in [0.3, 0.0]:
     print("epsilon", epsilon, "| operar en 2:", np.round(v2, 2))   #@8
 ```
 :::
-??? En el capítulo se comprueba que operar en 2 es el punto al que converge SARSA con $\varepsilon=0{,}3$. Sin exploración, operar en 3 vale 60 desde el ritmo medio y operar en 2, 50. El orden cambia entre 0,15 y 0,16.
 
 === Ejercicio: una hora en el ritmo medio || ejemplo=●●○ Línea de empaque
 :::cols 48 52
@@ -484,7 +469,6 @@ Con $U=0{,}40$ sale subir, la voraz. SARSA obtiene también 46,4 y las dos casil
 
 </details>
 :::
-??? **Minuto 60.** Cinco minutos en parejas. Error frecuente: corregir la casilla de bajar. Se corrige la de mantener, que es la decisión que se ejecutó.
 
 === Dos productos con flete común || ejemplo=●●● Ferretería
 :::cols 54 46
@@ -505,7 +489,6 @@ Hoy el inventario abre con 0 taladros y 1 pulidora. ¿Qué pediría usted?
 :::
 
 Respecto a la línea hay tres dificultades nuevas. El estado tiene dos componentes, la demanda es aleatoria y hay 100 pares de estado y decisión por aprender. El administrador no conoce las probabilidades de la demanda, solo ve cada día lo que pasó.
-??? **Minuto 65.** Cada estudiante anota su pedido; la respuesta está en la lámina 23.
 
 === Estados y decisiones factibles de la ferretería || paso=1,2,3,6 || ejemplo=●●● Ferretería
 :::cols 46 54
@@ -545,7 +528,6 @@ print("Pedidos en (0, 1):", len(factibles_dos[1]))
 print("Casillas de la tabla:", total)
 ```
 :::
-??? La misma lista `pares` sirve para los estados y para los pedidos, porque los dos van de (0, 0) a (3, 3).
 
 === Costo y cierre de un solo producto || paso=4,5 || ejemplo=●●● Ferretería
 :::cols 48 52
@@ -575,7 +557,6 @@ print("q (fila y, columna cierre)")
 print(np.round(q, 2))
 ```
 :::
-??? Pregunta: ¿por qué $L(1)$ y $L(2)$ son iguales? Con 2 unidades sobran 2 con probabilidad 0,3 y 1 con probabilidad 0,5, que también da 1,1.
 
 === Retornos y transiciones de los dos productos || paso=4,5 || ejemplo=●●● Ferretería
 :::cols 44 56
@@ -617,7 +598,6 @@ print("P en (0, 1) sin pedir:", np.round(P_dos[1, 0, :4], 2))
 
 La última línea muestra las probabilidades de $(0,0)$, $(0,1)$, $(0,2)$ y $(0,3)$.
 :::
-??? El estado (0, 1) es la posición 1 y el pedido (2, 0), la 8.
 
 === Política óptima de la ferretería || paso=8 || ejemplo=●●● Ferretería
 :::cols 47 53
@@ -655,7 +635,6 @@ print("En (0, 1), (2, 0):   ", round(valores[1, 8], 2))
 
 `P_dos @ V_dos` da el promedio $\sum_{s'}P(s'\mid s,a)V(s')$ de todos los pares a la vez.
 :::
-??? **Minuto 74.** Compare con el pedido que cada estudiante anotó en la lámina 19. En la cuenta a mano, −56,96 y −55,60 son los valores de (0, 0) y (0, 1) que da el programa.
 
 === Una regla sencilla para comparar || paso=8 || ejemplo=●●● Ferretería
 :::cols 45 55
@@ -694,7 +673,6 @@ print("Valor medio de la regla base:", round(base, 2))    #@8
 print("Valor medio de la óptima:    ", round(optimo, 2))  #@8
 ```
 :::
-??? El pedido (3, 0) está en la posición 12 de `pares`, el (0, 3) en la 3 y el (3, 3) en la 15.
 
 === Simulador de un día de la ferretería || paso=4,5 || ejemplo=●●● Ferretería
 :::cols 40 60
@@ -733,7 +711,6 @@ for dia in range(2):
     print("(0, 1) sin pedir:", retorno, "y abre en", pares[s2])
 ```
 :::
-??? `4 * cierre[0] + cierre[1]` da la posición de la pareja en `pares`. Por ejemplo, (0, 1) es la 1 y (2, 0) es la 8.
 
 === Los tres objetivos de un día en (0, 1) || paso=4,5,7 || ejemplo=●●● Ferretería
 Un aprendizaje lleva 120 000 días y $\varepsilon$ ha bajado a 0,2. Esta es la fila del estado $(0,1)$:
@@ -770,7 +747,6 @@ print("SARSA:         ", round(obj_sarsa, 4))
 print("SARSA esperado:", round(obj_esperado, 4))
 ```
 :::
-??? **Minuto 80.** Los valores son negativos porque son costos; el mayor es el menos negativo. La fila es la del capítulo, redondeada a un decimal. Pregunta: ¿cuál de los tres objetivos cambia si mañana el sorteo es otro? Solo el de SARSA.
 
 === Los tres algoritmos en una función || paso=7 || ejemplo=●●● Ferretería
 :::cols 36 64
@@ -812,7 +788,6 @@ def aprender(metodo, dias):
     return Q, copias
 ```
 :::
-??? Pregunta: ¿por qué *Q‑learning* puede usar una decisión escogida con la tabla sin corregir? Su objetivo no depende de quién decide, siempre que se visiten todos los pares.
 
 === Valor de las políticas aprendidas en 300 000 días || paso=7,8 || ejemplo=●●● Ferretería
 :::cols 52 48
@@ -853,7 +828,6 @@ Cada curva promedia tres repeticiones. Los tres algoritmos terminan cerca de la 
 
 {8} En su primera repetición, SARSA difiere de la óptima en dos estados, y el error cuesta 0,2 en cada uno.
 :::
-??? *Q‑learning* avanza más despacio, porque el máximo escoge las casillas poco corregidas, que siguen cerca del 0 inicial.
 
 === Qué algoritmo usar en la línea de empaque || paso=8 || ejemplo=Línea de empaque
 :::cols 54 46
@@ -887,7 +861,6 @@ for eps in [0.3, 0.0]:
 
 Con $\varepsilon=0{,}3$, la regla de SARSA gana 0,75 millones más por hora. Sin exploración, la de *Q‑learning* gana 1 millón más.
 :::
-??? **Minuto 86.** Pregunta: ¿qué haría SARSA si $\varepsilon$ baja poco a poco hasta cero? Si cada par se sigue visitando, también llega a $Q^*$.
 
 === De la transición observada a la política con los dos algoritmos || paso=1,2,3,4,5,6,7,8
 | | | Bicicleta | Línea de empaque | Dos productos |

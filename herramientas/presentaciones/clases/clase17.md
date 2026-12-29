@@ -25,7 +25,6 @@ Un retorno de mañana cuenta como 0,9 veces el de hoy, un descuento $\gamma=0{,}
 
 En el último día de cada fila la herramienta se rompió. Las tres dejaron en promedio $(19+4+34)/3=19$ con la regla actual, sin aplicar descuento.
 :::
-??? **Minuto 0.** Cada estudiante escribe su regla antes de avanzar. Se compara en la lámina 18. Pregunta: ¿por qué el último retorno de la herramienta 3 es −12 y no −17? Porque estaba usada, $8-20=-12$.
 
 === Lo que usa el simulador y lo que ve el algoritmo
 | | Elemento | Simulador | Algoritmo | En Python |
@@ -69,7 +68,6 @@ $$22+0{,}5\cdot 22+0{,}25\cdot 6=34{,}5$$
 
 El valor de una bicicleta buena es el promedio de esos totales sobre muchos episodios que empiezan en B.
 :::
-??? **Minuto 8.** Pregunta: con estos dos episodios, ¿qué número daría para el valor de una bicicleta mala? Anote dos o tres respuestas en el tablero.
 
 === Simulador de la bicicleta y un tercer episodio || paso=2,4,5 || ejemplo=●○○ Bicicleta
 :::cols 42 58
@@ -190,7 +188,6 @@ for episodio, s, G in registro:
           "| V", round(V[s], 3))
 ```
 :::
-??? **Minuto 20.** Pida que calculen la fila del episodio 3 antes de mostrar la salida: $30{,}5+8{,}75/3=33{,}417$. El episodio 3 es B, B, B, M y su $G_0$ es $22+11+5{,}5+0{,}75=39{,}25$.
 
 === Comparación con el valor exacto de la bicicleta || paso=7,8 || ejemplo=●○○ Bicicleta
 :::cols 44 56
@@ -255,7 +252,6 @@ print("Con retirar_en_G se decide",
       retirar_en_G[GASTADA])
 ```
 :::
-??? **Minuto 28.** N es la herramienta nueva y $N(s)$ es el contador de retornos. En el código el contador se llama `N` y el estado, `NUEVA`.
 
 === Simulador de la herramienta || paso=4,5 || ejemplo=●●○ Herramienta
 :::cols 46 54
@@ -292,7 +288,6 @@ for k in range(4):
           "| amanece", nombres[siguiente])
 ```
 :::
-??? Error frecuente: devolver el retorno esperado, $3-0{,}6\cdot 20=-9$. El taller nunca anota −9 en un día; anota 3 o −17.
 
 === Generación de un episodio con una política || paso=3,7 || ejemplo=●●○ Herramienta
 :::cols 44 56
@@ -359,7 +354,6 @@ for retornos in [retornos_1, retornos_2,
     print(np.round(G, 4))
 ```
 :::
-??? **Minuto 38.** Deje que calculen las dos primeras filas y después la herramienta 2 completa: −17, $3+0{,}9(-17)=-12{,}3$, $8+0{,}9(-12{,}3)=-3{,}07$ y $10+0{,}9(-3{,}07)=7{,}237$. `G[:T]` quita la última posición, que solo sirve para empezar la cuenta.
 
 === Evaluación Monte Carlo: del algoritmo a la función || paso=7
 :::cols 40 60
@@ -399,7 +393,6 @@ def evaluar_mc(episodios, primera, mostrar=False):
     return V, N, historia
 ```
 :::
-??? **Minuto 46.** `f"{G[t]:9.4f}"` escribe el número en 9 espacios con 4 decimales, para que las columnas queden alineadas. `continue` pasa a la visita siguiente sin actualizar.
 
 === Primera visita con las tres herramientas || paso=7 || ejemplo=●●○ Herramienta
 :::cols 60 40
@@ -465,7 +458,6 @@ print("Tres episodios:", np.round(V_pv, 4))
 
 Con solo tres herramientas la estimación quedó cerca, en buena parte por azar. Los tres retornos desde N fueron 20,1583, 7,237 y 31,0949, muy distintos entre sí.
 :::
-??? **Minuto 54.** Se resuelve de G hacia N porque la herramienta nunca rejuvenece. Si la política retira en un estado, el retorno y la fila quedan en 0.
 
 === Primera visita y cada visita con 2000 herramientas || paso=7 || ejemplo=●●○ Herramienta
 :::cols 50 50
@@ -537,7 +529,6 @@ for j in range(3):
           round(valor_exacto(politicas[j])[0], 2))
 ```
 :::
-??? **Minuto 60.** Pregunta: ¿cuántas herramientas rotas costó este experimento? El jefe pagaría esas roturas; por eso importa cuántos episodios se necesitan.
 
 === Ejercicio: una cuarta herramienta || paso=7 || ejemplo=●●○ Herramienta
 :::cols 46 54
@@ -571,7 +562,6 @@ print(np.round(V_4, 3), N_4)
 
 </details>
 :::
-??? **Minuto 64.** Cinco minutos en parejas. Error frecuente: dividir también por 4 en U con el retorno −12, que es de la segunda visita.
 
 === La batería: enunciado y modelo || paso=1,2,3,4,5,6 || ejemplo=●●● Batería
 :::cols 47 53
@@ -592,7 +582,6 @@ La batería empieza vacía y con precio bajo. Hoy el operador espera siempre y g
 :::
 
 Hay tres dificultades nuevas. El problema no termina, así que cada episodio se corta. No se puede escoger el estado inicial. Tampoco hay una lista de políticas para comparar, y el operador debe encontrar una mientras observa.
-??? **Minuto 70.** Pregunta: si el operador empieza esperando siempre, ¿qué aprende de cargar? Nada, porque nunca lo prueba. De ahí sale la necesidad de explorar.
 
 === Simulador de la batería || paso=2,3,4,5 || ejemplo=●●● Batería
 :::cols 42 58
@@ -685,7 +674,6 @@ for s in [0, 2]:
 | 7 | (0,B) | esp $[0;\,0{,}85)$, carg $[0{,}85;\,1)$ | 0,55 | esp | 0 | (0,B) |
 
 El número $U_t$ cae en el intervalo de la decisión que se toma. Las decisiones en negrita son exploratorias, y con ellas la batería compró a 20 y vendió por 45. Con la voraz inicial habría esperado las 8 horas sin salir de (0,B) y (0,A). Al algoritmo solo le llegan las columnas $s_t$, $a_t$, $r_{t+1}$ y $s_{t+1}$.
-??? El estado siguiente sale de otro sorteo, que hace el simulador. En el capítulo están los dos números de cada hora. En el cálculo a mano, un solo $U_t$ decide con los intervalos; `elegir_accion` hace dos sorteos, y las probabilidades son las mismas.
 
 === Actualización de Q con el episodio de 8 horas || paso=7 || ejemplo=●●● Batería
 :::cols 47 53
@@ -759,7 +747,6 @@ for s in range(6):
 :::
 
 Con un solo episodio, el operador ya carga con precio bajo y descarga con precio alto cuando tiene una unidad.
-??? Error frecuente: usar `argmax` sobre la fila completa. Con todos los $\hat Q$ negativos escogería una casilla sin datos, que vale 0.
 
 === Control Monte Carlo ε-voraz: del algoritmo a la función || paso=7 || ejemplo=●●● Batería
 :::cols 16 68 16
@@ -792,7 +779,6 @@ def control_mc(n_episodios, epsilon):
     return Q, N, voraz
 ```
 :::
-??? **Minuto 80.** Lo que se omite después de 40 horas pesa a lo sumo $0{,}9^{40}\approx 0{,}015$ veces el valor de seguir operando.
 
 === Política óptima de la batería con el modelo || paso=7,8 || ejemplo=●●● Batería
 :::cols 44 56
@@ -899,7 +885,6 @@ El valor baja de 35,3 sin explorar a 28,2 con $\varepsilon=0{,}1$ y a 16,5 con $
 :::
 
 Por eso se explora mucho al comienzo, se reduce $\varepsilon$ con el tiempo y al final se ejecuta solo la parte voraz.
-??? **Minuto 86.** Con $\varepsilon=0{,}1$ y 3000 episodios, 19 de 20 repeticiones llegan a la óptima. La lámina anterior muestra una de ellas. Los valores exactos de la derecha son 34,79, 28,78 y 16,40.
 
 === Del registro a la decisión en los tres ejemplos || paso=2,3,4,5,7,8
 | | | Bicicleta | Herramienta | Batería |

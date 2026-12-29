@@ -23,7 +23,6 @@ La mejor ubicación del piloto ganó 14 millones. ¿Cuánto pronosticaría usted
 
 La cadena no conoce esta tabla. Solo ve lo que ganó cada punto de venta en la semana piloto.
 :::
-??? **Minuto 0.** Cada estudiante escribe su pronóstico: 14, más o menos. Se retoma en la última lámina.
 
 === Lo que promete el piloto y lo que gana el local || ejemplo=Ubicaciones
 :::cols 44 56
@@ -53,7 +52,6 @@ print("Promete en promedio:", round(prometido / 50000, 2))
 print("Gana en promedio:   ", round(obtenido / 50000, 2))
 ```
 :::
-??? Pregunta: ¿la semana piloto está mal medida? No, cada ganancia tiene el promedio correcto. El error aparece al quedarse con la mayor.
 
 === Dos proveedores que valen lo mismo || paso=1,3,4 || ejemplo=●○○ Proveedores
 :::cols 50 50
@@ -84,7 +82,6 @@ print("Valor verdadero:", valor_verdadero)
 
 Se escoge el proveedor con la mayor estimación y se usa $\max\{X_1,X_2\}$ como pronóstico. ¿Cuánto vale ese pronóstico en promedio?
 :::
-??? **Minuto 8.** Muchos responden 10, porque cada estimación promedia 10. Deje la pregunta abierta hasta la lámina siguiente.
 
 === Los cuatro casos del máximo || paso=7 || ejemplo=●○○ Proveedores
 ![Los cuatro pares de estimaciones igual de probables: el máximo vale 8 en un caso y 12 en los otros tres](../../../diagramas/c11_sesgo.svg)
@@ -168,7 +165,6 @@ for s, a in pares:
           r_bici[s, a], "| mañana", P_bici[s, a])
 ```
 :::
-??? **Minuto 20.** `P_bici[s, a]` es la fila de probabilidades del estado siguiente. La casilla (B, reparar) no es factible y no se usa.
 
 === Lo que vale cada decisión de la bicicleta || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 48 52
@@ -197,7 +193,6 @@ for k in range(1, 41):
               "| M reparar", round(Q_bici[M, REPARAR], 3))
 ```
 :::
-??? `P_bici[s, a] @ V` multiplica cada probabilidad por el valor de su estado y suma. Pida la cuenta de la segunda repetición en B: $22+0{,}5\,(0{,}5\cdot 22+0{,}5\cdot 1)=27{,}75$.
 
 === Q-learning: corregir la tabla con una transición || paso=7 || ejemplo=●○○ Bicicleta
 ![La bicicleta buena se usa, deja 22 y amanece mala; el objetivo usa el mayor valor de la fila de M, que es 6](../../../diagramas/c10_qlearning.svg)
@@ -217,7 +212,6 @@ Q[s, a] += 0.5 * (objetivo - Q[s, a])           #@b
 print("Objetivo", objetivo, "-> Q(B, usar) =", Q[s, a])
 ```
 :::
-??? **Minuto 28.** El objetivo es una muestra de la ecuación de $Q^*$. El retorno y el estado siguiente observados reemplazan a $r(s,a)$ y a la suma con $P$. Con muchas transiciones, las muestras se promedian.
 
 === El máximo de Q-learning también exagera || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 46 54
@@ -245,7 +239,6 @@ print("Objetivo promedio con el doble: ", con_doble)
 
 El exceso de 0,5 queda en $\hat Q(B,\text{usar})$. Cuando otro estado use esa casilla en su propio máximo, lo recibirá también. En un problema de varias etapas, el sesgo pasa de cada estado al que lo precede.
 :::
-??? En la bicicleta los valores verdaderos son 5 y 8. El supuesto de que las dos decisiones valen 10 es solo para reutilizar la cuenta de los proveedores.
 
 === Tres ubicaciones con valores distintos || paso=1,3,4 || ejemplo=●●○ Ubicaciones
 :::cols 46 54
@@ -290,7 +283,6 @@ print("Mejor ubicación:", ubicaciones[np.argmax(medias)])
 $$\mathbb E\bigl[\max_i X_i\bigr]=\frac{4\cdot 14+2\cdot 13+12+6}{8}=12{,}5\qquad\quad \mathbb E[\mu_{a^*}]=\frac{5\cdot 10+2\cdot 9+1\cdot 8}{8}=9{,}5$$
 
 El pronóstico promedia 12,5 y la ganancia de la escogida, 9,5. En siete de los ocho casos el pronóstico supera lo que gana la ubicación escogida. La mejor ubicación se escoge en 5 de 8 casos.
-??? **Minuto 38.** Muestre la tabla con las tres últimas columnas tapadas y pida la fila (−, +, +).
 
 === Los ocho casos en Python y una segunda semana || paso=7 || ejemplo=●●○ Ubicaciones
 :::cols 42 58
@@ -325,7 +317,6 @@ print("Pronóstico doble: ", doble)
 print("Ganancia esperada:", ganancia)
 ```
 :::
-??? **Minuto 43.** Pregunta: ¿por qué la segunda semana no hereda el error de la primera? Porque es independiente, y la ubicación ya estaba escogida cuando se midió.
 
 === Una función para cualquier número de ubicaciones || paso=7 || ejemplo=●●○ Ubicaciones
 :::cols 38 62
@@ -363,7 +354,6 @@ print("Pronóstico simple:", round(res[0], 2))
 print("Pronóstico doble: ", round(res[2], 2))
 ```
 :::
-??? `reshape(m, 1)` convierte las medias en una columna para sumar cada una a su fila de semanas.
 
 === El sesgo según el número de ubicaciones y de semanas || paso=8 || ejemplo=●●○ Ubicaciones
 :::cols 58 42
@@ -395,7 +385,6 @@ Con ocho semanas, los promedios tienen la mitad del error y el sesgo baja a la m
 
 El estimador doble queda cerca de cero en todos los casos.
 :::
-??? **Minuto 50.** Pregunta: ¿conviene probar en más lugares? Sí ayuda a encontrar uno bueno, pero el pronóstico de la ganadora se vuelve menos confiable.
 
 === Diez ubicaciones con valores distintos || paso=8 || ejemplo=●●○ Ubicaciones
 :::cols 50 50
@@ -452,7 +441,6 @@ La decepción baja de 3 a 1,5 millones. La decisión es la misma en los ocho cas
 
 </details>
 :::
-??? **Minuto 55.** Cinco minutos en parejas. Error frecuente: olvidar que con (−, −, −) también se escoge una ubicación.
 
 === Una ruta de reparto con calles de duración variable || ejemplo=●●● Ruta
 ```python oculto alt="Red de reparto: del depósito al cliente por la autopista en 30 minutos o por la ciudad con cuatro calles en cada cruce"
@@ -481,7 +469,6 @@ Una calle toma 3 o 19 minutos con igual probabilidad, de forma independiente en 
 Calcule cuánto demora en promedio cada ruta y escoja una. ¿Hacia cuál cree que se equivocaría quien solo tiene el registro?
 
 La dificultad nueva es que hay varias etapas y el máximo de cada cruce entra en el objetivo del anterior.
-??? **Minuto 62.** Por la ciudad son $8{,}5+11+11=30{,}5$ minutos, medio minuto más que por la autopista. Pida la cuenta antes de avanzar.
 
 === Épocas, estados y decisiones de la ruta || paso=1,2,3 || ejemplo=●●● Ruta
 :::cols 46 54
@@ -619,7 +606,6 @@ Q = q_learning(1000, 0.1, 1).round(1)
 print(Q[:3])
 ```
 :::
-??? **Minuto 68.** En D solo existen las dos primeras columnas, autopista y ciudad. Las otras dos se quedan en cero y nunca se leen, porque ninguna transición llega a D.
 
 === Una entrega más, a mano y en el código || paso=7 || ejemplo=●●● Ruta
 :::cols 47 53
@@ -649,7 +635,6 @@ for s, a, r, s2 in entrega:
 
 Los valores de C1 usan máximos inflados de C2, y el de la ciudad usa el máximo inflado de C1. Con esta tabla se escogería la ciudad, −28,04 contra −30.
 :::
-??? Pida la segunda cuenta antes de mostrarla. La calle 3 es la columna 2 en Python.
 
 === Double Q-learning: una tabla escoge y la otra califica || paso=7 || ejemplo=●●● Ruta
 ![La tabla A escoge reparar en M y la tabla B dice que reparar vale 3](../../../diagramas/c11_doble_q.svg)
@@ -705,7 +690,6 @@ print("Ciudad en QA:", QA[D, CIUDAD])
 print("Ciudad en QB:", QB[D, CIUDAD])
 ```
 :::
-??? **Minuto 76.** Pida que señalen lo que cambia frente a `q_learning`: el sorteo y la línea del objetivo.
 
 === La misma entrega con dos tablas: primer tramo || paso=7 || ejemplo=●●● Ruta
 :::cols 48 52
@@ -740,7 +724,6 @@ print("QA la califica con", QA[s2, mejor])
 print("QB(D, ciudad) =", round(QB[s, a], 2))
 ```
 :::
-??? Error frecuente: calificar con $-17{,}1$, el máximo de $Q_A$. La tabla que califica no escoge, solo lee la casilla que le piden.
 
 === Los otros dos tramos de la entrega || paso=7 || ejemplo=●●● Ruta
 :::cols 46 54
@@ -811,7 +794,6 @@ eje.set_xlabel("Estimación final de la ruta por la ciudad"); eje.set_ylabel("Re
 
 El estimador doble quita el sesgo y conserva el ruido. Con $\alpha=0{,}1$ fijo, cada estimación oscila más de un minuto, y las dos rutas se diferencian en medio minuto.
 :::
-??? **Minuto 85.** Pregunta: ¿sirven más entregas con el mismo $\alpha$? No para el ruido, porque con el paso fijo la estimación sigue oscilando. Con un paso decreciente los dos convergen a $Q^*$, y Q-learning tarda más.
 
 === El mismo máximo en los tres ejemplos || paso=1,3,4,7,8
 | | | Proveedores | Ubicaciones | Ruta |

@@ -9,7 +9,9 @@ Al terminar, usted calcula a mano y con un ciclo la probabilidad de cada estado 
 
 === El problema: perder una venta dentro de tres días || ejemplo=Ferretería
 :::cols 56 44
-La ferretería de la clase anterior tiene espacio para 3 taladros. Si al abrir no queda ninguno, se piden 3, que llegan antes del primer cliente. Si queda alguno, no se pide. La demanda que no se puede atender se pierde.
+Una ferretería vende un taladro y tiene espacio para 3 unidades. Al abrir, si no queda ninguna, se piden 3, que llegan antes del primer cliente. Si queda alguna, no se pide.
+
+La demanda de un día no depende de la de los demás. La que no se puede atender se pierde.
 
 Hoy, día 0, se abre con 3 taladros. ¿Qué probabilidad hay de perder una venta el día 3?
 
@@ -29,7 +31,7 @@ El dueño también quiere saber cuánto le costará ese día.
 |---|---|
 | Probabilidad, día 3 | |
 :::
-??? **Minuto 0.** Cada estudiante escribe un número antes de avanzar. Se responde en la lámina 13 y se retoma en la 30. Aclare que se pregunta por el día 3 y no por los tres días juntos.
+??? **Minuto 0.** Cada estudiante escribe un número antes de avanzar. Se responde en la lámina 14 y se retoma en la 30. Aclare que se pregunta por el día 3 y no por los tres días juntos.
 
 === Estados en los que se puede perder una venta || ejemplo=Ferretería
 :::cols 48 52
@@ -58,87 +60,103 @@ for i in range(4):
     print("Abre con", i, "pierde con", perder)
 ```
 
-`niveles[i]` son las unidades con que se atiende cuando se abre con `i`.
+`niveles[i]` son las unidades con que se atiende cuando se abre con `i`. El ciclo `for` repite sus líneas para cada estado `i` y cada demanda `d`, y `+=` agrega un valor a lo que ya había.
 :::
 
-=== Distribución inicial de la impresora || paso=2,3,4 || ejemplo=●○○ Impresora
+=== Una impresora que funciona o está dañada || paso=4 || ejemplo=●○○ Impresora
+Una oficina revisa cada mañana si su impresora funciona (F) o está dañada (D). La que funciona se daña antes de la mañana siguiente con probabilidad 0,2. La dañada queda reparada al día siguiente con probabilidad 0,6, sin importar cuándo se dañó.
+
+![El diagrama de transición de la impresora y su matriz, con una fila por estado de partida](../../../diagramas/c01_matriz.svg)
+
+{4} Cada flecha es la probabilidad de pasar de un estado a otro en un día. La **matriz de transición** $P$ reúne esas probabilidades, y $p_{FD}=0{,}2$ está en la fila F y la columna D.
+
+Hoy, día 0, la impresora funciona. ¿Con qué probabilidad funcionará el día 2?
+??? **Minuto 6.** Pida una respuesta a ojo antes de calcular. Error frecuente: leer primero la columna. La fila es el estado de hoy.
+
+=== Los cuatro pasos del modelo de la impresora || paso=1,2,3,4 || ejemplo=●○○ Impresora
 :::cols 46 54
-La impresora funciona hoy, día 0. ¿Qué probabilidad hay de que funcione el día 2?
+{1} El período es un día. Se observa cada mañana, en $n=0,1,2,\dots$
 
-{4} La matriz es la de la clase anterior.
+{2} La variable de estado $X_n$ es la condición de la impresora el día $n$. Hoy, $X_0=F$.
 
-{2} Ahora el estado se describe con un vector de probabilidades, la **distribución** del estado,
-$$\boldsymbol\pi(n)=\big(P(X_n=F);\ P(X_n=D)\big)$$
+{3} El espacio de estados es $\mathcal S=\{F,D\}$. En el código, $F=0$ y $D=1$ son también su fila y su columna.
 
-Hoy se sabe que funciona, y toda la probabilidad está en F:
-$$\boldsymbol\pi(0)=(1;\ 0)$$
+{4} De las transiciones, el enunciado da $p_{FD}=0{,}2$ y $p_{DF}=0{,}6$. Las otras dos salen por diferencia:
+$$p_{FF}=1-0{,}2=0{,}8\qquad p_{DD}=1-0{,}6=0{,}4$$
 
-Las casillas de $\boldsymbol\pi(n)$ siempre suman uno. En el código, `pi_0[F]` es la probabilidad de funcionar el día 0.
+Para predecir el estado de mañana basta conocer el de hoy. Es la **propiedad de Markov**, y un modelo que la cumple con probabilidades fijas es una **cadena de Markov**.
+
+`np.zeros((2, 2))` crea una tabla de ceros y `P[F, D]` es la casilla de la fila F y la columna D.
 |||
 ```python
 import numpy as np
 
-F, D = 0, 1                      #@3
+n = 0                        #@1
+F, D = 0, 1                  #@3
+hoy = F                      #@2
 
-P = np.array([
-    [0.8, 0.2],     # fila F     #@4
-    [0.6, 0.4],     # fila D     #@4
-])
+P = np.zeros((2, 2))
+P[F, D] = 0.2                #@4
+P[F, F] = 1 - P[F, D]        #@4
+P[D, F] = 0.6                #@4
+P[D, D] = 1 - P[D, F]        #@4
 
-pi_0 = np.array([1.0, 0.0])      #@2
-
-print("Funciona hoy:", pi_0[F])
-print("Dañada hoy:  ", pi_0[D])
-print("Suma:", pi_0.sum())
+print("Día", n, "estado", hoy)
+print(P)
+print("Suma de cada fila:", P.sum(axis=1))
 ```
+
+La última línea revisa que cada fila sume uno.
 :::
-??? **Minuto 8.** Pregunta: ¿qué vector se escribe si la impresora está dañada? $(0;\ 1)$. ¿Y si nadie la ha revisado y se cree que hay la misma probabilidad de cada estado? $(0{,}5;\ 0{,}5)$.
+??? **Minuto 9.** Pregunta: si el técnico tardara siempre dos días exactos, ¿bastaría saber que hoy está dañada? No. Habría que separar el primero y el segundo día dañada.
 
-=== Distribución del día 1 || paso=5 || ejemplo=●○○ Impresora
-:::cols 48 52
-A un estado se puede llegar desde cualquiera de los dos. Cada procedencia aporta la probabilidad de estar hoy allí multiplicada por la de pasar al estado de llegada, y los aportes se suman.
+=== Distribución inicial y distribución del día 1 || paso=5 || ejemplo=●○○ Impresora
+:::cols 50 50
+La **distribución** del día $n$ es el vector con la probabilidad de cada estado, $\boldsymbol\pi(n)=\big(\pi_F(n);\ \pi_D(n)\big)$.
 
-{a} Llegar a F desde F o desde D:
+{a} Hoy funciona con certeza, $\boldsymbol\pi(0)=(1;\ 0)$.
+
+Para llegar a un estado se suman los aportes de cada procedencia, es decir, la probabilidad de estar allí hoy por la de pasar al estado de llegada.
+
+{b} Llegar a F desde F o desde D:
 $$\pi_F(1)=\underbrace{1\cdot 0{,}8}_{\text{desde }F}+\underbrace{0\cdot 0{,}6}_{\text{desde }D}=0{,}8$$
 
-{b} Llegar a D desde F o desde D:
+{c} Llegar a D desde F o desde D:
 $$\pi_D(1)=\underbrace{1\cdot 0{,}2}_{\text{desde }F}+\underbrace{0\cdot 0{,}4}_{\text{desde }D}=0{,}2$$
-
-Como la impresora funcionaba con certeza, $\boldsymbol\pi(1)=(0{,}8;\ 0{,}2)$ es la fila F de la matriz.
 |||
 ```python
+pi_0 = np.array([1.0, 0.0])      #@a
+
 pi_1 = np.zeros(2)
+pi_1[F] = pi_0[F] * P[F, F] \   #@b
+        + pi_0[D] * P[D, F]      #@b
+pi_1[D] = pi_0[F] * P[F, D] \   #@c
+        + pi_0[D] * P[D, D]      #@c
 
-pi_1[F] = pi_0[F] * P[F, F] \   #@a
-        + pi_0[D] * P[D, F]      #@a
-
-pi_1[D] = pi_0[F] * P[F, D] \   #@b
-        + pi_0[D] * P[D, D]      #@b
-
+print("pi(0) =", pi_0)
 print("pi(1) =", pi_1)
 print("Suma:", pi_1.sum())
 ```
 
-La barra `\` al final de una línea indica que la cuenta sigue en la línea de abajo.
+`np.array` convierte una lista en un vector. La barra `\` indica que la cuenta sigue en la línea de abajo.
+
+Como hoy funciona con certeza, $\boldsymbol\pi(1)$ es la fila F de la matriz.
 :::
-??? Error frecuente: recorrer la fila en lugar de la columna. Para llegar a F se usan `P[F, F]` y `P[D, F]`, que están en la columna F.
+??? **Minuto 13.** Pregunta: ¿qué vector se escribe si hoy está dañada? $(0;\ 1)$. Error frecuente: recorrer la fila en lugar de la columna. Para llegar a F se usan `P[F, F]` y `P[D, F]`, que están en la columna F.
 
 === Dos caminos hasta el día 2 || paso=5 || ejemplo=●○○ Impresora
 ![De F a D en dos pasos hay dos caminos, uno por F y otro por D](../../../diagramas/c01_pasos.svg)
 
-La impresora funciona hoy y se quiere la probabilidad de encontrarla dañada el día 2. El día 1 pudo funcionar o estar dañada. En cada camino se multiplican las dos probabilidades, y los dos resultados se suman, $0{,}16+0{,}08=0{,}24$.
+La impresora funciona hoy y se quiere la probabilidad de encontrarla dañada el día 2. El día 1 pudo funcionar o estar dañada. En cada camino se multiplican las dos probabilidades, y los dos resultados se suman, $0{,}16+0{,}08=0{,}24$. El diagrama llama $p_{FD}^{(2)}$ a esta probabilidad de pasar de F a D en dos días.
 
 La probabilidad de que funcione el día 2 es $1-0{,}24=0{,}76$.
-??? **Minuto 15.** Pida que dibujen los dos caminos que terminan en F: $0{,}8\cdot 0{,}8+0{,}2\cdot 0{,}6=0{,}76$.
 
-=== Distribución del día 2 con dos ciclos || paso=5 || ejemplo=●○○ Impresora
-:::cols 47 53
-La cuenta es la misma del día 1, con $\boldsymbol\pi(1)$ en lugar de $\boldsymbol\pi(0)$:
+=== Distribución del día 2 con dos ciclos y con `@` || paso=5 || ejemplo=●○○ Impresora
+:::cols 48 52
+Se repite la cuenta del día 1, ahora desde $\boldsymbol\pi(1)$:
 $$\pi_j(2)=\sum_{i}\pi_i(1)\,p_{ij}$$
 
-{a} Recorrer los estados de llegada $j$.
-
-{b} Para cada uno, recorrer las procedencias $i$ y acumular $\pi_i(1)\,p_{ij}$.
+{a} Recorrer los estados de llegada $j$. {b} Para cada uno, recorrer las procedencias $i$ y acumular.
 
 | `j` | `i` | `pi_1[i] * P[i, j]` | `pi_2[j]` |
 |---|---|---|---|
@@ -146,50 +164,31 @@ $$\pi_j(2)=\sum_{i}\pi_i(1)\,p_{ij}$$
 | 0 | 1 | $0{,}2\cdot 0{,}6=0{,}12$ | 0,76 |
 | 1 | 0 | $0{,}8\cdot 0{,}2=0{,}16$ | 0,16 |
 | 1 | 1 | $0{,}2\cdot 0{,}4=0{,}08$ | 0,24 |
+
+{c} El signo `@` es el producto de un vector por una matriz, $\boldsymbol\pi(2)=\boldsymbol\pi(1)\,P$. Hace los dos ciclos en una instrucción.
 |||
 ```python
 pi_2 = np.zeros(2)
-
 for j in range(2):                      #@a
     for i in range(2):                  #@b
         pi_2[j] += pi_1[i] * P[i, j]    #@b
 
-print("pi(2) =", np.round(pi_2, 4))
+con_arroba = pi_1 @ P                   #@c
+
+print("Con ciclos:", np.round(pi_2, 4))
+print("Con @:     ", np.round(con_arroba, 4))
 print("Suma:", round(pi_2.sum(), 4))
 ```
 
-El símbolo $\sum_i$ de la fórmula es el ciclo de `i`. La casilla `pi_2[j]` empieza en cero y crece en cada vuelta.
+`range(2)` da los valores 0 y 1, que son los números de los estados. `np.round` redondea, aquí a cuatro decimales.
+
+El vector va a la izquierda de la matriz, porque cada probabilidad de hoy multiplica una fila.
 :::
-
-=== El producto de un vector por una matriz con `@` || paso=5 || ejemplo=●○○ Impresora
-:::cols 47 53
-Los dos ciclos hacen un producto de vector por matriz,
-$$\boldsymbol\pi(2)=\boldsymbol\pi(1)\,P=(0{,}8;\ 0{,}2)\begin{pmatrix}0{,}8&0{,}2\\0{,}6&0{,}4\end{pmatrix}$$
-
-{a} El signo `@` es el producto de matrices de `numpy`. Multiplica el vector por cada columna y suma.
-
-{b} `P @ P` es $P^2$, las probabilidades de pasar de un estado a otro en dos días. La casilla de la fila F y la columna D es 0,24, igual que en los dos caminos.
-
-El signo `*` multiplica casilla por casilla sin sumar. El resultado es una tabla y no una distribución.
-|||
-```python
-con_arroba = pi_1 @ P              #@a
-print("pi(1) @ P =", np.round(con_arroba, 4))
-
-P2 = P @ P                         #@b
-print("P @ P =")
-print(np.round(P2, 4))
-print("De F a D en dos días:", round(P2[F, D], 4))
-
-print("Con * no da un vector:")
-print(np.round(pi_1 * P, 4))
-```
-:::
-??? **Minuto 22.** Error frecuente: escribir `P @ pi_1`. El vector va a la izquierda, porque las probabilidades de hoy multiplican las filas.
+??? **Minuto 22.** Recorra la tabla con el dedo sobre el código. Error frecuente: escribir `P @ pi_1` o usar `*`, que multiplica casilla por casilla sin sumar.
 
 === El ciclo que avanza $n$ períodos || paso=5,6 || ejemplo=●○○ Impresora
 :::cols 47 53
-La cuenta que lleva del día 1 al 2 sirve también del 2 al 3 y para cualquier día. Se escribe una sola vez y se repite.
+Una **función** guarda un procedimiento con un nombre. `def` la define, entre paréntesis va lo que recibe y `return` indica lo que entrega.
 
 {a} Crear una tabla con una fila por período.
 
@@ -216,53 +215,86 @@ for n in range(4):
     print("Día", n, np.round(dist[n], 4))       #@6
 ```
 
-La función recibe la matriz, la distribución inicial y el número de períodos. Se usará sin cambios en la ferretería.
+La función recibe la matriz, la distribución inicial y el número de períodos, y sirve para cualquier matriz de transición.
 :::
 ??? **Minuto 28.** Pregunta: si hoy está dañada, ¿qué se cambia para repetir la cuenta? Solo `pi_0`, que pasa a ser `[0.0, 1.0]`.
 
-=== Modelo de la ferretería de la clase anterior || paso=1,2,3,4 || ejemplo=●●○ Ferretería
-:::cols 42 58
-{1} Se observa cada día, al abrir y antes de pedir.
+=== La ferretería: del enunciado al modelo || paso=1,2,3,4 || ejemplo=●●○ Ferretería
+Al abrir, si no queda ninguna unidad, se piden 3, que llegan antes del primer cliente. Si queda alguna, no se pide. La demanda del día es 0, 1 o 2, con probabilidades 0,3, 0,5 y 0,2, y la que no se puede atender se pierde.
 
-{2} $X_n$ es el número de unidades en bodega al abrir el día $n$.
+| | Paso | En la ferretería | En Python |
+|---|---|---|---|
+| {1} | Temporalidad | cada día $n$, al abrir y antes de pedir | la fila `n` de la tabla de distribuciones |
+| {2} | Variable | $X_n$: unidades en bodega al abrir | `i` hoy y `manana` al día siguiente |
+| {3} | Espacio | $\mathcal S=\{0,1,2,3\}$, porque caben 3 | `n_estados = CAPACIDAD + 1` |
+| {4} | Transiciones | $X_{n+1}=\max(\ell-D_n,\ 0)$, con $\ell$ las unidades después de pedir | `max(nivel - d, 0)` |
 
-{3} $\mathcal S=\{0,1,2,3\}$.
+La demanda de cada día no depende de la de los anteriores, así que basta conocer las unidades de hoy para predecir las de mañana.
 
-{4} Si se atiende con $\ell$ unidades, mañana se abre con $\max(\ell-D_n,\,0)$.
+Respecto a la impresora hay dos dificultades nuevas. Las probabilidades de la matriz se calculan con la demanda y la regla de pedido, y la distribución se usa después para obtener ventas perdidas y costos.
 
-La función es la de la clase 1. Con $s=0$ se pide solo cuando la bodega está vacía, que es la regla actual.
+=== Las filas de la matriz de la ferretería a mano || paso=4 || ejemplo=●●○ Ferretería
+{4} En cada casilla de las tres últimas columnas está con cuántas unidades se abre mañana, $\max(\ell_i-D,\,0)$.
 
-Respecto a la impresora hay más estados, y la distribución se usa para calcular ventas perdidas y costos.
+| Abre con $i$ | Atiende con $\ell_i$ | $D=0$, prob. 0,3 | $D=1$, prob. 0,5 | $D=2$, prob. 0,2 |
+|---|---|---|---|---|
+| 0 | 3, porque pide | 3 | 2 | 1 |
+| 1 | 1 | 1 | 0 | 0 |
+| 2 | 2 | 2 | 1 | 0 |
+| 3 | 3 | 3 | 2 | 1 |
+
+:::cols 52 48
+Cada renglón de la tabla da una fila de $P$. En el de $i=1$, las demandas 1 y 2 dejan la bodega vacía y sus probabilidades se suman:
+$$p_{10}=0{,}5+0{,}2=0{,}7\qquad p_{11}=0{,}3$$
+
+Abrir con 0 o con 3 deja 3 unidades para atender, y por eso las dos filas son iguales.
 |||
-```python chico
+$$P=\quad\begin{array}{c|cccc} & 0&1&2&3\\ \hline 0&0&0{,}2&0{,}5&0{,}3\\ 1&0{,}7&0{,}3&0&0\\ 2&0{,}2&0{,}5&0{,}3&0\\ 3&0&0{,}2&0{,}5&0{,}3\end{array}$$
+:::
+??? **Minuto 35.** Reparta las cuatro filas entre cuatro grupos. Error frecuente: poner 1 en la primera casilla de la fila 0, como si la bodega vacía se quedara vacía.
+
+=== La función que llena la matriz de la ferretería || paso=3,4 || ejemplo=●●○ Ferretería
+:::cols 42 58
+La función recibe $s$. Si al abrir quedan $s$ unidades o menos, se pide hasta completar 3. La regla del enunciado es $s=0$.
+
+{3} Hay cuatro estados, de 0 a 3.
+
+{a} Recorrer los estados de hoy, uno por fila.
+
+{b} Calcular las unidades con que se atiende. `if` revisa la condición y `else` da la alternativa.
+
+{c} Para cada demanda, calcular con cuánto se abre mañana. `max` da el mayor de los dos números y `prob_demanda` es la lista `[0.3, 0.5, 0.2]`.
+
+{d} Sumar la probabilidad en su casilla. Con `+=` se acumulan las demandas que llevan al mismo estado, como 1 y 2 en la fila 1.
+
+La salida es la matriz hecha a mano, y cada fila suma uno.
+|||
+```python
 CAPACIDAD = 3
 n_estados = CAPACIDAD + 1                       #@3
 
 def matriz_ferreteria(s):
     P = np.zeros((n_estados, n_estados))
-    for i in range(n_estados):                  #@2
-        if i <= s:
-            nivel = CAPACIDAD
-        else:
-            nivel = i
-        for d in range(3):
-            manana = max(nivel - d, 0)          #@4
-            P[i, manana] += prob_demanda[d]     #@4
+    for i in range(n_estados):                  #@a
+        if i <= s:                              #@b
+            nivel = CAPACIDAD                   #@b
+        else:                                   #@b
+            nivel = i                           #@b
+        for d in range(3):                      #@c
+            manana = max(nivel - d, 0)          #@c
+            P[i, manana] += prob_demanda[d]     #@d
     return P
 
 P_actual = matriz_ferreteria(0)
 print(P_actual)
 ```
 :::
-??? **Minuto 32.** Pida a un estudiante que explique la fila 1 con sus palabras antes de seguir. {1} no aparece en el código porque el día es el número de la fila en la tabla de distribuciones.
 
-=== Inventario de los días 1 y 2 a mano || paso=5 || ejemplo=●●○ Ferretería
-:::cols 54 46
-Se abre con 3 unidades, $\boldsymbol\pi(0)=(0;0;0;1)$. {a} El día 1 es la fila del estado 3,
-$$\boldsymbol\pi(1)=(0;\ 0{,}2;\ 0{,}5;\ 0{,}3)$$
+=== Inventario de los días 1, 2 y 3 || paso=5,6 || ejemplo=●●○ Ferretería
+:::cols 56 44
+Se abre con 3 unidades, $\boldsymbol\pi(0)=(0;0;0;1)$, y el día 1 es la fila del estado 3, $\boldsymbol\pi(1)=(0;\ 0{,}2;\ 0{,}5;\ 0{,}3)$.
 
-{b} El día 2 combina las filas 1, 2 y 3 de $P$, con pesos 0,2, 0,5 y 0,3. Cada renglón usa una columna.
-
+El día 2 combina las filas 1, 2 y 3 con esos pesos:
 $$\begin{aligned}
 \pi_0(2)&=0{,}2\cdot 0{,}7+0{,}5\cdot 0{,}2+0{,}3\cdot 0=0{,}24\\
 \pi_1(2)&=0{,}2\cdot 0{,}3+0{,}5\cdot 0{,}5+0{,}3\cdot 0{,}2=0{,}37\\
@@ -270,50 +302,27 @@ $$\begin{aligned}
 \pi_3(2)&=0{,}2\cdot 0+0{,}5\cdot 0+0{,}3\cdot 0{,}3=0{,}09
 \end{aligned}$$
 
-Las cuatro probabilidades suman uno.
+El día 3 usa los pesos del día 2. Para abrir con 1 unidad,
+$$\begin{aligned}\pi_1(3)&=0{,}24\cdot 0{,}2+0{,}37\cdot 0{,}3\\ &\quad+0{,}30\cdot 0{,}5+0{,}09\cdot 0{,}2=0{,}327\end{aligned}$$
+
+Este es el dato que faltaba en el problema inicial. En el código es `dist[3, 1]`.
 |||
 ```python
 pi_0 = np.array([0.0, 0.0, 0.0, 1.0])
 
-pi_1 = pi_0 @ P_actual                #@a
-pi_2 = pi_1 @ P_actual                #@b
-
-print("Día 1:", np.round(pi_1, 4))
-print("Día 2:", np.round(pi_2, 4))
-print("Suma: ", round(pi_2.sum(), 4))
-```
-
-En el día 2 ya es posible encontrar la bodega vacía, con probabilidad 0,24.
-:::
-
-=== Inventario del día 3 || paso=5,6 || ejemplo=●●○ Ferretería
-:::cols 58 42
-Los pesos son ahora $\boldsymbol\pi(2)=(0{,}24;\ 0{,}37;\ 0{,}30;\ 0{,}09)$.
-
-$$\begin{aligned}
-\pi_0(3)&=0{,}24\cdot 0+0{,}37\cdot 0{,}7+0{,}30\cdot 0{,}2+0{,}09\cdot 0=0{,}319\\
-\pi_1(3)&=0{,}24\cdot 0{,}2+0{,}37\cdot 0{,}3+0{,}30\cdot 0{,}5+0{,}09\cdot 0{,}2=0{,}327\\
-\pi_2(3)&=0{,}24\cdot 0{,}5+0{,}37\cdot 0+0{,}30\cdot 0{,}3+0{,}09\cdot 0{,}5=0{,}255\\
-\pi_3(3)&=0{,}24\cdot 0{,}3+0{,}37\cdot 0+0{,}30\cdot 0+0{,}09\cdot 0{,}3=0{,}099
-\end{aligned}$$
-
-{5} La función `distribuciones` hace las tres multiplicaciones.
-
-{6} Cada fila de la tabla es un día y cada columna, un número de unidades.
-
-En tres días, la probabilidad de abrir con la bodega vacía pasa de 0 a casi un tercio.
-|||
-```python
 dist = distribuciones(
-    P_actual, pi_0, 3)       #@5
+    P_actual, pi_0, 3)            #@5
 
 for n in range(4):
     print("Día", n,
-          np.round(dist[n], 4))      #@6
+          np.round(dist[n], 4))   #@6
 ```
 
-`dist[3, 1]` es la probabilidad de abrir el día 3 con 1 taladro, el número que hacía falta en el problema inicial.
+{5} Es la misma función de la impresora, con otra matriz y otra distribución inicial.
+
+{6} Cada fila es un día y cada columna, un número de unidades. En tres días, la probabilidad de abrir con la bodega vacía pasa de 0 a 0,319.
 :::
+??? **Minuto 42.** Reparta los cuatro renglones del día 2 y arme el vector en el tablero. Después pida las otras tres casillas del día 3 como tarea y compruébelas con la salida.
 
 === Probabilidad de perder una venta cada día || paso=6 || ejemplo=●●○ Ferretería
 :::cols 48 52
@@ -366,7 +375,7 @@ El estado más costoso es abrir con la bodega vacía, porque ese día se pagan l
 
 {d} Sumar el costo de esa demanda multiplicado por su probabilidad.
 
-La estructura es la de `matriz_ferreteria`. Donde aquella acumulaba probabilidades en una casilla, esta acumula costo por probabilidad.
+La estructura es la de `matriz_ferreteria`, pero aquí se acumula el costo multiplicado por la probabilidad.
 
 La salida coincide con la última columna de la tabla hecha a mano.
 |||
@@ -417,84 +426,50 @@ for n in range(4):
 El costo esperado del día 3 es 2,475. Es un promedio sobre todos los inventarios y demandas posibles; lo que el dueño pague ese día será un número entero.
 :::
 
-=== Simulación de tres días || paso=5 || ejemplo=●●○ Ferretería
+=== Comprobación con 5000 simulaciones || paso=5,6 || ejemplo=●●○ Ferretería
 :::cols 44 56
 Una simulación repite el enunciado con demandas sorteadas y no usa la matriz. Sirve para comprobar el cálculo por otro camino.
 
-{a} Empezar con las unidades de hoy.
+{a} Empezar cada repetición con 3 unidades.
 
 {b} Cada día, aplicar la regla de pedido.
 
 {c} Sortear la demanda. `np.random.choice` escoge un valor de la lista con las probabilidades `p`.
 
-{d} Calcular con cuánto se abre mañana.
+{d} Calcular con cuánto se abre el día siguiente.
+
+{e} Contar en qué estado se abrió el día 3 y dividir entre 5000.
 
 `np.random.seed(2026)` fija el sorteo, y así todos obtienen los mismos números.
+
+{6} La mayor diferencia con $\boldsymbol\pi(3)$ es de 0,0098, en 2 unidades. Los dos caminos coinciden.
 |||
 ```python
 np.random.seed(2026)
-
-inventario = 3                              #@a
-for dia in range(3):
-    if inventario == 0:                     #@b
-        nivel = CAPACIDAD                   #@b
-    else:                                   #@b
-        nivel = inventario                  #@b
-    demanda = np.random.choice(             #@c
-        [0, 1, 2], p=prob_demanda)          #@c
-    print("Día", dia, "abre con", inventario,
-          "demanda", demanda)
-    inventario = max(nivel - demanda, 0)    #@d
-
-print("Día 3 abre con", inventario)
-```
-:::
-
-=== Comparación de 5000 simulaciones con el cálculo || paso=6 || ejemplo=●●○ Ferretería
-:::cols 50 50
-```python nosalida
-repeticiones = 5000
 conteo = np.zeros(n_estados)
 
-for r in range(repeticiones):
-    inventario = 3
+for r in range(5000):
+    inventario = 3                            #@a
     for dia in range(3):
-        nivel = inventario
-        if inventario == 0:
-            nivel = CAPACIDAD
-        demanda = np.random.choice(
-            [0, 1, 2], p=prob_demanda)
-        inventario = max(nivel - demanda, 0)
-    conteo[inventario] += 1               #@6
+        nivel = inventario                    #@b
+        if inventario == 0:                   #@b
+            nivel = CAPACIDAD                 #@b
+        demanda = np.random.choice(           #@c
+            [0, 1, 2], p=prob_demanda)        #@c
+        inventario = max(nivel - demanda, 0)  #@d
+    conteo[inventario] += 1                   #@e
 
-frecuencia = conteo / repeticiones        #@6
+frecuencia = conteo / 5000                    #@e
+print("Simulada: ", np.round(frecuencia, 4))  #@6
+print("Calculada:", np.round(dist[3], 4))     #@6
 ```
-
-{6} Se cuenta en cuántas repeticiones se abrió el día 3 con cada número de unidades y se divide entre 5000.
-|||
-```python oculto alt="Frecuencia simulada y probabilidad calculada de cada inventario del día 3"
-import matplotlib.pyplot as plt
-fig, eje = plt.subplots(figsize=(6.4, 3.0))
-pos = np.arange(4)
-eje.bar(pos - 0.2, dist[3], width=0.38, color=AZUL)
-eje.bar(pos + 0.2, frecuencia, width=0.38, color=DORADO)
-eje.text(2.5, 0.335, "calculada, $\\pi(3)$", color=AZUL, ha="left")
-eje.text(2.5, 0.298, "simulada", color=DORADO, ha="left")
-eje.set_xticks(pos); eje.set_xlabel("Unidades al abrir el día 3"); eje.set_ylabel("Probabilidad")
-eje.set_yticks([0, 0.1, 0.2, 0.3]); eje.set_yticklabels(["0", "0,1", "0,2", "0,3"]); eje.set_ylim(0, 0.36)
-```
-
-```python
-print("Simulada: ", np.round(frecuencia, 4))
-print("Calculada:", np.round(dist[3], 4))
-```
-
-La mayor diferencia está en 2 unidades y es de 0,0096. La simulación, que no usa $P$, confirma el cálculo.
 :::
+??? **Minuto 60.** Cambie la semilla y corra varias veces. Los números cambian en la segunda o tercera cifra decimal.
 
 === Otra regla: pedir cuando queda una unidad || paso=4,5,6 || ejemplo=●●○ Ferretería
 :::cols 50 50
 ```python oculto alt="Costo esperado diario de las dos reglas de pedido durante 15 días"
+import matplotlib.pyplot as plt
 P_nueva = matriz_ferreteria(1)
 costo_0 = distribuciones(P_actual, pi_0, 15) @ costo_por_estado(0)
 costo_1 = distribuciones(P_nueva, pi_0, 15) @ costo_por_estado(1)
@@ -507,7 +482,7 @@ eje.set_ylim(1.2, 3.3); eje.set_yticks([1.5, 2, 2.5, 3]); eje.set_yticklabels(["
 eje.set_xlabel("Día"); eje.set_ylabel("Costo esperado del día")
 ```
 
-Con $s=1$ siempre se atiende con 2 unidades o más y nunca se pierde una venta. En 30 días cuesta 76,53, frente a 68,83 de la regla actual, porque se pide más a menudo y se guarda más.
+Con $s=1$ también se piden 2 unidades cuando se abre con 1. Siempre se atiende con 2 o más y nunca se pierde una venta. En 30 días cuesta 76,53, frente a 68,83 de la regla actual, porque se pide más a menudo y se guarda más.
 |||
 ```python
 for s in [0, 1]:
@@ -521,7 +496,7 @@ for s in [0, 1]:
           round(total, 2))
 ```
 
-{4} Cambia la matriz, {5} se repite el mismo cálculo y {6} se suman los costos de los días 0 a 29.
+{4} En la matriz solo cambia la fila 1, que pasa a ser igual a la 3. {5} Se repite el mismo cálculo y {6} se suman los costos de los días 0 a 29.
 
 Entre las dos reglas, conviene la actual cuando una venta perdida cuesta 4. La conclusión puede cambiar si ese costo sube.
 :::
@@ -623,7 +598,6 @@ print("Fila 6:", np.round(P_R[6], 4))
 print("Sumas:", P_R.sum(axis=1))
 ```
 :::
-??? `range(i, 6)` va de `i` a 5. Con `i = 6` no hay ninguna vuelta y toda la probabilidad va a la última columna. La estación ya estaba llena.
 
 === La matriz de retiros || paso=4,5 || ejemplo=●●● Bicicletas
 :::cols 42 58
@@ -795,7 +769,6 @@ print("Pico:     ", np.round(g_pico, 3))
 print("Tranquila:", np.round(g_tranquila, 3))
 ```
 :::
-??? Compare con `costo_por_estado`. Allá había un solo valor aleatorio y aquí hay dos, por eso aparece un ciclo más.
 
 === Bicicletas con que conviene empezar || paso=6 || ejemplo=●●● Bicicletas
 :::cols 48 52
@@ -848,6 +821,6 @@ for x0 in range(7):                            #@a
 
 Al abrir hoy con 3 taladros, la ferretería pierde una venta el día 3 con probabilidad 0,0654, y ese día le cuesta 2,475 en promedio.
 
-El método necesita la matriz de cada período y la distribución inicial, y entrega la probabilidad de cada estado en una fecha. No alcanza para preguntas sobre la primera vez que ocurre algo, que se estudian en la semana 3.
+El método necesita la matriz de cada período y la distribución inicial, y entrega la probabilidad de cada estado en una fecha. No alcanza para preguntas sobre la primera vez que ocurre algo.
 
 En la próxima clase se calcula el límite de $\boldsymbol\pi(n)$ cuando $n$ crece, con un sistema de ecuaciones en lugar del ciclo.

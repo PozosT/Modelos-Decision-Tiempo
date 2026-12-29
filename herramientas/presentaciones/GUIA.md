@@ -15,12 +15,22 @@ La clase 9 (`clases/clase09.md`) es la referencia aprobada por la profesora. Una
 - Última lámina: tabla que compara los ejemplos por el mismo procedimiento, qué necesita y qué entrega el método, cuándo deja de servir y qué trae la clase siguiente.
 - Notas de la profesora (`??? `) en unas 10 a 15 láminas: minuto (sesión de unos 90), pregunta literal al curso, error frecuente.
 
+## Clase autocontenida
+
+Quien abre una sola clase, sin haber visto las anteriores, la entiende de principio a fin. Un ejemplo que ya apareció en otra clase se desarrolla completo otra vez.
+
+- El enunciado trae todos los datos: quién decide, cada cuánto, probabilidades, costos, capacidad y pregunta.
+- Se recorren todos los pasos del modelo con la matemática y su código. De cada matriz o tabla que se calcula se muestra de dónde sale por lo menos una fila o casilla, y el código que la llena. No se copia una matriz ya resuelta.
+- Toda función que se usa se escribe en una lámina visible, con sus pasos marcados. Los bloques `oculto` solo dibujan gráficas o repiten una corrida que el texto describe; no cargan datos ni funciones que el estudiante no ha visto.
+- Todo valor con el que se compara (el óptimo, el valor exacto, un promedio de largo plazo) se calcula en la clase, y el método con el que se calcula se explica en una o dos frases.
+- El texto no se apoya en «como en la clase 5», «la función de la clase 3» ni «el resultado de la semana 6». Solo el cierre nombra otra clase, para anunciar la siguiente.
+- El espacio sale de juntar o quitar láminas menos necesarias. La clase sigue teniendo 30.
+
 ## Exactitud
 
 - Los datos, la notación, los nombres de los estados y los resultados son los del capítulo. No se inventan datos, casos reales ni referencias. Las variantes de un ejercicio se calculan con código.
 - Toda cifra escrita a mano (texto, tabla, fórmula, nota) se comprueba contra la salida del código de la clase o del cuaderno.
 - `np.random.seed(...)` o un generador con semilla en toda simulación, y el texto cita lo que imprime esa corrida. Una clase se construye en menos de un minuto: se usan menos réplicas que en el cuaderno si hace falta.
-- La clase corre sola. Si usa una función de otra clase, la vuelve a mostrar o la carga con un bloque `oculto` y dice de qué clase viene.
 
 ## Código
 

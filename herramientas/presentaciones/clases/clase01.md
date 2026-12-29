@@ -122,7 +122,7 @@ print("El estado", D, "es", estados[D])
 === La propiedad de Markov || paso=2 || ejemplo=●○○ Impresora
 ![Con las historias F, F, D y D, D, D la probabilidad de cada estado de mañana es la misma](../../../diagramas/c01_markov.svg)
 
-Si hoy está dañada, mañana funciona con probabilidad 0,6, tanto después de F, F, D como después de D, D, D. Esta es la **propiedad de Markov**, según la cual el estado de hoy basta para predecir el de mañana.
+Si hoy está dañada, mañana funciona con probabilidad 0,6, tanto después de F, F, D como después de D, D, D. Esta es la **propiedad de Markov**, según la cual el estado de hoy basta para predecir el de mañana. Un modelo que la cumple, con probabilidades que no cambian de un día a otro, es una **cadena de Markov**.
 
 Si el técnico tardara siempre dos días exactos, haría falta saber cuántos días lleva dañada. La propiedad se recupera con tres estados, que son F, D1 (primer día dañada) y D2 (segundo día).
 ??? **Minuto 20.** Muestre el caso del técnico de dos días antes de dar la solución y pida un estado que sí alcance. Elegir el estado es la parte más importante del modelo.
@@ -186,7 +186,6 @@ print("p_FD =", P[F, D])
 print("Fila de D:", P[D])
 ```
 :::
-??? Pida predecir qué muestra `P[D, F]` antes de correrlo. Es 0.6.
 
 === Revisión de la matriz con un ciclo || paso=5,6 || ejemplo=●○○ Impresora
 :::cols 47 53
@@ -411,9 +410,43 @@ print("Vocales en general:   ", 8638 / 20000)
 Compare con el número que anotó.
 :::
 
-=== El conteo como función y un texto en español || paso=5,6 || ejemplo=●●○ Vocales
+=== El procedimiento completo como función || paso=5 || ejemplo=●●○ Vocales
+:::cols 44 56
+Una **función** guarda un procedimiento con un nombre para usarlo con otros datos.
+
+`def` le da el nombre. Entre paréntesis va lo que recibe, aquí una lista de estados. `return` indica lo que entrega.
+
+{a} Crear la tabla de ceros.
+
+{b} Recorrer los pares. {d} Sumar 1 en la casilla de cada par.
+
+{f} Dividir cada fila entre su suma.
+
+Antes de usarla con datos nuevos, la función se prueba con la frase corta, cuya respuesta ya se calculó a mano, $\hat p_{VV}=0{,}333$ y $\hat p_{CV}=0{,}625$.
+|||
+```python
+def estimar_matriz(x):
+    conteo = np.zeros((2, 2))              #@a
+    for n in range(len(x) - 1):            #@b
+        i = x[n]
+        j = x[n + 1]
+        conteo[i, j] += 1                  #@d
+
+    matriz = np.zeros((2, 2))
+    for i in range(2):
+        total = conteo[i].sum()
+        matriz[i] = conteo[i] / total      #@f
+    return matriz
+
+print("Frase corta:")
+print(np.round(estimar_matriz(x), 3))
+```
+:::
+??? **Minuto 58.** Las líneas dentro de `def` solo se ejecutan cuando se llama la función. Pregunta: ¿qué línea habría que cambiar si hubiera tres estados? Las dos tablas de ceros y el `range(2)`.
+
+=== La misma estimación con un texto en español || paso=2,5,6 || ejemplo=●●○ Vocales
 ```python oculto
-texto_espanol = '''A comienzos del siglo XX la ley de los grandes números se demostraba para variables
+texto = '''A comienzos del siglo XX la ley de los grandes números se demostraba para variables
 aleatorias independientes, y nadie sabía bien qué pasaba sin esa hipótesis. En 1902 el
 matemático moscovita Pável Nekrásov publicó un trabajo en el que afirmaba que la
 independencia era una condición necesaria para que la ley se cumpliera. De ahí sacaba
@@ -461,43 +494,38 @@ describen inventarios, máquinas que se desgastan, carteras de crédito y la nav
 por la web, y son la base de los modelos de decisión y del aprendizaje por refuerzo que
 estudia este curso. El ejemplo 1 rehace las cuentas de Markov con Python y las repite
 con el texto en español de esta lectura.'''
-x_lectura = []
-for letra in texto_espanol.lower():
-    if letra.isalpha():
-        if letra in "aeiouáéíóúü":
-            x_lectura.append(V)
-        else:
-            x_lectura.append(C)
 ```
-:::cols 42 58
-Una **función** guarda un procedimiento con un nombre para usarlo con otros datos.
+:::cols 44 56
+El texto es una nota de cinco párrafos que cuenta cómo Markov hizo su conteo. Empieza así:
 
-`def` le da el nombre. Entre paréntesis va lo que recibe, aquí una lista de estados. `return` indica lo que entrega.
+*«A comienzos del siglo XX la ley de los grandes números se demostraba para variables aleatorias independientes…»*
 
-{a} Tabla de ceros. {b} Recorrer los pares. {d} Sumar 1 en la casilla. {f} Dividir cada fila entre su suma.
+Está guardado en `texto`. `texto.lower()` lo pasa a minúsculas y `letra.isalpha()` descarta espacios, signos y números.
 
-La función se prueba primero con la frase, cuya respuesta ya se conoce. Después se usa con las 2787 letras de la lectura del capítulo 1.
+{2} Cada letra se convierte en un estado, con las vocales tildadas incluidas.
 
-{6} En español, una vocal va seguida de otra en el 16 % de los casos, y una consonante va seguida de vocal en el 69 %.
+{5} Se llama la función con esa lista de 2787 letras.
+
+{6} En español, una vocal va seguida de otra en el 16&nbsp;% de los casos, y una consonante va seguida de vocal en el 69&nbsp;%. Los dos idiomas alternan vocales y consonantes.
 |||
 ```python
-def estimar_matriz(x):
-    conteo = np.zeros((2, 2))              #@a
-    for n in range(len(x) - 1):            #@b
-        conteo[x[n], x[n + 1]] += 1        #@d
+x_texto = []
+for letra in texto.lower():
+    if letra.isalpha():
+        if letra in "aeiouáéíóúü":     #@2
+            x_texto.append(V)          #@2
+        else:                          #@2
+            x_texto.append(C)          #@2
 
-    matriz = np.zeros((2, 2))
-    for i in range(2):
-        matriz[i] = conteo[i] / conteo[i].sum()   #@f
-    return matriz
+P_texto = estimar_matriz(x_texto)      #@5
 
-print("Frase corta:")
-print(np.round(estimar_matriz(x), 3))
-print("Lectura del capítulo,", len(x_lectura), "letras:")
-print(np.round(estimar_matriz(x_lectura), 4))   #@6
+print("Letras:", len(x_texto))
+print(np.round(P_texto, 4))            #@6
+print("Matriz de Markov, en ruso:")
+print(np.round(P_markov, 4))
 ```
 :::
-??? **Minuto 60.** `x_lectura` es la lista de ceros y unos de la lectura, hecha con el mismo ciclo de la lámina 14. También cuenta como vocales las que tienen tilde y la ü. Las líneas dentro de `def` solo se ejecutan cuando se llama la función.
+??? **Minuto 61.** El texto completo está en la lectura del capítulo 1. Error frecuente: olvidar las vocales con tilde, que quedarían contadas como consonantes.
 
 === La ferretería: del enunciado al modelo || paso=1,2,3,4 || ejemplo=●●● Ferretería
 | | Frase del enunciado | Paso del modelo |
@@ -512,39 +540,13 @@ Hay una dificultad nueva. Cada probabilidad de transición se calcula a partir d
 La demanda de cada día no depende de los anteriores. Por eso las unidades de hoy bastan para predecir las de mañana, y se cumple la propiedad de Markov.
 ??? **Minuto 64.** Muestre primero solo la columna de frases y pida el paso. Pregunta: ¿qué cambia si se observa al cerrar en lugar de al abrir?
 
-=== Estados y demanda de la ferretería en Python || paso=2,3,4 || ejemplo=●●● Ferretería
+=== Demanda y unidades disponibles después de pedir || paso=2,3,4,5 || ejemplo=●●● Ferretería
 :::cols 46 54
-{2} $X_n$ es el número de taladros al abrir. Hoy vale 2.
+{2} El estado $i$ es el número de taladros al abrir.
 
-{3} Con espacio para 3 unidades hay cuatro estados, 0, 1, 2 y 3. El número del estado es el número de taladros y sirve directamente como índice.
+{3} Con espacio para 3 hay cuatro estados.
 
-{4} La probabilidad de cada demanda se guarda en la posición de esa demanda, $P(D=d)$ en `prob_demanda[d]`.
-
-| $d$ | 0 | 1 | 2 |
-|---|---|---|---|
-| `prob_demanda[d]` | 0,3 | 0,5 | 0,2 |
-
-Si la bodega se amplía, se cambia el valor de `CAPACIDAD` y el resto del código sigue igual.
-|||
-```python
-CAPACIDAD = 3                       #@3
-n_estados = CAPACIDAD + 1           #@3
-
-prob_demanda = [0.3, 0.5, 0.2]      #@4
-
-hoy = 2                             #@2
-
-print("Estados:", n_estados)
-print("Hoy abre con", hoy)
-for d in range(3):                  #@4
-    print("Demanda", d, "con probabilidad",
-          prob_demanda[d])          #@4
-```
-:::
-
-=== Unidades disponibles después de pedir || paso=4,5 || ejemplo=●●● Ferretería
-:::cols 46 54
-$\ell_i$ es el número de unidades con que se atiende el día cuando se abre con $i$.
+{4} `prob_demanda[d]` es $P(D=d)$, con $d=0,1,2$. Se atiende con $\ell_i$ unidades:
 
 | Abre con $i$ | ¿Pide? | $\ell_i$ |
 |---|---|---|
@@ -558,12 +560,17 @@ $\ell_i$ es el número de unidades con que se atiende el día cuando se abre con
 {b} La regla de pedido es una condición. El signo `==` pregunta si dos valores son iguales; un solo `=` guarda un valor.
 |||
 ```python
+CAPACIDAD = 3                      #@3
+n_estados = CAPACIDAD + 1          #@3
+prob_demanda = [0.3, 0.5, 0.2]     #@4
+
 for i in range(n_estados):         #@a
     if i == 0:                     #@b
         nivel = CAPACIDAD          #@b
     else:                          #@b
         nivel = i                  #@b
-    print("Abre con", i, "y atiende con", nivel)
+    print("Abre con", i,           #@2
+          "y atiende con", nivel)
 ```
 
 Abrir con 0 y abrir con 3 deja las mismas 3 unidades para atender. Más adelante esos dos estados tendrán la misma fila en la matriz.
@@ -680,7 +687,7 @@ print(P_actual)
 print("Sumas:", P_actual.sum(axis=1))
 ```
 :::
-??? **Minuto 80.** Pida que señalen las líneas que ya se habían escrito en las tres láminas anteriores. Lo único nuevo es que ahora todo queda dentro del ciclo de `i`. La `P` de adentro de la función es distinta de la matriz de la impresora.
+??? **Minuto 80.** Pida que señalen las líneas que ya se habían escrito en las láminas 23 a 25. Lo único nuevo es que ahora todo queda dentro del ciclo de `i`. La `P` de adentro de la función es distinta de la matriz de la impresora.
 
 === Ejercicio: pedir también cuando queda una unidad || ejemplo=●●● Ferretería
 :::cols 50 50

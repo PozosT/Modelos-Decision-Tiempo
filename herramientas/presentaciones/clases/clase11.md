@@ -11,7 +11,7 @@ Al terminar, usted modela un problema que no tiene última época, lo resuelve c
 :::cols 46 54
 Una cafetería clasifica cada mes sus ventas como altas (A) o bajas (B). Al comienzo del mes decide si hace publicidad, que cuesta 3 millones.
 
-El negocio no tiene fecha de cierre. Un millón que se recibe el próximo mes vale hoy 0,9 millones.
+El negocio no tiene fecha de cierre. Un millón que se recibe el próximo mes vale hoy 0,9 millones. Ese número es el factor de descuento, $\gamma=0{,}9$.
 
 La publicidad cuesta lo mismo en los dos estados. ¿La haría cuando las ventas están altas, cuando están bajas, en los dos casos o nunca?
 |||
@@ -30,22 +30,24 @@ La publicidad cuesta lo mismo en los dos estados. ¿La haría cuando las ventas 
 
 === Valor de no hacer publicidad nunca || ejemplo=Cafetería
 :::cols 46 54
-Si hoy las ventas están altas, la utilidad esperada de cada mes se calcula con la distribución de la clase 2 y se multiplica por $0{,}9^t$.
+El vector $\pi(t)$ tiene la probabilidad de que el mes $t$ sea de ventas altas y la de que sea de ventas bajas. Si hoy están altas, $\pi(0)=(1;\ 0)$, y cada mes $\pi(t+1)=\pi(t)\,P$. En el mes 2 la primera es $0{,}6\cdot 0{,}6+0{,}4\cdot 0{,}2=0{,}44$.
+
+La utilidad esperada de cada mes se multiplica por $0{,}9^t$:
 
 $$t=0:\quad 8$$
 $$t=1:\quad 0{,}9\,(0{,}6\cdot 8+0{,}4\cdot 3)=5{,}4$$
 $$t=2:\quad 0{,}81\,(0{,}44\cdot 8+0{,}56\cdot 3)=4{,}212$$
 
-Los meses lejanos pesan cada vez menos y la suma se estabiliza en 51,875 millones.
+Los meses lejanos pesan cada vez menos y la suma se estabiliza en 51,875 millones. Es la cifra que hay que superar.
 
-Con cuatro políticas se podría repetir esta cuenta cuatro veces. Con 10 estados y 2 decisiones habría $2^{10}=1024$ políticas, y por eso se necesita un método.
+Aquí hay cuatro políticas. Con 10 estados y 2 decisiones habría $2^{10}=1024$, y por eso se necesita un método.
 |||
 ```python
 import numpy as np
 np.set_printoptions(suppress=True)
 
-P_nunca = np.array([[0.6, 0.4],
-                    [0.2, 0.8]])
+P_nunca = np.array([[0.6, 0.4],     # desde altas
+                    [0.2, 0.8]])    # desde bajas
 r_nunca = np.array([8.0, 3.0])
 
 pi = np.array([1.0, 0.0])      # hoy, ventas altas
@@ -60,25 +62,35 @@ for t in range(300):
 print("Total:", round(total, 3))
 ```
 :::
-??? Las probabilidades 0,44 y 0,56 son $\pi(2)$: $0{,}6\cdot 0{,}6+0{,}4\cdot 0{,}2=0{,}44$. Pregunta: ¿cuánto valdría la suma sin descuento? Crece sin límite.
+??? **Minuto 4.** Pregunta: ¿cuánto valdría la suma sin descuento? Crece sin límite.
 
-=== Qué cambia en el modelo cuando no hay última época
-| | Elemento | Horizonte finito (clase 9) | Horizonte infinito | En Python |
-|---|---|---|---|---|
-| {1} | Épocas | $t=1,\dots,T$ | $t=0,1,2,\dots$ | desaparece `T` |
-| {2} | Estados | $s\in\mathcal S$ | igual | lista de nombres |
-| {3} | Decisiones | $a\in\mathcal A(s)$ | igual | lista de nombres |
-| {4} | Retornos | $r_t(s,a)$ | $r(s,a)$, iguales en todas las épocas | una sola tabla `r[s, a]` |
-| {5} | Transiciones | $P_t(s'\mid s,a)$ | $P(s'\mid s,a)$, iguales en todas las épocas | `P[a][s, s2]` |
-| {6} | Final | contorno $V_{T+1}(s)$ | factor de descuento $\gamma<1$ | `gamma = 0.9` |
+=== Los elementos de un modelo sin última época y su lugar en el código
+| | Elemento | Pregunta que responde | En Python |
+|---|---|---|---|
+| {1} | Épocas $t=0,1,2,\dots$ | ¿Cuándo se decide? No hay una última vez | no se escribe un número de épocas |
+| {2} | Estados $s\in\mathcal S$ | ¿Qué hay que mirar antes de decidir? | lista de nombres; cada estado es un índice |
+| {3} | Decisiones $a\in\mathcal A(s)$ | ¿Qué se puede hacer en ese estado? | lista de nombres; cada decisión es un índice |
+| {4} | Retornos $r(s,a)$ | ¿Cuánto se gana en esta época? | `r[s, a]`, una fila por estado |
+| {5} | Transiciones $P(s'\mid s,a)$ | ¿Dónde se amanece en la época siguiente? | `P[a][s, s2]`, una matriz por decisión |
+| {6} | Descuento $\gamma<1$ | ¿Cuánto vale hoy lo que se gana en la próxima época? | `gamma = 0.9` |
 
-Como siempre queda el mismo futuro por delante, la mejor decisión depende del estado y ya no de la época. La solución es una política estacionaria $\pi(s)$, que en el código es un vector con una decisión por estado.
+Los retornos y las probabilidades son iguales en todas las épocas y siempre queda el mismo futuro por delante. Por eso la mejor decisión depende del estado y no de la fecha. La solución es una política $\pi(s)$, un vector con una decisión por estado.
+
+En toda la clase, el número en círculo que acompaña una línea de código indica qué elemento del modelo se escribe en ella.
+
+=== Una bicicleta que se usa o se repara || ejemplo=●○○ Bicicleta
+![La bicicleta con sus estados buena y mala y las transiciones de usar y reparar](../../../diagramas/c05_bicicleta.svg)
+
+Una tienda alquila una bicicleta y al empezar cada semana mira si está buena (B) o mala (M). Si está buena, usarla deja 22 mil pesos; si está mala, deja mil. La buena que se usa amanece mala la semana siguiente con probabilidad 0,5. La mala que se usa sigue mala.
+
+La bicicleta mala también se puede reparar. Cuesta 8 mil pesos, toma la semana completa y la deja buena. La tienda no tiene fecha de cierre y descuenta el futuro con $\gamma=0{,}5$ por semana. ¿Conviene reparar la bicicleta mala o seguir usándola?
+??? **Minuto 9.** El descuento de 0,5 se escoge para que las cuentas salgan a mano. Pida una respuesta antes de seguir.
 
 === El factor de descuento en una suma sin fin || paso=6 || ejemplo=●○○ Bicicleta
 ![Un retorno de 22 en cada semana vale hoy 22, 11, 5,5 y así sucesivamente; la suma es 44](../../../diagramas/c06_descuento.svg)
 
 :::cols 46 54
-{6} Una bicicleta que deja 22 mil pesos cada semana, con $\gamma=0{,}5$, vale hoy
+{6} Lo que se gana dentro de $t$ semanas se multiplica por $\gamma^t$. Si la bicicleta dejara 22 mil pesos todas las semanas, hoy valdría
 $$22+11+5{,}5+\cdots=\frac{22}{1-0{,}5}=44$$
 
 Con seis semanas ya se suman 43,31. Todas las demás aportan menos de 1. Con $\gamma=0{,}9$ el total sería 220.
@@ -93,19 +105,20 @@ print("Sin final:", 22 / (1 - gamma))
 ```
 :::
 
-=== Modelo de la bicicleta sin final de temporada || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
+=== Modelo de la bicicleta en matemática y en Python || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
 :::cols 46 54
-{1} La tienda alquila la bicicleta todas las semanas, sin fecha final.
+{1} Se decide cada semana, $t=0,1,2,\dots$
 
-{2} {3} Los estados y las decisiones son los de la clase 9. Solo se puede reparar la bicicleta mala.
+{2} {3} $\mathcal S=\{B,M\}$. Con la buena solo se usa; con la mala se puede usar o reparar.
 
-{4} {5} Tampoco cambian los retornos ni las transiciones:
+{4} El costo de reparar entra con signo menos. La casilla que no es factible lleva `np.nan`, que significa «no es un número».
 
-$$r=\ \begin{array}{c|cc} & \text{usar} & \text{rep.}\\ \hline B&22&-\\ M&1&{-}8\end{array}\quad P^{\text{usar}}=\ \begin{array}{c|cc} & B & M\\ \hline B&0{,}5&0{,}5\\ M&0&1\end{array}$$
+{5} Una matriz por decisión; la fila es la semana actual y la columna, la siguiente.
 
-Reparar la mala la deja buena con probabilidad 1.
+$$r=\ \begin{array}{c|cc} & \text{usar} & \text{rep.}\\ \hline B&22&-\\ M&1&{-}8\end{array}$$
+$$P^{\text{usar}}=\ \begin{array}{c|cc} & B & M\\ \hline B&0{,}5&0{,}5\\ M&0&1\end{array}\quad P^{\text{rep.}}=\ \begin{array}{c|cc} & B & M\\ \hline B&-&-\\ M&1&0\end{array}$$
 
-{6} Se descuenta con $\gamma=0{,}5$ por semana. En el código se borran `T` y el contorno, y se agrega `gamma`.
+{6} $\gamma=0{,}5$.
 |||
 ```python
 B, M = 0, 1                             #@2
@@ -131,13 +144,13 @@ gamma = 0.5                             #@6
 
 === Iteración 1: se parte de valores iguales a cero || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 46 54
-{7} Sin última semana no hay de dónde empezar hacia atrás. Se empieza con $V_0=(0;\ 0)$ y se corrige.
+{7} $V(s)$ es lo que vale hoy todo lo que se ganará a partir del estado $s$. Todavía no se conoce. Se empieza con $V_0=(0;\ 0)$ y se corrige. Cada decisión vale su retorno más el futuro descontado.
 
 $$V_1(B)=22+0{,}5\,(0{,}5\cdot 0+0{,}5\cdot 0)=22$$
 
 $$V_1(M)=\max\{\underbrace{1+0{,}5\cdot 0}_{\text{usar}},\ \underbrace{-8+0{,}5\cdot 0}_{\text{reparar}}\}=1$$
 
-Son las mismas cuentas de la última semana de la clase 9, porque un futuro que vale cero equivale a no tener futuro.
+Con un futuro que vale cero, cada decisión vale su retorno de esta semana, y la bicicleta mala se usa.
 |||
 ```python
 V0 = np.array([0.0, 0.0])                    #@7
@@ -157,7 +170,6 @@ print("Mala: usar", usar, "| reparar", reparar)
 print("V1 =", V1)
 ```
 :::
-??? El subíndice cuenta iteraciones del cálculo y ya no semanas. Conviene decirlo en voz alta, porque en la clase 9 $V_1$ era la primera semana.
 
 === Iteración 2: los valores anteriores entran en la cuenta || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 46 54
@@ -193,9 +205,9 @@ print("V2 =", V2)
 :::cols 38 62
 {a} Se empieza en cero.
 
-{b} En cada iteración se recorren los estados y las decisiones factibles.
+{b} En cada iteración se recorren los estados y las decisiones, y se saltan las casillas `np.nan`.
 
-{c} $Q$ suma el retorno y el futuro descontado. `P[a][s] @ V` es la suma $\sum_{s'}P(s'\mid s,a)V(s')$.
+{c} $Q$ suma el retorno y el futuro descontado. `P[a][s] @ V` multiplica término a término y suma, $\sum_{s'}P(s'\mid s,a)V(s')$.
 
 {d} Se guarda el máximo en un vector aparte. Al terminar los dos estados, `V_nuevo` reemplaza a `V`.
 
@@ -225,10 +237,10 @@ for k in range(1, 9):
 === Punto fijo y política de la bicicleta || paso=7,8 || ejemplo=●○○ Bicicleta
 ![La iteración de valor en el plano de los valores: cada paso reduce al menos a la mitad la distancia a V*](../../../diagramas/c06_iteracion_valor.svg)
 
-{7} Los valores se acercan a $V^*=(32;\ 8)$. Si se repite la cuenta con ese vector, sale el mismo vector:
+{7} Los valores se acercan a $V^*=(32;\ 8)$. Cada iteración multiplica la distancia por $\gamma=0{,}5$ o por menos, y por eso siempre se llega. Si la cuenta se hace con ese vector, sale el mismo vector, que se llama punto fijo:
 $$22+0{,}5\,(0{,}5\cdot 32+0{,}5\cdot 8)=32\qquad \max\{1+0{,}5\cdot 8,\ -8+0{,}5\cdot 32\}=\max\{5,\ 8\}=8$$
 
-{8} La bicicleta mala se repara siempre. En la clase 9 se usaba en la última semana, y aquí no hay última semana.
+{8} $V^*$ es el valor óptimo de cada estado. La política óptima repara siempre la bicicleta mala, porque reparar vale 8 y usarla vale 5.
 ??? Teorema de Banach en una frase: como cada iteración multiplica la distancia por $\gamma$ o por menos, hay un solo punto fijo y se llega a él desde cualquier $V_0$. **Minuto 28.**
 
 === La cafetería: del enunciado al modelo || paso=1,2,3,4,5,6 || ejemplo=●●○ Cafetería
@@ -256,7 +268,7 @@ N es no hacer publicidad y P es hacerla. Respecto a la bicicleta hay una dificul
 
 El código calcula la segunda columna con el costo de la publicidad. Si ese costo cambia, se corrige una sola línea.
 
-{1} {6} No hay `T`. El descuento aparece como un dato más.
+{1} {6} No se escribe un número de épocas. El descuento es un dato más del modelo.
 |||
 ```python
 ventas = ["altas", "bajas"]             #@2
@@ -312,7 +324,7 @@ print("Sumas:", P_cafe[NO].sum(axis=1),
 
 === Valor de una decisión en un estado || paso=7 || ejemplo=●●○ Cafetería
 :::cols 44 56
-{7} Todo el método usa una sola cuenta:
+{7} Todo el método usa una sola cuenta, lo que vale una decisión:
 $$Q(s,a)=r(s,a)+\gamma\sum_{s'}P(s'\mid s,a)\,V(s')$$
 
 Con $V_1=(8;\ 3)$ y ventas altas,
@@ -320,7 +332,7 @@ Con $V_1=(8;\ 3)$ y ventas altas,
 $$Q(A,\text N)=8+0{,}9\,[\,0{,}6\cdot 8+0{,}4\cdot 3\,]=13{,}4$$
 $$Q(A,\text P)=5+0{,}9\,[\,0{,}9\cdot 8+0{,}1\cdot 3\,]=11{,}75$$
 
-El corchete es el valor promedio del mes siguiente. En el código lo acumula el ciclo de `s2`, un término por estado siguiente.
+El corchete es el valor promedio del mes siguiente, que en el código acumula el ciclo de `s2`. El valor óptimo cumple $V^*(s)=\max_a Q(s,a)$ con el mismo $V^*$ dentro de $Q$. Es la ecuación de Bellman.
 |||
 ```python
 def valor_decision(P, r, gamma, V, s, a):
@@ -454,7 +466,7 @@ $$0{,}01\cdot\frac{1-0{,}9}{2\cdot 0{,}9}=0{,}000556$$
 {e} El cálculo se detiene en la primera iteración cuyo cambio queda por debajo de ese número.
 
 El umbral es mucho menor que $\varepsilon$ porque un cambio pequeño se repite, multiplicado por 0,9, en todas las iteraciones que faltan. El error del valor puede llegar a
-$$\frac{\gamma}{1-\gamma}=9$$
+$$0{,}9+0{,}9^2+0{,}9^3+\cdots=\frac{0{,}9}{1-0{,}9}=9$$
 veces el último cambio.
 |||
 ```python
@@ -476,7 +488,7 @@ for s in range(2):
           opciones[pol_cafe[s]])
 ```
 :::
-??? Error frecuente: parar cuando el cambio es menor que 0,01. En ese momento el error todavía puede ser de 0,09. El valor exacto es (53,5780; 46,2385) y se calcula en la clase 12.
+??? Error frecuente: parar cuando el cambio es menor que 0,01. En ese momento el error todavía puede ser de 0,09. El valor exacto es (53,5780; 46,2385) (lámina 29).
 
 === Convergencia de los valores y política óptima || paso=7,8 || ejemplo=●●○ Cafetería
 :::cols 54 46
@@ -594,7 +606,7 @@ O es operar y M, hacer mantenimiento. En el estado 3 la misma columna M represen
 
 {3} `np.nan` marca la casilla que el algoritmo salta.
 
-{6} El descuento es el de la cafetería, `gamma = 0.9`, y la variable ya está escrita.
+{6} $\gamma=0{,}9$ por mes.
 |||
 ```python
 condicion = ["nuevo", "leve", "alto", "fallado"]   #@2
@@ -607,6 +619,7 @@ r_tra = np.array([
     [ 5.0,    -4.0],      #@4
     [np.nan, -15.0],      #@4
 ])
+gamma = 0.9                                        #@6
 
 for s in range(4):
     factibles = []
@@ -625,7 +638,7 @@ $$P^{\text O}=\ \begin{array}{c|cccc} & 0&1&2&3\\ \hline 0&0{,}8&0{,}2&0&0\\ 1&0
 
 Con M todas las filas son $(1;\ 0;\ 0;\ 0)$. En el código basta llenar la primera columna con unos.
 
-La fila 3 de $P^{\text O}$ no es factible y lleva un 1 en la diagonal, como en la clase 9.
+La fila 3 de $P^{\text O}$ no es factible. Se llena con un 1 en la diagonal para que sume uno, y el algoritmo nunca la usa.
 |||
 ```python
 P_operar = np.array([
@@ -662,14 +675,16 @@ Con desgaste alto, operar deja 5 millones hoy, pero la mitad de las veces lleva 
 
 === Las mismas iteraciones con la función || paso=7,8 || ejemplo=●●● Transformador
 :::cols 40 60
-{7} La función de la cafetería recibe los datos del transformador sin ningún cambio. Los vectores `hist_tra[1]` y `hist_tra[2]` coinciden con las cuentas a mano.
+{7} `iteracion_valor` recibe los datos del transformador sin ningún cambio. Los vectores `hist_tra[1]` y `hist_tra[2]` coinciden con las cuentas a mano.
 
 {8} El método se detiene en la iteración 92. La política es
 $$\pi^*=(\text O,\ \text O,\ \text M,\ \text M)$$
 
 Se opera mientras el desgaste es nulo o leve, se hace mantenimiento con desgaste alto y se repara cuando falla.
 
-Un transformador nuevo vale 79,49 millones. Uno fallado vale 56,54, es decir, 22,95 menos.
+Un transformador nuevo vale 79,49 millones y uno fallado, 56,54.
+
+El mantenimiento vale 67,54 en cualquier estado sin falla. Con desgaste leve, operar vale 68,09, cerca de medio millón más. Es la decisión que puede cambiar si cambian los datos.
 |||
 ```python
 V_tra, pol_tra, hist_tra = iteracion_valor(        #@7
@@ -683,34 +698,6 @@ for s in range(4):                                 #@8
     print(condicion[s].ljust(8),                   #@8
           decisiones[pol_tra[s]],                  #@8
           round(V_tra[s], 2))                      #@8
-```
-:::
-
-=== Ventaja de cada decisión en el transformador || paso=8 || ejemplo=●●● Transformador
-:::cols 46 54
-Para saber qué tan firme es cada decisión, se comparan los dos valores $Q(s,a)$. Se usa una tolerancia de 0,000001 para que las diferencias queden exactas hasta la tercera cifra decimal.
-
-| $s$ | $Q(s,\text O)$ | $Q(s,\text M)$ | Diferencia |
-|---|---|---|---|
-| nuevo | 79,492 | 67,543 | 11,949 |
-| leve | 68,099 | 67,543 | 0,556 |
-| alto | 60,839 | 67,543 | −6,704 |
-
-{8} Con desgaste alto, operar hace perder 6,70 millones. Con desgaste leve las dos decisiones valen casi lo mismo. Un cambio pequeño en el costo del mantenimiento o en $\gamma$ puede cambiar esa decisión.
-|||
-```python
-V_fino, pol_fino, hist_fino = iteracion_valor(
-    P_tra, r_tra, gamma, epsilon=0.000001)
-
-for s in range(3):
-    q_o = valor_decision(P_tra, r_tra, gamma,       #@8
-                         V_fino, s, OPERAR)          #@8
-    q_m = valor_decision(P_tra, r_tra, gamma,       #@8
-                         V_fino, s, MANT)            #@8
-    print(condicion[s].ljust(6),
-          "O", round(q_o, 3),
-          "| M", round(q_m, 3),
-          "| diferencia", round(q_o - q_m, 3))
 ```
 :::
 
@@ -748,7 +735,7 @@ eje.set_xlabel("Factor de descuento"); eje.set_ylabel("Iteraciones"); eje.set_ti
 
 === Las cuatro políticas de la cafetería || paso=8 || ejemplo=Cafetería
 :::cols 46 54
-La respuesta que escribió al comienzo es una de estas cuatro políticas. Su valor se calcula con la misma iteración, sin el máximo, porque la decisión ya está fijada.
+La respuesta que escribió al comienzo es una de estas cuatro políticas. Su valor se calcula con la misma iteración, sin el máximo, porque la decisión de cada estado ya está fijada en `pol`.
 
 | En altas | En bajas | $V(A)$ | $V(B)$ |
 |---|---|---|---|
@@ -792,4 +779,4 @@ Con ventas altas ya hay una probabilidad de 0,6 de seguir así, y la publicidad 
 
 El método necesita retornos y probabilidades que no cambien con el tiempo y un factor de descuento menor que 1. Entrega una decisión por estado y un valor aproximado, con error controlado por $\varepsilon$. Se vuelve lento cuando $\gamma$ se acerca a 1.
 
-En la próxima clase se resuelve la cafetería en dos pasos con el valor exacto, y se revisa la regla de pedido de la ferretería que se usa desde la primera semana.
+En la próxima clase se evalúa cada política con un sistema de ecuaciones, que da el valor exacto, y se buscan los pedidos óptimos de una ferretería.

@@ -7,102 +7,167 @@ Modelos de decisión en el tiempo · Semana 7, primera clase
 
 Al terminar, usted escribe un proceso de decisión como un programa lineal, pasa cada variable, el objetivo y cada restricción a una línea de `PuLP`, y lee la política óptima en las restricciones que se cumplen con igualdad.
 
-=== El problema: resolver la cafetería sin iterar || ejemplo=Cafetería
+=== El problema: cuándo hacer publicidad en una cafetería || ejemplo=Cafetería
 :::cols 50 50
-Cada mes, una cafetería con ventas altas (A) o bajas (B) decide si hace publicidad (P) o no (N). La publicidad cuesta 3 millones y aumenta la probabilidad de tener ventas altas el mes siguiente. El descuento es $\gamma=0{,}9$.
+Al comienzo de cada mes, una cafetería mira si las ventas están altas (A) o bajas (B) y decide si hace publicidad (P) o no (N).
 
-En la semana 6 se resolvió con iteración de valor, que empieza en $V_0=(0;\ 0)$ y mejora la aproximación en cada vuelta.
+Sin publicidad, el mes deja 8 millones con ventas altas y 3 con ventas bajas. La publicidad cuesta 3 millones y cambia la probabilidad de tener ventas altas el mes siguiente.
 
-¿Cuántas iteraciones cree usted que hicieron falta para quedar a menos de 0,005 millones de $V^*$? Escriba una cifra.
+El negocio no tiene fecha de cierre. Un millón del próximo mes vale hoy 0,9 millones, es decir, el factor de descuento es $\gamma=0{,}9$.
+
+¿Haría usted publicidad con ventas altas, con ventas bajas, en los dos casos o nunca?
 |||
-| | $r(s,\text{N})$ | $r(s,\text{P})$ |
+| Ventas de este mes | Utilidad sin publicidad | Utilidad con publicidad |
 |---|---|---|
-| A | 8 | 5 |
-| B | 3 | 0 |
+| altas (A) | 8 | $8-3=5$ |
+| bajas (B) | 3 | $3-3=0$ |
 
-| | Pasa a A con N | Pasa a A con P |
+| Ventas de este mes | Pasa a A sin publicidad | Pasa a A con publicidad |
 |---|---|---|
-| A | 0,6 | 0,9 |
-| B | 0,2 | 0,7 |
+| altas (A) | 0,6 | 0,9 |
+| bajas (B) | 0,2 | 0,7 |
 
-Hoy se busca una forma de obtener $V^*(A)$ y $V^*(B)$ de una sola vez.
+Hoy este problema se escribe como un programa lineal y se resuelve sin iterar.
 :::
-??? **Minuto 0.** Un minuto para escribir la cifra. Se revisa en la lámina siguiente y el problema se cierra en la lámina 29.
+??? **Minuto 0.** Un minuto para escribir la respuesta. Se compara en la lámina 18. El enunciado es el de las clases 11 y 12.
+
+=== El modelo de la cafetería || paso=1,2,3,4,5,6 || ejemplo=Cafetería
+:::cols 44 56
+{1} Se decide cada mes, $t=0,1,2,\dots$, sin final.
+
+{2} $\mathcal S=\{A,B\}$, el nivel de ventas. {6} $\gamma=0{,}9$.
+
+{3} $\mathcal A(s)=\{\text N,\text P\}$ en los dos estados.
+
+{4} El retorno $r(s,a)$ es la utilidad del mes, menos 3 si hay publicidad.
+
+{5} Con ventas altas y sin publicidad, se sigue en A con 0,6 y se pasa a B con $1-0{,}6=0{,}4$. Esa es la primera fila de $P^{\text N}$.
+
+$$P^{\text N}=\ \begin{array}{c|cc} & A & B\\ \hline A&0{,}6&0{,}4\\ B&0{,}2&0{,}8\end{array}\qquad P^{\text P}=\ \begin{array}{c|cc} & A & B\\ \hline A&0{,}9&0{,}1\\ B&0{,}7&0{,}3\end{array}$$
+|||
+```python chico
+import numpy as np
+
+estados_cafe = ["A", "B"]                    #@2
+acciones_cafe = ["N", "P"]                   #@3
+gamma = 0.9                                  #@6
+
+utilidad = [8.0, 3.0]
+r_cafe = np.zeros((2, 2))
+for s in range(2):
+    r_cafe[s, 0] = utilidad[s]               #@4
+    r_cafe[s, 1] = utilidad[s] - 3           #@4
+
+pasa_a_A = np.array([[0.6, 0.9], [0.2, 0.7]])
+P_cafe = []
+for a in range(2):
+    P_a = np.zeros((2, 2))
+    P_a[:, 0] = pasa_a_A[:, a]               #@5
+    P_a[:, 1] = 1 - pasa_a_A[:, a]           #@5
+    P_cafe.append(P_a)
+
+print("Sin publicidad:", P_cafe[0].tolist())
+print("Con publicidad:", np.round(P_cafe[1], 2).tolist())
+```
+:::
+??? `P_a[:, 0]` es la columna de A completa. `P_cafe[a][s, s2]` es la probabilidad de pasar de `s` a `s2` cuando se toma la decisión `a`. La posición 0 es A y la 1 es B.
+
+=== La ecuación de Bellman de la cafetería || paso=7 || ejemplo=Cafetería
+El **valor óptimo** $V^*(s)$ es la mayor utilidad descontada que se puede esperar si hoy se está en $s$. Cada decisión vale el retorno de este mes más $\gamma$ por el valor promedio del mes siguiente, y $V^*(s)$ es el mayor de esos números:
+
+$$\begin{aligned}V(A)&=\max\{\,\underbrace{8+0{,}9\,[0{,}6\,V(A)+0{,}4\,V(B)]}_{\text{N}},\ \underbrace{5+0{,}9\,[0{,}9\,V(A)+0{,}1\,V(B)]}_{\text{P}}\,\}\\ V(B)&=\max\{\,\underbrace{3+0{,}9\,[0{,}2\,V(A)+0{,}8\,V(B)]}_{\text{N}},\ \underbrace{0+0{,}9\,[0{,}7\,V(A)+0{,}3\,V(B)]}_{\text{P}}\,\}\end{aligned}$$
+
+Las incógnitas están a los dos lados y dentro de un máximo. La **iteración de valor** empieza en $V_0=(0;\ 0)$, calcula el lado derecho, toma el resultado como nuevo $V$ y repite.
+
+| | A sin publicidad | A con publicidad | B sin publicidad | B con publicidad | $V_k$ |
+|---|---|---|---|---|---|
+| $k=1$ | 8 | 5 | 3 | 0 | $(8;\ 3)$ |
+| $k=2$ | $8+0{,}9\cdot 6=13{,}4$ | $5+0{,}9\cdot 7{,}5=11{,}75$ | $3+0{,}9\cdot 4=6{,}6$ | $0{,}9\cdot 6{,}5=5{,}85$ | $(13{,}4;\ 6{,}6)$ |
+
+¿Cuántas iteraciones cree usted que faltan para quedar a menos de 0,005 millones de $V^*$? Escriba una cifra.
+??? **Minuto 6.** Haga en el tablero la casilla de A sin publicidad en $k=2$: $0{,}6\cdot 8+0{,}4\cdot 3=6$.
 
 === Iteraciones que necesita la iteración de valor || paso=7 || ejemplo=Cafetería
 :::cols 40 60
-Es el ciclo de la clase 11. En cada vuelta se calcula
+{g} En cada vuelta se calcula, para cada estado, lo que valen las dos decisiones con el $V$ anterior y se guarda el mayor.
 
-$$V_{k}(s)=\max_a\Big\{r(s,a)+\gamma\sum_{s'}P(s'\mid s,a)V_{k-1}(s')\Big\}$$
-
-y se para cuando el cambio es menor que $\varepsilon\,(1-\gamma)/(2\gamma)$, con $\varepsilon=0{,}01$.
+{h} Se para cuando el mayor cambio entre dos vueltas es menor que
+$$\frac{0{,}01\,(1-\gamma)}{2\gamma}=0{,}000556$$
+Con ese criterio, el error final es menor que 0,005.
 
 Se necesitan 88 iteraciones, y el resultado sigue siendo aproximado.
 
-Un programa lineal tiene como variables a $V(A)$ y $V(B)$ y entrega su valor exacto con una sola llamada a un programa de optimización.
+Un programa lineal tiene como variables a $V(A)$ y $V(B)$ y entrega la solución de la ecuación de Bellman con una sola llamada a un programa de optimización.
 |||
 ```python
-import numpy as np
-
-gamma = 0.9
-r_cafe = np.array([[8.0, 5.0], [3.0, 0.0]])
-P_cafe = [np.array([[0.6, 0.4], [0.2, 0.8]]),
-          np.array([[0.9, 0.1], [0.7, 0.3]])]
-
 V = np.zeros(2)
 cambio, k = 1.0, 0
-while cambio >= 0.01 * (1 - gamma) / (2 * gamma):
+while cambio >= 0.01 * (1 - gamma) / (2 * gamma):   #@h
     nuevo = np.zeros(2)
-    for s in range(2):
-        sin = r_cafe[s, 0] + gamma * P_cafe[0][s] @ V
-        con = r_cafe[s, 1] + gamma * P_cafe[1][s] @ V
-        nuevo[s] = max(sin, con)
-    cambio = np.max(np.abs(nuevo - V))
+    for s in range(2):                       #@g
+        sin = r_cafe[s, 0] + gamma * P_cafe[0][s] @ V   #@g
+        con = r_cafe[s, 1] + gamma * P_cafe[1][s] @ V   #@g
+        nuevo[s] = max(sin, con)             #@g
+    cambio = np.max(np.abs(nuevo - V))       #@h
     V, k = nuevo, k + 1
+    if k <= 2:
+        print("k =", k, "| V =", np.round(V, 4))
 
-print("Iteraciones:", k, "| V =", np.round(V, 4))
+V_iteracion = V
+print("k =", k, "| V =", np.round(V_iteracion, 4))
 ```
 :::
+??? `P_cafe[0][s] @ V` multiplica la fila del estado `s` por el vector `V` y suma. Las dos primeras líneas de la salida son la tabla de la lámina anterior.
 
-=== La bicicleta sin final de temporada || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
+=== Una bicicleta que se usa o se repara || ejemplo=●○○ Bicicleta
+![La bicicleta con sus estados buena y mala, las transiciones de usar y reparar y la tabla de retornos](../../../diagramas/c05_bicicleta.svg)
+
+Una tienda alquila una bicicleta y decide cada semana qué hacer con ella, sin fecha final. Si está buena, usarla deja 22 mil pesos y la semana siguiente amanece mala con probabilidad 0,5. Si está mala, usarla deja mil pesos y sigue mala. Repararla cuesta 8 mil, toma la semana completa y la deja buena.
+
+Mil pesos de la próxima semana valen 500 de hoy, $\gamma=0{,}5$. ¿Conviene reparar la bicicleta mala?
+??? **Minuto 13.** Pida una respuesta con la mano levantada antes de hacer cuentas.
+
+=== El modelo de la bicicleta || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
 :::cols 44 56
-{1} Se decide cada semana, $t=0,1,2,\dots$, sin final.
+{1} Las semanas, sin final. {2} $\mathcal S=\{B,M\}$.
 
-{2} $\mathcal S=\{B,M\}$. {3} La buena se usa; la mala se usa o se repara.
+{3} La buena solo se usa. La mala se usa o se repara. {6} El descuento es $\gamma=0{,}5$.
 
-{4} Los retornos, en miles, y {5} las transiciones son los de la clase 9. La buena amanece mala con probabilidad 0,5 y la reparada queda buena.
-
-{6} El descuento es $\gamma=0{,}5$.
+{4} Un costo entra con signo menos. La casilla que no es factible se marca con `np.nan`.
 
 $$r=\ \begin{array}{c|cc} & \text{usar} & \text{reparar}\\ \hline B&22&-\\ M&1&-8\end{array}$$
 
-Con dos estados y tres pares factibles, el programa lineal tendrá dos variables y tres restricciones.
+{5} La fila es el estado de hoy y la columna, el de la próxima semana.
+
+$$P^{\text{usar}}=\ \begin{array}{c|cc} & B & M\\ \hline B&0{,}5&0{,}5\\ M&0&1\end{array}\quad P^{\text{reparar}}=\ \begin{array}{c|cc} & B & M\\ \hline B&-&-\\ M&1&0\end{array}$$
 |||
-```python
+```python chico
 estados = ["B", "M"]                         #@2
 acciones = ["usar", "reparar"]               #@3
+gamma_bici = 0.5                             #@6
 
 r = np.array([
     [22.0, np.nan],                          #@4
     [ 1.0,   -8.0],                          #@4
 ])
-P = [np.array([[0.5, 0.5], [0.0, 1.0]]),     # usar  #@5
-     np.array([[1.0, 0.0], [1.0, 0.0]])]     # reparar  #@5
-gamma_bici = 0.5                             #@6
+P_usar = np.array([[0.5, 0.5],               #@5
+                   [0.0, 1.0]])              #@5
+P_reparar = np.array([[0.0, 0.0],    # no factible
+                      [1.0, 0.0]])           #@5
+P = [P_usar, P_reparar]
 
-pares = 0
 for s in range(2):
     for a in range(2):
-        if not np.isnan(r[s, a]):
-            pares = pares + 1
-print("Variables:", len(estados))
-print("Restricciones:", pares)
+        if not np.isnan(r[s, a]):            #@3
+            print(acciones[a], "en", estados[s],
+                  "| retorno", r[s, a],
+                  "| pasa a", P[a][s])
 ```
 :::
-??? **Minuto 5.** Pregunta: ¿por qué hay tres pares y no cuatro? Porque reparar la buena no es factible, y la casilla lleva `np.nan`.
+??? Hay tres pares y no cuatro, porque reparar la buena no es factible. Error frecuente: poner 0 en esa casilla.
 
 === Una desigualdad por cada par de estado y decisión || paso=7 || ejemplo=●○○ Bicicleta
-En la ecuación de Bellman, $V(s)$ es el máximo de lo que valen las decisiones. Un máximo es mayor o igual que cada uno de los números que compara, y de ahí sale una desigualdad por decisión.
+En la ecuación de Bellman, $V(s)$ es el máximo de lo que valen las decisiones. Un máximo es mayor o igual que cada uno de los números que compara, y de ahí sale una desigualdad por cada par factible.
 
 | Par | $V(s)\ge r(s,a)+0{,}5\sum_{s'}P(s'\mid s,a)V(s')$ | Con las variables a la izquierda |
 |---|---|---|
@@ -122,9 +187,9 @@ for s, a in [(0, 0), (1, 0), (1, 1)]:
 ??? Error frecuente: olvidar el 1 del propio estado cuando la decisión puede dejar el sistema donde está. En usar en B, $1-0{,}5\cdot 0{,}5=0{,}75$.
 
 === Por qué se minimiza || paso=7 || ejemplo=●○○ Bicicleta
-Muchos vectores cumplen las tres desigualdades. Todos son mayores o iguales que $V^*$ en cada estado, así que $V^*$ es el más pequeño y se encuentra al minimizar la suma, $\min\ V(B)+V(M)$, con las variables libres de signo.
+Si un vector $V$ cumple las tres desigualdades, cada iteración de valor lo baja o lo deja igual, y las iteraciones terminan en $V^*$. Por eso $V^*$ es el menor de los vectores que cumplen, y se encuentra con $\min\ V(B)+V(M)$.
 
-:::cols 14 72 14
+:::cols 8 84 8
 |||
 ![La región factible está por encima de las tres rectas y su esquina más baja es (32; 8)](../../../diagramas/c07_primal.svg)
 |||
@@ -136,13 +201,13 @@ Muchos vectores cumplen las tres desigualdades. Todos son mayores o iguales que 
 | Suma | 60 | 46 | 40 | 37 |
 
 En $(30;\ 7)$, usar la buena vale $22+0{,}25\cdot 30+0{,}25\cdot 7=31{,}25$, más que los 30 que se le asignaron a B.
-??? **Minuto 14.** Pida que cada estudiante proponga un punto y lo revise. Los retornos son utilidades y muchos esperan un «maximizar». El máximo ya está en las desigualdades, y el objetivo busca el menor vector que las cumple.
+??? **Minuto 22.** Pida que cada estudiante proponga un punto y lo revise. Los retornos son utilidades y muchos esperan un «maximizar». El máximo ya está en las desigualdades, y el objetivo busca el menor vector que las cumple.
 
 === Las variables y el objetivo en PuLP || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 44 56
-Un programa de `PuLP` se arma en el mismo orden en que se escribe en el tablero.
+`PuLP` es un paquete de Python para escribir programas lineales. Se instala con `pip install pulp` y trae un optimizador.
 
-{a} Cada variable del modelo es una `LpVariable`. Sin más datos es libre de signo, como $V(B)$ y $V(M)$.
+{a} Cada variable del modelo es una `LpVariable`. Si no se le pone cota, es libre de signo.
 
 {b} El objetivo es $\min\ V(B)+V(M)$. `LpMinimize` fija el sentido, y la expresión se agrega al programa con `+=`.
 
@@ -208,7 +273,7 @@ mostrar(bici)
 | usar en M | $0{,}5\cdot 8=4$ | 3 |
 | reparar en M | $-0{,}5\cdot 32+8=-8$ | 0 |
 
-La política óptima usa la buena y repara la mala, que son las decisiones con holgura cero. Usar la mala vale $1+4=5$, 3 menos que $V^*(M)=8$.
+Con holgura cero, la decisión alcanza el máximo de Bellman y es óptima. La buena se usa y la mala se repara. Usar la mala vale $1+0{,}5\cdot 8=5$, 3 menos que $V^*(M)=8$.
 |||
 ```python
 bici.solve(pulp.PULP_CBC_CMD(msg=0))         #@d
@@ -224,37 +289,7 @@ for nombre, fila in bici.constraints.items():
         print(nombre, "holgura", holgura)
 ```
 :::
-??? **Minuto 26.** `msg=0` evita que el optimizador imprima su registro. `fila.value()` da el lado izquierdo menos el derecho, y el atributo `slack` de `PuLP` trae el signo contrario en las restricciones con `>=`.
-
-=== El modelo de la cafetería como datos || paso=1,2,3,4,5,6 || ejemplo=●●○ Cafetería
-:::cols 46 54
-{1} Se decide cada mes, sin final.
-
-{2} $\mathcal S=\{A,B\}$.
-
-{3} $\mathcal A(s)=\{\text N,\text P\}$ en los dos estados.
-
-{4} {5} Los retornos y las matrices se escribieron en la lámina 3.
-
-$$P^{\text N}=\ \begin{array}{c|cc} & A & B\\ \hline A&0{,}6&0{,}4\\ B&0{,}2&0{,}8\end{array}\qquad P^{\text P}=\ \begin{array}{c|cc} & A & B\\ \hline A&0{,}9&0{,}1\\ B&0{,}7&0{,}3\end{array}$$
-
-{6} $\gamma=0{,}9$.
-
-Respecto a la bicicleta hay una dificultad nueva. Cada estado tiene dos decisiones factibles, y las cuatro restricciones se van a escribir con ciclos en lugar de una por una.
-|||
-```python
-estados = ["A", "B"]                         #@2
-acciones = ["N", "P"]                        #@3
-gamma = 0.9                                  #@6
-
-for a in range(2):
-    print("Decisión", acciones[a])
-    for s in range(2):
-        print("  desde", estados[s],
-              "| retorno", r_cafe[s, a],     #@4
-              "| pasa a", P_cafe[a][s])      #@5
-```
-:::
+??? **Minuto 32.** `msg=0` evita que el optimizador imprima su registro. `fila.value()` da el lado izquierdo menos el derecho, y el atributo `slack` de `PuLP` trae el signo contrario en las restricciones con `>=`.
 
 === Las cuatro restricciones de la cafetería || paso=7 || ejemplo=●●○ Cafetería
 | Par | Desigualdad de Bellman | Con las variables a la izquierda |
@@ -274,15 +309,18 @@ for s in range(2):
         coef = coef - gamma * P_cafe[a][s]   #@c
         filas.append(coef)
         lado.append(r_cafe[s, a])            #@c
-        nombres.append(estados[s] + "_" + acciones[a])
-        print(nombres[-1], np.round(coef, 2), ">=", r_cafe[s, a])
+        nombre = estados_cafe[s] + "_" + acciones_cafe[a]
+        nombres.append(nombre)
+        print(nombre, np.round(coef, 2), ">=", r_cafe[s, a])
 ```
 |||
+Hay una dificultad nueva. En cada estado hay dos decisiones factibles, y son cuatro las políticas posibles.
+
 {c} Los dos ciclos recorren los cuatro pares y hacen con cada uno la misma cuenta de la bicicleta.
 
 ¿Cuáles dos de las cuatro restricciones cree usted que se cumplen con igualdad en el óptimo? Escriba su respuesta.
 :::
-??? **Minuto 32.** Deje que hagan a mano la fila (B, P) antes de mostrarla: $1-0{,}9\cdot 0{,}3=0{,}73$ y $-0{,}9\cdot 0{,}7=-0{,}63$.
+??? **Minuto 36.** Deje que hagan a mano la fila (B, P) antes de mostrarla: $1-0{,}9\cdot 0{,}3=0{,}73$ y $-0{,}9\cdot 0{,}7=-0{,}63$.
 
 === El programa primal en el plano || paso=7 || ejemplo=●●○ Cafetería
 :::cols 58 42
@@ -322,9 +360,9 @@ $$\Big(0{,}46-0{,}36\cdot\frac{0{,}63}{0{,}73}\Big)V(A)=0{,}149315\,V(A)=8$$
 
 y resulta $V(A)=53{,}578$ y $V(B)=46{,}2385$.
 
-El código repite la cuenta con las seis parejas de rectas y revisa las cuatro restricciones. Solo este corte es factible.
+El código prueba las seis parejas de rectas. Solo este corte cumple las cuatro restricciones.
 
-Un corte de estados distintos es el valor de una política. El de (A, N) y (B, N) es el valor de nunca hacer publicidad, que resulta infactible porque alguna decisión lo mejora.
+Un corte de estados distintos es el valor de una **política**, es decir, de una regla que fija una decisión por estado. El de (A, N) y (B, N) es el de nunca hacer publicidad. Es infactible porque otra decisión lo mejora.
 |||
 ```python chico
 G = np.array(filas)
@@ -344,61 +382,68 @@ for i in range(4):
               f"{punto.sum():8.4f}  ", texto)
 ```
 :::
-??? **Minuto 42.** `G[[i, k]]` toma las filas `i` y `k` de la matriz. Pregunta: ¿por qué el corte de (A, N) con (A, P) no corresponde a ninguna política? Porque son dos decisiones del mismo estado y falta la de B.
+??? **Minuto 44.** `G[[i, k]]` toma las filas `i` y `k` de la matriz. Pregunta: ¿por qué el corte de (A, N) con (A, P) no corresponde a ninguna política? Porque son dos decisiones del mismo estado y falta la de B.
 
-=== Las variables y el objetivo escritos con ciclos || paso=7 || ejemplo=●●○ Cafetería
-:::cols 44 56
-{a} Una variable por estado. El ciclo las guarda en la lista `V`, y `V[s]` ocupa en el código el lugar de $V(s)$.
+=== El programa primal en una función || paso=7 || ejemplo=●●○ Cafetería
+:::cols 40 60
+{a} Una variable $V(s)$ por estado. El ciclo las guarda en la lista `V`, y `V[s]` ocupa el lugar de $V(s)$.
 
-{b} El objetivo es
-$$\min\ \sum_{s}c(s)\,V(s)$$
+{b} El objetivo es $\min\ \sum_s c(s)\,V(s)$. `lpSum` se lee igual que la sumatoria. Los pesos $c(s)$ pueden ser números positivos cualesquiera.
 
-`lpSum` se lee igual que la sumatoria, «la suma de $c(s)V(s)$ para $s$ en los estados».
+{c} Para cada $s$ y cada $a$ factible,
+$$V(s)-\gamma\sum_{s'}P(s'\mid s,a)\,V(s')\ge r(s,a)$$
 
-Los pesos $c(s)$ pueden ser cualquier par de números positivos, porque $V^*$ es la misma solución para todos. Se usa $c=(1;\ 1)$.
+Los pares con `np.nan` se saltan.
+
+Los tamaños salen de la tabla $r$. La función entrega el programa armado y la lista de variables.
 |||
 ```python
-cafe = pulp.LpProblem("cafeteria", pulp.LpMinimize)   #@b
-c = [1, 1]                                   #@b
+def crear_primal(P, r, gamma, c, estados, acciones):
+    S, A = r.shape
+    primal = pulp.LpProblem("primal", pulp.LpMinimize)   #@b
+    V = []
+    for s in range(S):                                   #@a
+        V.append(pulp.LpVariable("V_" + estados[s]))     #@a
 
-V = []
-for s in range(2):                           #@a
-    V.append(pulp.LpVariable("V_" + estados[s]))   #@a
+    primal += pulp.lpSum(c[s] * V[s] for s in range(S))  #@b
 
-cafe += pulp.lpSum(c[s] * V[s] for s in range(2))  #@b
+    for s in range(S):                                   #@c
+        for a in range(A):                               #@c
+            if np.isnan(r[s, a]):                        #@c
+                continue                                 #@c
+            futuro = pulp.lpSum(P[a][s, s2] * V[s2]      #@c
+                                for s2 in range(S))      #@c
+            nombre = estados[s] + "_" + acciones[a]
+            primal += (V[s] - gamma * futuro             #@c
+                       >= r[s, a], nombre)               #@c
+    return primal, V
+```
+:::
+??? **Minuto 50.** Pida que señalen dónde quedó cada símbolo de la desigualdad. Error frecuente: escribir `P[a][s2, s]`. La fila de la matriz es el estado de hoy.
+
+=== Las restricciones que arma la función || paso=7 || ejemplo=●●○ Cafetería
+:::cols 50 50
+| Matemática | Código |
+|---|---|
+| $\sum_s c(s)V(s)$ | `lpSum(c[s] * V[s] ...)` |
+| para cada $s$ y cada $a$ | los dos `for` |
+| $\sum_{s'}P(s'\mid s,a)V(s')$ | `futuro` |
+| $V(s)-\gamma\,(\cdot)\ge r(s,a)$ | `primal += ... >= ...` |
+
+Con los datos de la cafetería y pesos $c=(1;\ 1)$, el objetivo es $V(A)+V(B)$ y salen las cuatro restricciones de la tabla hecha a mano.
+
+El nombre de cada restricción guarda el par al que pertenece, por ejemplo `A_N`. Con ese nombre se la busca después de resolver.
+|||
+```python
+cafe, V = crear_primal(P_cafe, r_cafe, gamma, [1, 1],
+                       estados_cafe, acciones_cafe)
 
 print("Variables:", V)
 print("Objetivo:", cafe.objective)
-```
-:::
-??? En la bicicleta se escribió `V_B + V_M`. Con 4 estados o con 400, la línea de `lpSum` es la misma.
-
-=== Las restricciones escritas con dos ciclos || paso=7 || ejemplo=●●○ Cafetería
-:::cols 42 58
-{c} Para cada $s$ y cada $a$,
-$$V(s)-\gamma\sum_{s'}P(s'\mid s,a)\,V(s')\ge r(s,a)$$
-
-| Matemática | Código |
-|---|---|
-| para cada $s$, para cada $a$ | los dos `for` |
-| $\sum_{s'}P(s'\mid s,a)V(s')$ | `futuro` |
-| $V(s)-\gamma\,(\cdot)\ge r(s,a)$ | `cafe += ... >= ...` |
-
-El nombre de la restricción guarda el par al que pertenece, por ejemplo `A_N`. Las filas que se imprimen son las cuatro de la tabla hecha a mano.
-|||
-```python
-for s in range(2):                           #@c
-    for a in range(2):                       #@c
-        futuro = pulp.lpSum(P_cafe[a][s, s2] * V[s2]   #@c
-                            for s2 in range(2))  #@c
-        nombre = estados[s] + "_" + acciones[a]
-        cafe += (V[s] - gamma * futuro       #@c
-                 >= r_cafe[s, a], nombre)    #@c
-
 mostrar(cafe)
 ```
 :::
-??? Error frecuente: escribir `P_cafe[a][s2, s]`. La fila de la matriz es el estado de hoy. En el dual sí se recorre una columna, y conviene anunciarlo.
+??? En la bicicleta se escribió una línea por restricción. Con 4 estados o con 400, las líneas de la función son las mismas.
 
 === Solución del primal y política de la cafetería || paso=7,8 || ejemplo=●●○ Cafetería
 :::cols 44 56
@@ -413,21 +458,23 @@ mostrar(cafe)
 | (B, N) | $3{,}3028-3=0{,}3028$ | inactiva |
 | (B, P) | 0 | activa |
 
-La cafetería hace publicidad solo con ventas bajas. Las dos restricciones activas son (A, N) y (B, P). Compárelas con las que usted escribió.
+La cafetería hace publicidad solo con ventas bajas. Compare con lo que usted respondió al comienzo.
 |||
-```python
+```python chico
 cafe.solve(pulp.PULP_CBC_CMD(msg=0))         #@d
 print("Estado:", pulp.LpStatus[cafe.status])
-V_cafe = [V[0].value(), V[1].value()]        #@d
+V_cafe = np.array([V[0].value(), V[1].value()])  #@d
 print("V* =", np.round(V_cafe, 4))
+print("Error de las 88 iteraciones:",
+      np.round(np.max(V_cafe - V_iteracion), 4))
 
 for s in range(2):
     for a in range(2):
-        nombre = estados[s] + "_" + acciones[a]
+        nombre = estados_cafe[s] + "_" + acciones_cafe[a]
         holgura = cafe.constraints[nombre].value()   #@e
         if abs(holgura) < 1e-6:              #@e
-            print("Con ventas", estados[s],
-                  "se escoge", acciones[a])
+            print("Con ventas", estados_cafe[s],
+                  "se escoge", acciones_cafe[a])
         else:
             print(nombre, "holgura", round(holgura, 4))
 ```
@@ -435,34 +482,34 @@ for s in range(2):
 ??? La holgura de (B, N) dice cuánto se pierde si en un mes de ventas bajas no se hace publicidad y después se sigue la política óptima, 0,3028 millones.
 
 === Del primal al dual || paso=7 || ejemplo=●●○ Cafetería
-:::cols 46 54
-A cada restricción del primal le corresponde una variable $x(s,a)\ge 0$ y a cada variable $V(s)$, una ecuación.
+:::cols 44 56
+Se multiplica cada restricción del primal por un número $x(s,a)\ge 0$ y se suman las cuatro.
 
-| | $V(A)$ | $V(B)$ | $r$ |
+| Por | $V(A)$ | $V(B)$ | $\ge r$ |
 |---|---|---|---|
 | $x(A,\text N)$ | 0,46 | −0,36 | 8 |
 | $x(A,\text P)$ | 0,19 | −0,09 | 5 |
 | $x(B,\text N)$ | −0,18 | 0,28 | 3 |
 | $x(B,\text P)$ | −0,63 | 0,73 | 0 |
-| **Peso $c$** | 1 | 1 | |
+| **Suma pedida** | 1 | 1 | |
 
-El primal se lee por filas y el dual, por columnas.
+Si las columnas de $V(A)$ y $V(B)$ suman 1, la suma dice que $V(A)+V(B)$ es mayor o igual que la columna de $r$.
 |||
-La columna de $r$ es el objetivo,
+Cada elección de $x$ da entonces una cota inferior del objetivo. El **programa dual** busca la mayor de esas cotas:
 $$\max\ 8\,x(A,\text N)+5\,x(A,\text P)+3\,x(B,\text N)+0\,x(B,\text P)$$
 
-La columna de $V(A)$ es la primera ecuación,
+La columna de $V(A)$ da la primera ecuación,
 $$0{,}46\,x(A,\text N)+0{,}19\,x(A,\text P)-0{,}18\,x(B,\text N)-0{,}63\,x(B,\text P)=1$$
 
 y la de $V(B)$, la segunda,
 $$-0{,}36\,x(A,\text N)-0{,}09\,x(A,\text P)+0{,}28\,x(B,\text N)+0{,}73\,x(B,\text P)=1$$
 
-En la próxima clase se verá que $x(s,a)$ cuenta las veces que el sistema pasa por el par $(s,a)$, con descuento.
+El dual tiene una variable por cada restricción del primal y una ecuación por cada variable del primal.
 :::
-??? **Minuto 56.** Las ecuaciones llevan `=` porque las variables $V(s)$ son libres de signo.
+??? **Minuto 58.** El primal se lee por filas y el dual, por columnas. En la clase 14 se ve que $x(s,a)$ cuenta las veces que el sistema pasa por el par $(s,a)$, con descuento.
 
 === El dual resuelto a mano || paso=7 || ejemplo=●●○ Cafetería
-Si una restricción del primal tiene holgura, su variable del dual vale cero. Esta propiedad se llama holgura complementaria. Aquí $x(A,\text P)=0$ y $x(B,\text N)=0$, y quedan dos ecuaciones con dos incógnitas.
+En el óptimo, si una restricción del primal tiene holgura, su variable del dual vale cero. Esta propiedad se llama holgura complementaria. Aquí $x(A,\text P)=0$ y $x(B,\text N)=0$, y quedan dos ecuaciones con dos incógnitas.
 
 :::cols 50 50
 $$\begin{aligned}0{,}46\,x(A,\text N)-0{,}63\,x(B,\text P)&=1\\ -0{,}36\,x(A,\text N)+0{,}73\,x(B,\text P)&=1\end{aligned}$$
@@ -505,21 +552,23 @@ x = {}
 for s in range(2):                                    #@a
     for a in range(2):                                #@a
         x[s, a] = pulp.LpVariable(                    #@a
-            "x_" + estados[s] + acciones[a], lowBound=0)   #@a
+            "x_" + estados_cafe[s] + acciones_cafe[a],   #@a
+            lowBound=0)   #@a
 
 dual += pulp.lpSum(r_cafe[s, a] * x[s, a]             #@b
                    for (s, a) in x)                   #@b
 
+c = [1, 1]
 for s2 in range(2):                                   #@c
     propias = pulp.lpSum(x[s2, a] for a in range(2))  #@c
     llegan = pulp.lpSum(P_cafe[a][s, s2] * x[s, a]    #@c
                         for (s, a) in x)              #@c
-    dual += propias - gamma * llegan == c[s2], estados[s2]   #@c
+    dual += propias - gamma * llegan == c[s2], estados_cafe[s2]   #@c
 
 mostrar(dual)
 ```
 :::
-??? Recorrer `for (s, a) in x` recorre las llaves del diccionario, es decir, los pares. Compare las dos filas de la salida con las columnas de la tabla de la lámina 17.
+??? Recorrer `for (s, a) in x` recorre las llaves del diccionario, es decir, los pares. Compare las dos filas de la salida con las columnas de la tabla de la lámina 19.
 
 === Solución del dual y precios del primal || paso=7,8 || ejemplo=●●○ Cafetería
 :::cols 44 56
@@ -545,7 +594,7 @@ print("Objetivo del primal:",
       round(pulp.value(cafe.objective), 4))
 
 for (s, a) in x:
-    nombre = estados[s] + "_" + acciones[a]
+    nombre = estados_cafe[s] + "_" + acciones_cafe[a]
     precio = cafe.constraints[nombre].pi
     print(nombre, "| x =", round(x[s, a].value(), 4),   #@e
           "| precio en el primal =", round(precio, 4))
@@ -563,7 +612,7 @@ Con ventas bajas, la publicidad deja ahora un retorno de −1 en lugar de 0.
 <details>
 <summary>Respuesta (tecla R)</summary>
 
-Cambia el lado derecho de (B, P), de 0 a −1. El corte ahora es factible:
+Con `changeRHS` cambia el lado derecho de (B, P), de 0 a −1. El corte ahora es factible:
 
 $$-0{,}63\cdot 51{,}875+0{,}73\cdot 44{,}0625=-0{,}5156\ge -1$$
 
@@ -583,11 +632,11 @@ Las activas son (A, N) y (B, N). La publicidad deja de convenir cuando su retorn
 
 </details>
 :::
-??? **Minuto 66.** Cinco minutos en parejas. La respuesta se abre con la tecla R o con un clic.
+??? **Minuto 68.** Cinco minutos en parejas. La respuesta se abre con la tecla R o con un clic.
 
 === La ferretería: tamaño del programa || paso=2,3,6 || ejemplo=●●● Ferretería
 :::cols 50 50
-La tienda guarda hasta 3 taladros. Cada día, al abrir con $s$ unidades, pide $a$ y el pedido llega antes del primer cliente. La demanda es de 0, 1 o 2 unidades con probabilidades 0,3, 0,5 y 0,2.
+Una ferretería guarda hasta 3 taladros. Cada día, al abrir con $s$ unidades, pide $a$ y el pedido llega antes del primer cliente. La demanda es de 0, 1 o 2 unidades con probabilidades 0,3, 0,5 y 0,2.
 
 Cada unidad pedida cuesta 1, cada unidad que queda al cierre cuesta 1 y cada venta perdida, 4. {6} El descuento es $\gamma=0{,}9$.
 
@@ -613,14 +662,14 @@ print("Variables:", S, "| restricciones:", pares)
 :::
 
 Hay dos dificultades nuevas. El número de decisiones cambia con el estado, y los retornos y las transiciones se calculan a partir de la demanda.
-??? **Minuto 71.** Antes de mostrar la lámina, pregunte cuántas variables y restricciones tendrá el primal. Error frecuente: contestar 16 restricciones, sin quitar los pedidos que no caben.
+??? **Minuto 74.** Antes de mostrar la lámina, pregunte cuántas variables y restricciones tendrá el primal. Error frecuente: contestar 16 restricciones, sin quitar los pedidos que no caben.
 
 === Retornos de la ferretería || paso=4 || ejemplo=●●● Ferretería
 :::cols 44 56
 {4} Con $y=s+a$ unidades después de pedir, el costo esperado de bodega y ventas perdidas es
 $$L(y)=E\big[(y-D)^{+}+4\,(D-y)^{+}\big]$$
 
-Para $y=1$ sobra una unidad si no hay demanda y falta una si la demanda es 2:
+Aquí $z^+=\max(z,0)$. Para $y=1$ sobra una unidad si no hay demanda y falta una si la demanda es 2:
 $$L(1)=0{,}3\cdot 1+0{,}2\cdot 4=1{,}1$$
 
 El retorno es el costo del día con signo menos, $r(s,a)=-(a+L(s+a))$. Por ejemplo, $r(0,1)=-(1+1{,}1)=-2{,}1$.
@@ -675,50 +724,11 @@ print("Pedir 1:")
 print(P_fer[1])
 ```
 :::
-??? La fila $s=3$ de «pedir 1» queda en cero porque no hay espacio. En la clase 9 se puso un 1 en la diagonal; aquí no hace falta, porque la restricción de ese par no se escribe.
-
-=== El programa primal en una función || paso=7 || ejemplo=●●● Ferretería
-:::cols 40 60
-Son las mismas líneas de la cafetería. Los tamaños se toman de la tabla $r$, y así la función sirve para cualquier modelo.
-
-{a} Una variable $V(s)$ libre por estado.
-
-{b} Objetivo $\min\ \sum_s c(s)V(s)$.
-
-{c} Una restricción por par factible,
-$$V(s)-\gamma\sum_{s'}P(s'\mid s,a)V(s')\ge r(s,a)$$
-
-Los pares con `np.nan` se saltan y no generan restricción.
-
-La función entrega el programa armado y la lista de variables. Falta resolverlo.
-|||
-```python
-def crear_primal(P, r, gamma, c):
-    S, A = r.shape
-    primal = pulp.LpProblem("primal", pulp.LpMinimize)   #@b
-    V = []
-    for s in range(S):                                   #@a
-        V.append(pulp.LpVariable("V_" + str(s)))         #@a
-
-    primal += pulp.lpSum(c[s] * V[s] for s in range(S))  #@b
-
-    for s in range(S):                                   #@c
-        for a in range(A):                               #@c
-            if np.isnan(r[s, a]):                        #@c
-                continue                                 #@c
-            futuro = pulp.lpSum(P[a][s, s2] * V[s2]      #@c
-                                for s2 in range(S))      #@c
-            nombre = "s" + str(s) + "_a" + str(a)
-            primal += (V[s] - gamma * futuro             #@c
-                       >= r[s, a], nombre)               #@c
-    return primal, V
-```
-:::
-??? **Minuto 78.** Pida que señalen las tres líneas que cambiaron respecto a la cafetería: `S, A = r.shape`, el `if` de los pares no factibles y los nombres.
+??? La fila $s=3$ de «pedir 1» queda en cero porque no hay espacio. La restricción de ese par no se escribe.
 
 === Las diez restricciones de la ferretería || paso=7 || ejemplo=●●● Ferretería
 :::cols 44 56
-Dos filas a mano. {c} Con $s=0$ y $a=1$, la transición es $(0{,}7;\ 0{,}3;\ 0;\ 0)$:
+La función `crear_primal` sirve sin cambios. {c} A mano, con $s=0$ y $a=1$, la transición es $(0{,}7;\ 0{,}3;\ 0;\ 0)$:
 $$V(0)-0{,}9\,[0{,}7V(0)+0{,}3V(1)]\ge -2{,}1$$
 $$0{,}37\,V(0)-0{,}27\,V(1)\ge -2{,}1$$
 
@@ -729,13 +739,16 @@ $$-0{,}18\,V(0)+0{,}55\,V(1)-0{,}27\,V(2)\ge -2{,}1$$
 Son las filas `s0_a1` y `s1_a1` de la salida.
 |||
 ```python
-primal_fer, V_var = crear_primal(P_fer, r_fer, gamma,
-                                 [1, 1, 1, 1])
+estados_fer = ["s0", "s1", "s2", "s3"]
+acciones_fer = ["a0", "a1", "a2", "a3"]
+primal_fer, V_var = crear_primal(
+    P_fer, r_fer, gamma, [1, 1, 1, 1],
+    estados_fer, acciones_fer)
 
 mostrar(primal_fer)
 ```
 :::
-??? Pida que cada fila del salón calcule una restricción distinta y la compare con la salida.
+??? **Minuto 82.** Pida que cada fila del salón calcule una restricción distinta y la compare con la salida.
 
 === Solución y política de la ferretería || paso=7,8 || ejemplo=●●● Ferretería
 :::cols 42 58
@@ -760,7 +773,7 @@ for s in range(S):
     V_fer[s] = V_var[s].value()              #@d
     menor = np.inf
     for a in range(CAPACIDAD - s + 1):
-        nombre = "s" + str(s) + "_a" + str(a)
+        nombre = estados_fer[s] + "_" + acciones_fer[a]
         holgura = primal_fer.constraints[nombre].value()   #@e
         if holgura < menor:                  #@e
             menor = holgura                  #@e
@@ -797,50 +810,23 @@ La holgura de $(s,a)$ es $V^*(s)$ menos lo que vale tomar $a$ hoy y seguir despu
 
 Con la bodega vacía, pedir 2 cuesta 0,3836 más que pedir 1. Llenarla con 3 cuesta 2,1269 más.
 
-$$Q(0,2)=-3{,}1+0{,}9\,[0{,}2V(0)+0{,}5V(1)+0{,}3V(2)]$$
+Pedir 2 con la bodega vacía vale
+$$-3{,}1+0{,}9\,[0{,}2V(0)+0{,}5V(1)+0{,}3V(2)]$$
 $$=-18{,}6836=V^*(0)-0{,}3836$$
 :::
 ??? Pregunta: si el proveedor solo vende paquetes de 2, ¿cuánto pierde la tienda en un día en que abre vacía? 0,3836, si después vuelve a la política óptima.
 
-=== La cafetería y la ferretería sin iterar || paso=7,8 || ejemplo=Cafetería y ferretería
-```python oculto
-def contar_iteraciones(P, r):
-    V = np.zeros(len(r)); cambio = 1.0; k = 0
-    while cambio >= 0.01 * 0.1 / 1.8:
-        nuevo = np.array([max(r[s, a] + 0.9 * P[a][s] @ V for a in range(r.shape[1]) if not np.isnan(r[s, a])) for s in range(len(r))])
-        cambio = np.max(np.abs(nuevo - V)); V = nuevo; k += 1
-    return k, V
-k_cafe, V_ite_cafe = contar_iteraciones(P_cafe, r_cafe)
-k_fer, V_ite_fer = contar_iteraciones(P_fer, r_fer)
-assert k_cafe == 88 and k_fer == 78
-```
-| | Cafetería | Ferretería |
-|---|---|---|
-| Iteraciones de valor con $\varepsilon=0{,}01$ | 88 | 78 |
-| Variables del primal | 2 | 4 |
-| Restricciones del primal | 4 | 10 |
-| Restricciones activas | 2, una por estado | 4, una por estado |
-| Política óptima | publicidad solo con ventas bajas | pedir 1 solo con la bodega vacía |
-
-El programa lineal de la cafetería da $V^*=(53{,}578;\ 46{,}2385)$, sin el error de $0{,}0046$ que tenía la iteración de valor al parar. Basta escribir una restricción por par y llamar a `solve` una vez.
-
-```python
-print("Programa lineal:       ", np.round(V_cafe, 4))
-print("Tras las 88 iteraciones:", np.round(V_ite_cafe, 4))
-```
-
-El optimizador también da pasos por dentro, pero ese trabajo lo hace el paquete. Compare las 88 iteraciones con la cifra que escribió al comienzo.
-??? **Minuto 86.** `V_ite_cafe` guarda el resultado del ciclo de la lámina 3.
-
 === Del modelo al programa lineal en los tres ejemplos || paso=1,2,3,4,5,6,7,8
 | | | Bicicleta | Cafetería | Ferretería |
 |---|---|---|---|---|
-| {a} | Variables $V(s)$ | 2, una por una | 2, con un ciclo | 4, en `crear_primal` |
-| {b} | Objetivo | `V_B + V_M` | `lpSum` | `lpSum` |
+| {a} | Variables $V(s)$ | 2, una por una | 2, en `crear_primal` | 4, en `crear_primal` |
+| {b} | Objetivo | $V(B)+V(M)$ | $V(A)+V(B)$ | suma de los cuatro |
 | {c} | Restricciones | 3 | 4 | 10 |
-| {d} | Solución $V^*$ | $(32;\ 8)$ | $(53{,}578;\ 46{,}2385)$ | $(-18{,}3;\ -17{,}3;\ -16{,}6836;\ -17{,}4269)$ |
+| {d} | Valor óptimo $V^*$ | $(32;\ 8)$ | $(53{,}578;\ 46{,}2385)$ | $(-18{,}3;\ -17{,}3;\ -16{,}6836;\ -17{,}4269)$ |
 | {e} | Holgura cero | usar en B, reparar en M | (A, N) y (B, P) | pedidos 1, 0, 0, 0 |
 
-El método necesita el modelo completo, con probabilidades, retornos y $\gamma<1$. Entrega $V^*$, la política y la pérdida por desviarse de ella. Con muchos estados el programa crece, porque lleva una restricción por cada par, y las iteraciones de la semana 6 suelen ser más rápidas.
+La cafetería se resolvió sin iterar. Cuatro restricciones y una llamada a `solve` dan $V^*$, al que la iteración de valor llegó después de 88 vueltas con un error de 0,0046. La respuesta es hacer publicidad solo con ventas bajas.
+
+El método necesita el modelo completo, con probabilidades, retornos y $\gamma<1$. Entrega $V^*$, la política y la pérdida por desviarse de ella. Con muchos estados el programa crece, porque lleva una restricción por cada par, y la iteración de valor suele ser más rápida.
 
 En la próxima clase se trabaja con el dual. Sus variables $x(s,a)$ cuentan las visitas a cada par, y con ellas se le puede poner un tope a las fallas del transformador.

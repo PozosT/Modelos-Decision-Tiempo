@@ -61,22 +61,24 @@ print("Suma:", round(castigo_mes_1 + castigo_mes_2, 2))
 === Un trámite que se corrige y se reenvía || ejemplo=●○○ Trámite
 ![Diagrama de transiciones del trámite y su matriz, con los bloques Q, R, cero e identidad](../../../diagramas/c04_canonica.svg)
 
-Una oficina mira cada trámite una vez al día. En revisión puede pasar a corrección, aprobarse o rechazarse. En corrección puede volver a revisión, aprobarse o rechazarse. Un trámite aprobado o rechazado ya no se mueve.
+Una oficina mira cada trámite una vez al día. De revisión pasa a corrección con probabilidad 0,4, se aprueba con 0,5 o se rechaza con 0,1. De corrección vuelve a revisión con probabilidad 0,5, se aprueba con 0,3 o se rechaza con 0,2. Un trámite aprobado o rechazado ya no se mueve.
 
 ¿Cuántos días dura en promedio un trámite que hoy entra a revisión y con qué probabilidad se aprueba?
 ??? **Minuto 8.** Pida una estimación de los dos números. Pregunta: ¿qué tienen en común A y X en el diagrama? Cada uno vuelve a sí mismo con probabilidad 1.
 
 === Temporalidad, variable y espacio de estados del trámite || paso=1,2,3 || ejemplo=●○○ Trámite
 :::cols 46 54
+El trámite se modela como una **cadena de Markov**. El estado de mañana depende solo del estado de hoy.
+
 {1} Se observa el trámite una vez al día, $n=0,1,2,\dots$
 
 {2} $X_n$ es la situación del trámite el día $n$.
 
 {3} $\mathcal S=\{V,C,A,X\}$, es decir, en revisión, en corrección, aprobado y rechazado.
 
-Un estado es **absorbente** si la cadena no sale de él, $p_{aa}=1$. Aquí lo son A y X. Los demás, V y C, son **transitorios**.
+Un estado es **absorbente** si la cadena no sale de él. Aquí lo son A y X. Los demás, V y C, son **transitorios**, porque al final se dejan para siempre.
 
-La lista se escribe con los transitorios primero. Ese orden permite separar después la matriz con dos cortes.
+Los transitorios se escriben primero, para poder separar después la matriz.
 |||
 ```python
 import numpy as np
@@ -153,7 +155,7 @@ print("Termina:      ", R.sum(axis=1))
 
 La fila de V en $Q^n$ da la probabilidad de que el trámite esté en V o en C el día $n$. Dentro de dos días está otra vez en revisión con probabilidad $0{,}4\cdot 0{,}5=0{,}2$, que es ir a corrección y volver.
 
-Al sumar esas probabilidades día por día se obtiene el número esperado de días en cada estado. La suma de todas las potencias es la **matriz fundamental** $N$.
+Al sumar esas probabilidades día por día se obtiene el número esperado de días en cada estado. La suma de todas las potencias es la **matriz fundamental** $N$. Es también la inversa de $I-Q$, porque al multiplicar la suma por $I-Q$ se cancelan todos los términos y queda $I$.
 
 === Cálculo de la matriz fundamental || paso=5 || ejemplo=●○○ Trámite
 :::cols 48 52
@@ -545,7 +547,7 @@ print("Sumas:", Q_cxc.sum(axis=1) + R_cxc.sum(axis=1))
 :::
 
 === Meses en cada tramo, calculados de abajo hacia arriba || paso=5 || ejemplo=●●● Cuentas por cobrar
-Cada entrada de $N$ cumple una ecuación de primer paso. Como la deuda solo envejece, se empieza por el tramo 3 y se va subiendo.
+$N_{ij}$ es el número esperado de meses en el tramo $j$ de un peso que empieza en $i$. Se cuenta 1 si ya está en $j$ y se suma, por cada tramo al que puede pasar, la probabilidad por los meses que se esperan desde allí. Como la deuda solo envejece, se empieza por el tramo 3.
 
 | Entrada | Ecuación | Valor |
 |---|---|---|
@@ -648,7 +650,7 @@ print(round(cartera @ B_cxc[:, CASTIGADO], 2))    #@6
 
 === Cartera de largo plazo con ventas de 100 millones al mes || paso=6 || ejemplo=●●● Cuentas por cobrar
 :::cols 50 50
-Cada mes los saldos se mueven con $Q$ y entran las ventas $\mathbf v=(100;\ 0;\ 0)$, es decir, $\mathbf x_{n+1}=\mathbf x_nQ+\mathbf v$. La cartera se estabiliza en
+Cada mes los saldos se mueven con $Q$ y entran las ventas $\mathbf v=(100;\ 0;\ 0)$, es decir, $\mathbf x_{n+1}=\mathbf x_nQ+\mathbf v$. Un peso vendido pasa en promedio $N_{1j}$ meses en el tramo $j$, así que la cartera se estabiliza en
 $$\mathbf x^*=\mathbf v\,N=(100;\ 44{,}44;\ 31{,}75)$$
 
 ```python chico
@@ -687,7 +689,7 @@ La empresa puede contratar una gestión de cobro que sube de 0,3 a 0,5 la probab
 {6} La probabilidad de castigo de un peso nuevo baja a la mitad:
 $$0{,}3175\cdot 0{,}2=0{,}0635$$
 
-Con ventas de 100 millones al mes se castigan en el largo plazo 6,35 millones mensuales en lugar de 12,70. La gestión conviene si cuesta menos de 6,35 millones al mes.
+De los 100 millones que se venden cada mes termina castigada esa fracción. En el largo plazo se castigan 6,35 millones mensuales en lugar de 12,70. La gestión conviene si cuesta menos de 6,35 millones al mes.
 |||
 ```python
 R_gestion = R_cxc.copy()

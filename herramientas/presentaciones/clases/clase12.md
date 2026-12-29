@@ -9,11 +9,13 @@ Al terminar, usted escribe el sistema de ecuaciones de una política fila por fi
 
 === El problema: la regla de pedido de la ferretería || ejemplo=Ferretería
 :::cols 54 46
-La ferretería tiene espacio para 3 taladros. Al abrir se mira el inventario y se decide cuántas unidades pedir. El pedido llega antes de atender al primer cliente.
+Una ferretería vende taladros y tiene espacio para 3. Al abrir se mira el inventario y se decide cuántas unidades pedir. El pedido llega antes de atender al primer cliente.
 
-Desde la primera clase se usa la misma regla: con la bodega vacía se piden 3 unidades y en los demás casos no se pide nada.
+La regla actual pide 3 unidades cuando la bodega está vacía y no pide nada en los demás casos.
 
-El futuro se descuenta con $\gamma=0{,}9$ por día. ¿Usted cambiaría la regla? Escriba cuántas unidades pediría con cada inventario.
+Se busca el menor costo de todos los días que siguen, sin fecha final. Un peso que se paga mañana cuenta hoy como 0,9 pesos, es decir, $\gamma=0{,}9$ por día.
+
+¿Usted cambiaría la regla? Escriba cuántas unidades pediría con cada inventario.
 |||
 | Demanda del día | 0 | 1 | 2 |
 |---|---|---|---|
@@ -32,84 +34,140 @@ El futuro se descuenta con $\gamma=0{,}9$ por día. ¿Usted cambiaría la regla?
 :::
 ??? **Minuto 0.** Cada estudiante escribe cuatro números. Se retoman en la lámina 29.
 
-=== Costo de la regla actual, sumado día por día || ejemplo=Ferretería
-:::cols 44 56
-El costo esperado de cada día sale de la distribución del inventario, como en la clase 2, y se multiplica por $0{,}9^t$.
+=== Matriz de transición y costo diario de la regla actual || ejemplo=Ferretería
+:::cols 46 54
+Con la bodega vacía se piden 3 unidades y el día empieza con 3.
 
-Si hoy la bodega está vacía, se piden 3 unidades. El pedido cuesta 3 y en promedio sobran $0{,}3\cdot 3+0{,}5\cdot 2+0{,}2\cdot 1=2{,}1$ unidades, así que el primer día cuesta 5,1.
+| Demanda | Probabilidad | Sobran y amanecen |
+|---|---|---|
+| 0 | 0,3 | 3 |
+| 1 | 0,5 | 2 |
+| 2 | 0,2 | 1 |
 
-La suma descontada da 25,22. A la larga la regla cuesta 2,335 por día, el promedio que se calculó en la clase 4.
+La fila 0 de la matriz es $(0;\ 0{,}2;\ 0{,}5;\ 0{,}3)$. El costo esperado de ese día es el del pedido más el de las unidades que sobran:
+$$3+(0{,}3\cdot 3+0{,}5\cdot 2+0{,}2\cdot 1)=5{,}1$$
 
-Aquí se sumaron 300 días para un solo estado inicial. En esta clase el valor exacto de todos los estados sale de un sistema de ecuaciones.
+Con 1 unidad no se pide nada. Sobra una con probabilidad 0,3 y se pierde una venta con probabilidad 0,2, así que el costo es $0{,}3\cdot 1+0{,}2\cdot 4=1{,}1$.
 |||
-```python
+```python chico
 import numpy as np
 np.set_printoptions(suppress=True)
 
-P_regla = np.array([[0.0, 0.2, 0.5, 0.3],
-                    [0.7, 0.3, 0.0, 0.0],
-                    [0.2, 0.5, 0.3, 0.0],
-                    [0.0, 0.2, 0.5, 0.3]])
-costo = np.array([5.1, 1.1, 1.1, 2.1])
+prob_demanda = [0.3, 0.5, 0.2]
+regla = [3, 0, 0, 0]
+P_regla = np.zeros((4, 4))
+costo = np.zeros(4)
 
+for s in range(4):
+    y = s + regla[s]           # unidades al empezar
+    costo[s] = regla[s]
+    for d in range(3):
+        sobran = max(y - d, 0)
+        faltan = max(d - y, 0)
+        P_regla[s, sobran] += prob_demanda[d]
+        costo[s] += prob_demanda[d] * (sobran + 4 * faltan)
+
+print(P_regla)
+print("Costo de cada día:", np.round(costo, 2))
+```
+:::
+
+=== Costo de la regla actual, sumado día por día || ejemplo=Ferretería
+:::cols 46 54
+El vector $\pi(t)$ tiene la probabilidad de abrir el día $t$ con 0, 1, 2 o 3 unidades. Hoy la bodega está vacía, $\pi(0)=(1;0;0;0)$, y cada día $\pi(t+1)=\pi(t)\,P$.
+
+El costo esperado del día $t$ se multiplica por $0{,}9^t$:
+$$t=0:\quad 5{,}1$$
+$$t=1:\quad 0{,}9\,(0{,}2\cdot 1{,}1+0{,}5\cdot 1{,}1+0{,}3\cdot 2{,}1)=1{,}26$$
+
+La suma de todos los días da 25,22. Después de muchos días $\pi(t)$ deja de cambiar, y cada día cuesta en promedio 2,335.
+
+Aquí se sumaron 300 días para un solo inventario inicial. El método que sigue da el valor exacto de los cuatro estados con un sistema de ecuaciones, y además mejora la regla.
+|||
+```python
 pi = np.array([1.0, 0.0, 0.0, 0.0])   # bodega vacía
 total = 0.0
 for t in range(300):
-    total += 0.9 ** t * (pi @ costo)
+    aporte = 0.9 ** t * (pi @ costo)
+    total += aporte
+    if t < 2:
+        print("Día", t, "aporta", round(aporte, 3))
     pi = pi @ P_regla
 
 print("Costo descontado:", round(total, 3))
 print("Costo de un día lejano:", round(pi @ costo, 3))
 ```
+
+`pi @ costo` multiplica cada probabilidad por el costo de su estado y suma. `pi @ P_regla` da las probabilidades del día siguiente.
+:::
+??? **Minuto 7.** La fila 0 y la fila 3 de la matriz son iguales, porque en los dos casos el día empieza con 3 unidades.
+
+=== La cafetería: enunciado y modelo || paso=1,2,3,4,5,6 || ejemplo=●○○ Cafetería
+Una cafetería clasifica cada mes sus ventas como altas (A) o bajas (B). Al comienzo del mes decide si hace publicidad (P) o no (N). La publicidad cuesta 3 millones y aumenta la probabilidad de tener ventas altas el mes siguiente. El negocio no tiene fecha de cierre y descuenta el futuro con 0,9 por mes. ¿En qué meses conviene la publicidad?
+
+:::cols 44 56
+| Ventas | Decisión | Utilidad | Altas el mes siguiente |
+|---|---|---|---|
+| A | N | 8 | 0,6 |
+| A | P | $8-3=5$ | 0,9 |
+| B | N | 3 | 0,2 |
+| B | P | $3-3=0$ | 0,7 |
+|||
+| | Elemento | En la cafetería |
+|---|---|---|
+| {1} | Épocas | los meses $t=0,1,2,\dots$ |
+| {2} | Estados | $\mathcal S=\{A,B\}$ |
+| {3} | Decisiones | $\mathcal A(s)=\{\text N,\text P\}$ en los dos estados |
+| {4} | Retornos $r(s,a)$ | la utilidad del mes, en millones |
+| {5} | Transiciones | $P(A\mid s,a)$ de la tabla y $P(B\mid s,a)=1-P(A\mid s,a)$ |
+| {6} | Descuento | $\gamma=0{,}9$ |
 :::
 
-=== Dos pasos que se repiten: evaluar y mejorar || paso=7
-![La iteración de política en la bicicleta: evaluar, mejorar, volver a evaluar y parar](../../../diagramas/c06_iteracion_politica.svg)
+La cafetería tiene dos estados y dos decisiones, y sirve para hacer a mano todo el procedimiento. En la ferretería el mismo procedimiento se aplica con cuatro estados.
+??? **Minuto 10.** Pida una respuesta rápida: ¿publicidad con ventas altas, con ventas bajas, siempre o nunca?
 
-El diagrama resuelve la bicicleta de la clase 11, con $\gamma=0{,}5$, a partir de la política «usar siempre».
-
-- **Evaluar** es calcular cuánto vale la política escogida. En M, $V(M)=1+0{,}5\,V(M)$, de donde $V(M)=2$. En B, $V(B)=22+0{,}25\,V(B)+0{,}25\cdot 2$, de donde $V(B)=30$.
-- **Mejorar** es comparar las decisiones con esos valores. En M, usar vale $1+0{,}5\cdot 2=2$ y reparar vale $-8+0{,}5\cdot 30=7$. Se cambia a reparar.
-
-Al evaluar la política nueva se obtiene $(32;\ 8)$ y ninguna decisión cambia. La política es óptima.
-??? **Minuto 6.** En la clase 11 los valores se acercaban a (32; 8) sin llegar. Aquí se obtienen exactos en la segunda evaluación.
-
-=== La cafetería y una política escrita como vector || paso=2,3,4,5,6 || ejemplo=●○○ Cafetería
+=== Retornos, transiciones y descuento de la cafetería || paso=2,3,4,5,6 || ejemplo=●○○ Cafetería
 :::cols 44 56
-El modelo es el de la clase 11, con ventas altas (A) o bajas (B), sin publicidad (N) o con ella (P).
+{2} {3} Cada estado y cada decisión es una posición.
 
-La iteración de valor necesitó 88 iteraciones para resolverlo, y el valor final fue aproximado.
+{4} La segunda columna de la tabla de retornos es la primera menos 3.
+$$r=\ \begin{array}{c|cc} & \text N & \text P\\ \hline A&8&5\\ B&3&0\end{array}$$
 
-{3} Una política se escribe como un vector que tiene la decisión de cada estado. Se empieza con no hacer publicidad nunca:
-$$\pi_0=(\text N,\ \text N)$$
+{5} Hay una matriz por decisión. La fila es el mes actual y la columna, el siguiente. Con publicidad y ventas bajas, la casilla de B es $1-0{,}7=0{,}3$.
+$$P^{\text N}=\ \begin{array}{c|cc} & A & B\\ \hline A&0{,}6&0{,}4\\ B&0{,}2&0{,}8\end{array}\quad P^{\text P}=\ \begin{array}{c|cc} & A & B\\ \hline A&0{,}9&0{,}1\\ B&0{,}7&0{,}3\end{array}$$
 
-`politica[ALTAS]` es la decisión con ventas altas y `politica[BAJAS]`, la decisión con ventas bajas.
+{6} $\gamma=0{,}9$.
 |||
-```python
-ventas = ["A", "B"]                      #@2
-ALTAS, BAJAS = 0, 1                      #@2
-opciones = ["N", "P"]                    #@3
-NO, PUB = 0, 1                           #@3
+```python chico
+ventas = ["A", "B"]                                 #@2
+ALTAS, BAJAS = 0, 1                                 #@2
+opciones = ["N", "P"]                               #@3
+NO, PUB = 0, 1                                      #@3
 
-r_cafe = np.array([[8.0, 5.0],           #@4
-                   [3.0, 0.0]])          #@4
-P_no = np.array([[0.6, 0.4],             #@5
-                 [0.2, 0.8]])            #@5
-P_pub = np.array([[0.9, 0.1],            #@5
-                  [0.7, 0.3]])           #@5
-P_cafe = [P_no, P_pub]
-gamma = 0.9                              #@6
+r_cafe = np.array([[8.0, 8.0 - 3.0],                #@4
+                   [3.0, 3.0 - 3.0]])               #@4
+pasa_a_altas = np.array([[0.6, 0.9],    # desde A: N, P
+                         [0.2, 0.7]])   # desde B: N, P
+P_cafe = []
+for a in range(2):
+    matriz = np.zeros((2, 2))
+    for s in range(2):
+        matriz[s, ALTAS] = pasa_a_altas[s, a]       #@5
+        matriz[s, BAJAS] = 1 - pasa_a_altas[s, a]   #@5
+    P_cafe.append(matriz)
 
-politica = [NO, NO]                      #@3
-for s in range(2):
-    print("Ventas", ventas[s], "->",
-          opciones[politica[s]])
+gamma = 0.9                                         #@6
+
+print("Con publicidad:")
+print(P_cafe[PUB])
 ```
 :::
 
 === La política escoge una fila de cada matriz || paso=7 || ejemplo=●○○ Cafetería
 :::cols 44 56
-Fijada la decisión de cada estado, queda una cadena de Markov con matriz $P^\pi$ y un retorno por estado $r^\pi$.
+Una política es un vector con la decisión de cada estado. El método la evalúa, es decir, calcula cuánto vale, y después la mejora. Se empieza con no hacer publicidad nunca, $\pi_0=(\text N,\ \text N)$.
+
+Con la política fija queda una cadena de Markov con matriz $P^\pi$ y un retorno por estado $r^\pi$.
 
 {a} Para cada estado se lee su decisión, $a=\pi(s)$.
 
@@ -123,6 +181,7 @@ Fijada la decisión de cada estado, queda una cadena de Markov con matriz $P^\pi
 | B | N | fila B de $P^{\text N}$: $(0{,}2;\ 0{,}8)$ | 3 |
 |||
 ```python
+politica = [NO, NO]
 P_pi = np.zeros((2, 2))
 r_pi = np.zeros(2)
 
@@ -136,11 +195,11 @@ for s in range(2):
 
 `P_cafe[a]` es la matriz de la decisión y `P_cafe[a][s]`, su fila `s`. Asignarla a `P_pi[s]` copia los dos números de una vez.
 :::
-??? **Minuto 14.** Pregunta: ¿qué fila se copiaría para B si la política fuera (N, P)? La fila B de $P^{\text P}$, (0,7; 0,3).
+??? **Minuto 16.** Pregunta: ¿qué fila se copiaría para B si la política fuera (N, P)? La fila B de $P^{\text P}$, (0,7; 0,3).
 
 === De las ecuaciones a la matriz del sistema || paso=7 || ejemplo=●○○ Cafetería
 :::cols 46 54
-Cada estado da una ecuación, con el valor de la política en los dos lados.
+El valor $V(s)$ de una política es el retorno de este mes más 0,9 por el valor promedio del mes siguiente. Hay una ecuación por estado.
 $$V(A)=8+0{,}9\,[0{,}6\,V(A)+0{,}4\,V(B)]$$
 $$V(B)=3+0{,}9\,[0{,}2\,V(A)+0{,}8\,V(B)]$$
 
@@ -174,9 +233,12 @@ print(np.eye(2) - gamma * P_pi)                   #@d
 $$V(A)=\frac{8\cdot 0{,}28+0{,}36\cdot 3}{0{,}064}=\frac{3{,}32}{0{,}064}=51{,}875$$
 $$V(B)=\frac{0{,}46\cdot 3+0{,}18\cdot 8}{0{,}064}=\frac{2{,}82}{0{,}064}=44{,}0625$$
 
-En la clase 11 se sumaron 300 meses para llegar a 51,875. Aquí basta un sistema de dos ecuaciones, que da a la vez el valor de los dos estados.
+Si nunca se hace publicidad y hoy las ventas están altas, todos los meses que siguen valen hoy 51,875 millones.
 
-La última línea comprueba la solución. Al multiplicar la matriz por $V$ se recuperan los retornos 8 y 3.
+Los valores cumplen la ecuación de A:
+$$8+0{,}9\,[0{,}6\cdot 51{,}875+0{,}4\cdot 44{,}0625]=51{,}875$$
+
+La última línea del código comprueba las dos ecuaciones. Al multiplicar la matriz por $V$ se recuperan los retornos 8 y 3.
 |||
 ```python
 V = np.linalg.solve(sistema, r_pi)       #@e
@@ -192,25 +254,26 @@ print("Comprobación:", np.round(sistema @ V, 4))
 
 === Mejora de la política con los valores calculados || paso=7 || ejemplo=●○○ Cafetería
 :::cols 50 50
-{f} Se calcula el valor de cada decisión con $V=(51{,}875;\ 44{,}0625)$, como en la clase 11, y se escoge la mayor.
+{f} Se calcula cuánto vale tomar hoy la decisión $a$ y seguir después con la política evaluada:
+$$Q(s,a)=r(s,a)+\gamma\sum_{s'}P(s'\mid s,a)\,V(s')$$
 
-| $s$ | $a$ | Cuenta | $Q$ |
+La suma es el futuro promedio. Para A y N es $0{,}6\cdot 51{,}875+0{,}4\cdot 44{,}0625=48{,}75$.
+
+| $s$ | $a$ | $r+0{,}9\cdot\text{futuro}$ | $Q$ |
 |---|---|---|---|
 | A | N | $8+0{,}9\cdot 48{,}75$ | **51,875** |
 | A | P | $5+0{,}9\cdot 51{,}0938$ | 50,9844 |
 | B | N | $3+0{,}9\cdot 45{,}625$ | 44,0625 |
 | B | P | $0+0{,}9\cdot 49{,}5313$ | **44,5781** |
 
-El primer futuro es $0{,}6\cdot 51{,}875+0{,}4\cdot 44{,}0625=48{,}75$.
-
 Con ventas bajas, la publicidad gana 0,5156 millones. La política nueva es $\pi_1=(\text N,\ \text P)$.
 |||
 ```python
 def valor_decision(P, r, gamma, V, s, a):
     futuro = 0.0
-    for s2 in range(len(V)):
-        futuro += P[a][s, s2] * V[s2]
-    return r[s, a] + gamma * futuro
+    for s2 in range(len(V)):             #@f
+        futuro += P[a][s, s2] * V[s2]    #@f
+    return r[s, a] + gamma * futuro      #@f
 
 for s in range(2):
     for a in range(2):
@@ -265,7 +328,7 @@ El valor sube 1,70 millones en A y 2,18 en B.
 | B | N | $3+0{,}9\cdot 47{,}7064$ | 45,9358 |
 | B | P | $0+0{,}9\cdot 51{,}3761$ | **46,2385** |
 
-{g} La política que resulta es otra vez $(\text N,\ \text P)$. El método se detiene, porque la siguiente evaluación daría los mismos valores.
+{g} La política que resulta es otra vez $(\text N,\ \text P)$. El método se detiene. Como ninguna decisión mejora con estos valores, no hay una política mejor.
 |||
 ```python
 for s in range(2):
@@ -276,14 +339,11 @@ for s in range(2):
               ") =", round(q, 4))
 ```
 
-| Método | Trabajo | $V(A)$ |
-|---|---|---|
-| Iteración de valor | 88 iteraciones | 53,5733 |
-| Iteración de política | 2 sistemas | 53,5780 |
+{8} La política óptima hace publicidad solo cuando las ventas están bajas. Con ventas altas ya hay 0,6 de seguir así y la publicidad agrega 0,3. Con ventas bajas agrega 0,5 y alcanza a pagar los 3 millones.
 
-La política óptima hace publicidad solo cuando las ventas están bajas.
+Se resolvieron dos sistemas de dos ecuaciones y el valor obtenido es exacto.
 :::
-??? **Minuto 34.** Pregunta: ¿cuántas políticas quedaron sin evaluar? Dos de las cuatro.
+??? **Minuto 36.** Pregunta: ¿cuántas políticas quedaron sin evaluar? Dos de las cuatro.
 
 === La ferretería: del enunciado al modelo || paso=1,2,3,4,5,6 || ejemplo=●●○ Ferretería
 | | Frase del enunciado | Elemento del modelo |
@@ -312,12 +372,12 @@ Respecto a la cafetería hay dos dificultades nuevas. El número de decisiones f
 
 Por ejemplo, $r(0,3)=-(3+2{,}1)=-5{,}1$.
 
-{3} `range(4 - s)` recorre los pedidos factibles, de 0 a $3-s$, y las otras casillas quedan en `np.nan`.
+{3} `range(4 - s)` recorre los pedidos factibles, de 0 a $3-s$, y las otras casillas quedan en `np.nan` («no es un número»).
 
-{6} `gamma` sigue valiendo 0,9.
+{6} $\gamma=0{,}9$ por día.
 |||
 ```python
-prob_demanda = [0.3, 0.5, 0.2]
+gamma = 0.9                                          #@6
 
 def costo_dia(y):
     total = 0.0
@@ -351,7 +411,7 @@ print(np.round(r_fer, 2))
 
 La fila $s$ de $P^a$ es la fila $y=s+a$ de esta tabla. Pedir 2 con 0 unidades y pedir 1 con 1 unidad llevan a la misma fila.
 
-Las filas no factibles llevan un 1 en la diagonal.
+Las filas no factibles llevan un 1 en la diagonal para que sumen uno. El método nunca las usa.
 |||
 ```python chico
 P_fer = []
@@ -384,7 +444,7 @@ La regla actual es $\pi_0=(3,0,0,0)$.
 | 2 | 0 | $P^{0}$, fila 2 | 0,2; 0,5; 0,3; 0 | −1,1 |
 | 3 | 0 | $P^{0}$, fila 3 | 0; 0,2; 0,5; 0,3 | −2,1 |
 
-Las cuatro filas forman la matriz de la ferretería de la primera semana.
+Las cuatro filas forman la misma matriz que se armó en la lámina 3 con la regla fija.
 |||
 ```python
 politica = [3, 0, 0, 0]
@@ -402,7 +462,7 @@ for s in range(4):
 
 La forma es la misma de la cafetería. Solo cambian el número de estados y los datos.
 :::
-??? **Minuto 46.** Pida que un estudiante dicte las filas de la política (2, 1, 0, 0) mirando `P_fer`.
+??? **Minuto 47.** Pida que un estudiante dicte las filas de la política (2, 1, 0, 0) mirando `P_fer`.
 
 === El sistema de cuatro ecuaciones de la regla actual || paso=7 || ejemplo=●●○ Ferretería
 :::cols 50 50
@@ -441,7 +501,7 @@ print("¿Igual a I - gamma P_pi?", iguales)
 Para la regla actual,
 $$V^{\pi_0}=(-25{,}22;\ {-}23{,}27;\ {-}22{,}07;\ {-}22{,}22)$$
 
-El 25,22 de la bodega vacía es el costo que se sumó día por día en la lámina 3.
+El 25,22 de la bodega vacía es el costo que se sumó día por día en la lámina 4.
 
 La ecuación del estado 0 se cumple:
 $$0{,}2\,({-}23{,}27)+0{,}5\,({-}22{,}07)+0{,}3\,({-}22{,}22)=-22{,}36$$
@@ -572,7 +632,7 @@ print(np.round(tabla_Q(P_fer, r_fer, gamma,          #@f
 
 El valor subió en los cuatro estados. La política nueva es $\pi_2=(1,0,0,0)$, pedir una sola unidad cuando la bodega está vacía.
 :::
-??? El 0,1 del corchete es $0{,}2\cdot(-1)+0{,}3\cdot(+1)$. **Minuto 66.**
+??? El 0,1 del corchete es $0{,}2\cdot(-1)+0{,}3\cdot(+1)$. **Minuto 63.**
 
 === Tercera iteración: la política se repite || paso=7,8 || ejemplo=●●○ Ferretería
 :::cols 50 50
@@ -642,26 +702,55 @@ Llega a la misma, después de pasar por $(2,1,0,0)$.
 
 </details>
 :::
-??? **Minuto 70.** Cinco minutos en parejas. Error frecuente: olvidar el 1 de la diagonal y escribir $-0{,}9\,V(0)=-3{,}6$.
+??? **Minuto 67.** Cinco minutos en parejas. Error frecuente: olvidar el 1 de la diagonal y escribir $-0{,}9\,V(0)=-3{,}6$.
 
-=== El transformador como función del costo de mantenimiento || paso=2,3,4,5 || ejemplo=●●● Transformador
-:::cols 42 58
-El transformador de la clase 11 puede estar nuevo (0), con desgaste leve (1), con desgaste alto (2) o fallado (3). Se puede operar (O) o hacer mantenimiento (M). En el estado 3, M es la reparación.
+=== Un transformador que se desgasta || ejemplo=●●● Transformador
+:::cols 54 46
+Una empresa de energía revisa cada mes un transformador, que puede estar nuevo (0), con desgaste leve (1), con desgaste alto (2) o fallado (3).
 
-Se quiere saber cómo cambia la política cuando cambian los datos. Esa es la dificultad nueva, porque hay que resolver el problema muchas veces.
+Si opera (O), deja 10, 8 o 5 millones según el desgaste, y puede empeorar. El mantenimiento preventivo (M) cuesta 4 millones, lo saca de servicio ese mes y lo devuelve al estado nuevo.
 
-{4} El costo del mantenimiento entra a la función como un argumento. `modelo_transformador(4.0)` devuelve los datos de la clase 11.
+Si falla, la única opción es repararlo. La reparación cuesta 15 millones, toma el mes y también lo deja nuevo. Se descuenta con $\gamma=0{,}9$ por mes.
 
-{5} Las matrices no dependen del costo.
+¿En qué estados conviene el mantenimiento? ¿Cambia la respuesta si cambian su costo o el descuento?
+|||
+| Hoy | Probabilidades si opera |
+|---|---|
+| 0 | sigue en 0 con 0,8; pasa a 1 con 0,2 |
+| 1 | sigue en 1 con 0,6; pasa a 2 con 0,3; falla con 0,1 |
+| 2 | sigue en 2 con 0,5; falla con 0,5 |
+
+| Estado | nuevo | leve | alto |
+|---|---|---|---|
+| Su decisión | | | |
+:::
+
+La dificultad nueva es que el problema se resuelve muchas veces con datos distintos. Por eso el modelo se escribe como una función que recibe el costo del mantenimiento.
+??? **Minuto 72.** Pida la decisión en cada estado y el costo desde el que dejarían de hacer mantenimiento.
+
+=== El modelo del transformador como función del costo || paso=1,2,3,4,5,6 || ejemplo=●●● Transformador
+:::cols 44 56
+{1} {2} Cada mes se observa $s\in\{0,1,2,3\}$.
+
+{3} $\mathcal A(s)=\{\text O,\text M\}$ si $s\le 2$, y $\mathcal A(3)=\{\text M\}$, que ahí es la reparación.
+
+{4} Si el mantenimiento cuesta $c$,
+$$r=\ \begin{array}{c|cc} & \text O&\text M\\ \hline 0&10&{-}c\\ 1&8&{-}c\\ 2&5&{-}c\\ 3&-&{-}15\end{array}\qquad P^{\text O}=\ \begin{array}{c|cccc} & 0&1&2&3\\ \hline 0&0{,}8&0{,}2&0&0\\ 1&0&0{,}6&0{,}3&0{,}1\\ 2&0&0&0{,}5&0{,}5\\ 3&-&-&-&-\end{array}$$
+
+{5} La fila de cada estado sale de la tabla del enunciado. Con desgaste leve es $(0;\ 0{,}6;\ 0{,}3;\ 0{,}1)$. Con M siempre se vuelve al estado 0, y la primera columna de $P^{\text M}$ es de unos.
+
+{6} $\gamma=0{,}9$. La última línea arma el modelo con $c=4$.
 |||
 ```python
 decisiones = ["O", "M"]                       #@3
+OPERAR, MANT = 0, 1                           #@3
+gamma = 0.9                                   #@6
 
-def modelo_transformador(costo_mant):
+def modelo_transformador(c):
     r = np.array([
-        [10.0,   -costo_mant],                #@4
-        [ 8.0,   -costo_mant],                #@4
-        [ 5.0,   -costo_mant],                #@4
+        [10.0,     -c],                       #@4
+        [ 8.0,     -c],                       #@4
+        [ 5.0,     -c],                       #@4
         [np.nan, -15.0],                      #@4
     ])
     P_operar = np.array([
@@ -677,46 +766,43 @@ def modelo_transformador(costo_mant):
 P_tra, r_tra = modelo_transformador(4.0)
 ```
 :::
-??? **Minuto 75.** La función se llama con otro costo sin tocar las matrices.
 
-=== El sistema de operar hasta que falle || paso=7 || ejemplo=●●● Transformador
-:::cols 48 52
-La política inicial es $\pi_0=(\text O,\text O,\text O,\text M)$. Las tres primeras filas vienen de $P^{\text O}$, que es `P_tra[0]`, y la última, de $P^{\text M}$, que es `P_tra[1]`.
+=== Iteración de política en el transformador || paso=7,8 || ejemplo=●●● Transformador
+:::cols 46 54
+Se empieza con operar hasta que falle, $\pi_0=(\text O,\text O,\text O,\text M)$. Las filas 0, 1 y 2 vienen de $P^{\text O}$ y la 3, de $P^{\text M}$.
 
-| $s$ | $\pi_0$ | Ecuación con las incógnitas a la izquierda |
-|---|---|---|
-| 0 | O | $0{,}28\,V(0)-0{,}18\,V(1)=10$ |
-| 1 | O | $0{,}46\,V(1)-0{,}27\,V(2)-0{,}09\,V(3)=8$ |
-| 2 | O | $0{,}55\,V(2)-0{,}45\,V(3)=5$ |
-| 3 | M | $-0{,}90\,V(0)+V(3)=-15$ |
+| $s$ | {d} Ecuación con las incógnitas a la izquierda |
+|---|---|
+| 0 | $0{,}28\,V(0)-0{,}18\,V(1)=10$ |
+| 1 | $0{,}46\,V(1)-0{,}27\,V(2)-0{,}09\,V(3)=8$ |
+| 2 | $0{,}55\,V(2)-0{,}45\,V(3)=5$ |
+| 3 | $-0{,}90\,V(0)+V(3)=-15$ |
 
-{d} Los coeficientes de cada ecuación son una fila de $I-\gamma P^{\pi_0}$, y el lado derecho es $r^{\pi_0}$.
+{f} La primera mejora pasa a mantenimiento en 1 y en 2. Al evaluar de nuevo, con desgaste leve operar vale 67,11 y el mantenimiento 66,78, y se vuelve a operar. La tercera evaluación ya no cambia nada.
 
-{e} Un transformador nuevo vale 71,94 millones con esta política.
+{8} Conviene el mantenimiento solo con desgaste alto. Un transformador nuevo vale 79,49 millones, 7,55 más que si se opera hasta que falle.
 |||
-```python
-OPERAR, MANT = 0, 1
+```python chico
 pol_0 = [OPERAR, OPERAR, OPERAR, MANT]
-
 P_pi, r_pi = cadena_de_politica(P_tra, r_tra, pol_0)
-sistema = np.eye(4) - gamma * P_pi                #@d
-for s in range(4):
-    print("fila", s, "de P_tra[" + str(pol_0[s]) + "]",
-          np.round(sistema[s], 2), "=", r_pi[s])
+print(np.round(np.eye(4) - gamma * P_pi, 2))      #@d
 
-V = np.linalg.solve(sistema, r_pi)                #@e
-print("V =", np.round(V, 4))
+pol_tra, V_tra, pasos = iteracion_politica(       #@f
+    P_tra, r_tra, gamma, pol_0)                   #@f
+
+for politica_k, V_k in pasos:
+    Q = tabla_Q(P_tra, r_tra, gamma, V_k)
+    print(politica_k, "V =", np.round(V_k, 2))
+    print("   desgaste leve: O", round(Q[1, OPERAR], 2),
+          "M", round(Q[1, MANT], 2))
 ```
+
+En la salida, 0 es operar y 1 es mantenimiento.
 :::
+??? **Minuto 78.** El valor de un transformador nuevo sube siempre, 71,94, 78,64 y 79,49, aunque la decisión con desgaste leve cambie y vuelva.
 
-=== Las tres políticas que recorre el transformador || paso=7,8 || ejemplo=●●● Transformador
-| Iteración | Política | $V(0)$ | Con desgaste leve | Con desgaste alto |
-|---|---|---|---|---|
-| 1 | (O, O, O, M) | 71,94 | operar 56,35; mantenimiento 60,75: cambia a M | cambia a M |
-| 2 | (O, M, M, M) | 78,64 | operar 67,11; mantenimiento 66,78: vuelve a O | sigue en M |
-| 3 | (O, O, M, M) | 79,49 | operar 68,10; mantenimiento 67,54: sigue en O | sigue en M |
-
-:::cols 54 46
+=== Cambio de la política con el costo del mantenimiento || paso=4,8 || ejemplo=●●● Transformador
+:::cols 50 50
 ```python chico
 def letras(politica):
     texto = ""
@@ -724,24 +810,6 @@ def letras(politica):
         texto += decisiones[a]
     return texto
 
-pol_tra, V_tra, pasos_tra = iteracion_politica(
-    P_tra, r_tra, gamma, pol_0)
-for politica_k, V_k in pasos_tra:
-    Q = tabla_Q(P_tra, r_tra, gamma, V_k)         #@f
-    print(letras(politica_k), "V =", np.round(V_k, 2),
-          "leve: O", round(Q[1, OPERAR], 2),
-          "M", round(Q[1, MANT], 2))
-```
-|||
-{f} La primera mejora compara con los valores bajos de operar hasta que falle, y por eso cambia las dos decisiones. Al evaluar de nuevo, el desgaste leve vale más y conviene seguir operando.
-
-{8} El óptimo gana 7,55 millones frente a operar hasta que falle. Es la política de la clase 11, obtenida con tres sistemas en lugar de 92 iteraciones.
-:::
-??? El valor sube siempre, 71,94, 78,64 y 79,49, aunque la decisión con desgaste leve cambie y vuelva. **Minuto 79.**
-
-=== Cambio de la política con el costo del mantenimiento || paso=4,8 || ejemplo=●●● Transformador
-:::cols 50 50
-```python
 anterior = ""
 costos = np.arange(0, 20.01, 0.01)
 valor_nuevo = []
@@ -755,7 +823,7 @@ for costo_m in costos:
         print("Desde", round(costo_m, 2), anterior)
 ```
 
-{8} Con un costo menor que 2,99 conviene el mantenimiento desde el desgaste leve. Entre 2,99 y 14,95 conviene solo con desgaste alto. Con un costo mayor se opera hasta que falle.
+{8} El mantenimiento conviene desde el desgaste leve si cuesta menos de 2,99, y solo con desgaste alto hasta 14,95. Si cuesta más, no conviene.
 |||
 ```python oculto alt="Valor de un transformador nuevo según el costo del mantenimiento, con los dos costos en los que cambia la política"
 import matplotlib.pyplot as plt
@@ -775,74 +843,39 @@ Con el costo actual de 4, la empresa puede aceptar un aumento hasta cerca de 15 
 :::
 
 === Cambio de la política con el factor de descuento || paso=6,8 || ejemplo=●●● Transformador
-```python oculto
-# iteracion_valor de la clase 11, para contar sus iteraciones
+:::cols 50 50
+La iteración de valor es otro método para el mismo problema. {a} Empieza con $V=0$. {b} Reemplaza cada $V(s)$ por el mayor $Q(s,a)$. {c} Repite hasta que el cambio sea muy pequeño. El umbral garantiza que la política pierda menos de $\varepsilon=0{,}01$ millones.
+
+```python chico
 def iteracion_valor(P, r, gamma, epsilon):
-    V = np.zeros(len(r))
+    V = np.zeros(len(r))                          #@a
     umbral = epsilon * (1 - gamma) / (2 * gamma)
-    cambio, n = np.inf, 0
-    while cambio >= umbral:
-        V_nuevo = np.nanmax(tabla_Q(P, r, gamma, V), axis=1)
-        cambio = np.max(np.abs(V_nuevo - V))
-        V, n = V_nuevo, n + 1
+    cambio = np.inf
+    n = 0
+    while cambio >= umbral:                       #@c
+        Q = tabla_Q(P, r, gamma, V)               #@b
+        V_nuevo = np.nanmax(Q, axis=1)            #@b
+        cambio = np.max(np.abs(V_nuevo - V))      #@c
+        V = V_nuevo
+        n += 1
     return n
 ```
 
-:::cols 54 46
-```python
+Aquí la función devuelve solo el número de iteraciones, que es lo que se va a comparar.
+|||
+```python chico
 for g in [0.5, 0.7, 0.8, 0.9, 0.95, 0.99]:
     pol, V, pasos = iteracion_politica(           #@8
         P_tra, r_tra, g, pol_0)                   #@6
-    n_valor = iteracion_valor(P_tra, r_tra, g, 0.01)
+    n = iteracion_valor(P_tra, r_tra, g, 0.01)
     print("gamma", str(g).ljust(4), letras(pol),
-          "| sistemas:", len(pasos),
-          "| iteraciones de valor:", n_valor)
-```
-|||
-{6} El costo del mantenimiento vuelve a ser 4.
-
-{8} Con $\gamma=0{,}95$ o más, el mantenimiento conviene desde el desgaste leve. Se renuncia a la utilidad de un mes para reducir las fallas de los meses siguientes, que ahora pesan más.
-
-La iteración de política resuelve 2 o 3 sistemas en todos los casos. La iteración de valor pasa de 12 a 1188 iteraciones, porque su error baja más despacio cuando $\gamma$ se acerca a 1.
-
-`iteracion_valor` es la función de la clase 11, que aquí devuelve solo el número de iteraciones.
-:::
-??? Cada sistema cuesta más que una iteración de valor. Con miles de estados, resolverlo puede ser lo más lento. **Minuto 84.**
-
-=== Mapa de políticas según el costo y el descuento || paso=4,6,8 || ejemplo=●●● Transformador
-:::cols 48 52
-Se resuelve el problema con cada combinación de costo y factor de descuento. Los dos ciclos anteriores quedan uno dentro del otro.
-
-```python chico
-lista_gamma = np.arange(0.50, 0.995, 0.01)
-lista_costo = np.arange(0, 20.05, 0.1)
-mapa = np.zeros((len(lista_gamma), len(lista_costo)))
-
-for i in range(len(lista_gamma)):                 #@6
-    for j in range(len(lista_costo)):             #@4
-        P_m, r_m = modelo_transformador(          #@4
-            lista_costo[j])                       #@4
-        pol, V, pasos = iteracion_politica(       #@8
-            P_m, r_m, lista_gamma[i], pol_0)      #@8
-        mapa[i, j] = pol[1] + pol[2]
+          "| sistemas", len(pasos),
+          "| iteraciones de valor", n)
 ```
 
-`mapa` guarda en cuántos estados con desgaste se hace mantenimiento, 0, 1 o 2.
+{6} {8} Con $\gamma=0{,}95$ o más, el mantenimiento conviene desde el desgaste leve. Se renuncia a la utilidad de un mes para reducir las fallas de los meses siguientes, que ahora pesan más.
 
-{4} Hacia la derecha el mantenimiento cuesta más y se espera a un desgaste mayor. {6} Hacia arriba el futuro pesa más y se acepta pagar más por evitar una falla.
-|||
-```python oculto alt="Mapa con el costo del mantenimiento en el eje horizontal y el factor de descuento en el vertical, dividido en tres regiones según la política óptima"
-from matplotlib.colors import ListedColormap
-fig, eje = plt.subplots(figsize=(6.4, 5.0))
-eje.pcolormesh(lista_costo, lista_gamma, mapa, cmap=ListedColormap(["#ead3d9", "#dde3ee", "#d5e6d9"]), shading="nearest", rasterized=True)
-eje.text(15.0, 0.65, "operar hasta\nque falle", ha="center", color=VINO); eje.text(5.4, 0.72, "mantenimiento solo\ncon desgaste alto", ha="center", color=AZUL)
-eje.text(0.3, 0.955, "desde el leve", color=VERDE, va="center")
-eje.plot([4], [0.9], "o", color=AZUL); eje.text(4.5, 0.9, "caso del enunciado", color=AZUL, va="center")
-eje.set_xlim(0, 20); eje.set_ylim(0.5, 0.99); eje.grid(False); eje.set_yticks([0.5, 0.6, 0.7, 0.8, 0.9, 0.99]); eje.set_yticklabels(["0,5", "0,6", "0,7", "0,8", "0,9", "0,99"])
-eje.set_xticks([0, 5, 10, 15, 20]); eje.set_xlabel("Costo del mantenimiento (millones)"); eje.set_ylabel("Factor de descuento"); eje.set_title("Política óptima", loc="left", fontsize=12)
-```
-
-{8} El caso del enunciado queda cerca de la frontera con «desde el leve». Si la empresa no está segura de $\gamma$, debe revisar la decisión con desgaste leve.
+La iteración de política siempre resuelve 2 o 3 sistemas. La de valor pasa de 12 a 1188 iteraciones, porque su error baja más despacio con $\gamma$ cercano a 1.
 :::
 
 === Las tres reglas de pedido de la ferretería || paso=8 || ejemplo=Ferretería
@@ -853,11 +886,11 @@ eje.set_xticks([0, 5, 10, 15, 20]); eje.set_xlabel("Costo del mantenimiento (mil
 | $(2,1,0,0)$ | 21,10 | 2,000 | 0 % |
 | $(1,0,0,0)$ | **18,30** | **1,800** | 20 % |
 
-{8} La regla de la primera clase no es óptima. Pedir una sola unidad con la bodega vacía cuesta 27 % menos en valor descontado y 23 % menos por día.
+{8} La regla actual no es óptima. Pedir una sola unidad con la bodega vacía cuesta 27 % menos en valor descontado y 23 % menos por día.
 
-Con la regla óptima se pierde una venta cuando llegan dos clientes, el 20 % de los días. Sale más barato que guardar siempre una unidad más, porque el modelo no incluye el precio de venta.
+Con la regla óptima se pierde una venta el 20 % de los días, cuando llegan dos clientes. Sale más barato que guardar una unidad más, porque el modelo no incluye el precio de venta.
 
-Compare estos pedidos con los que escribió al comienzo de la clase.
+El costo por día es el de un día lejano, cuando $\pi(t)$ ya no cambia. Compare estos pedidos con los que escribió al comienzo.
 |||
 ```python
 for regla in [[3, 0, 0, 0], [2, 1, 0, 0], [1, 0, 0, 0]]:

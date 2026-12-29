@@ -5,7 +5,7 @@ pasos: Épocas | Estados | Decisiones | Retornos | Transiciones | Descuento | Al
 === Clase 21. Sesgo de maximización y Double Q-learning || tipo=portada
 Modelos de decisión en el tiempo · Semana 11, primera clase
 
-Al terminar, usted mide cuánto exagera el máximo de varias estimaciones, reconoce ese máximo dentro de Q-learning y lo corrige en Python con dos tablas.
+Al terminar, usted mide cuánto exagera el máximo de varias estimaciones, explica cómo aprende Q-learning, reconoce ese máximo en su actualización y lo corrige en Python con dos tablas.
 
 === El problema: escoger un local con una semana piloto || ejemplo=Ubicaciones
 :::cols 54 46
@@ -31,7 +31,7 @@ El código repite el piloto muchas veces. En cada repetición, la cadena escoge 
 
 En promedio se prometen 12,5 millones por semana y el local gana 9,5.
 
-La decepción es de 3 millones, aunque la ganancia de cada semana piloto es correcta en promedio. En esta clase se explica de dónde sale y cómo se corrige, primero en este problema y después en Q-learning.
+La decepción es de 3 millones, aunque la ganancia de cada semana piloto es correcta en promedio. En esta clase se explica de dónde sale y cómo se corrige, primero en este problema y después en Q-learning, un algoritmo que aprende a decidir con los datos que observa.
 |||
 ```python chico
 import numpy as np
@@ -89,34 +89,9 @@ Se escoge el proveedor con la mayor estimación y se usa $\max\{X_1,X_2\}$ como 
 === Los cuatro casos del máximo || paso=7 || ejemplo=●○○ Proveedores
 ![Los cuatro pares de estimaciones igual de probables: el máximo vale 8 en un caso y 12 en los otros tres](../../../diagramas/c11_sesgo.svg)
 
-El máximo vale 8 solo cuando las dos estimaciones salen bajas. Basta que una salga alta para que gane y se reporten 12. El promedio de los cuatro casos es 11, una unidad por encima del valor verdadero.
+El máximo vale 8 solo cuando las dos estimaciones salen bajas. Basta que una salga alta para que gane y se reporten 12. Cada caso tiene probabilidad $0{,}5\cdot 0{,}5=0{,}25$, y el promedio de los cuatro es 11, una unidad por encima del valor verdadero.
 
 Este exceso se llama **sesgo de maximización**. En general, si cada $X_i$ es insesgada, $\mathbb E[\max_i X_i]\ \ge\ \max_i \mu_i$.
-
-=== Los cuatro casos en Python || paso=7 || ejemplo=●○○ Proveedores
-:::cols 42 58
-{a} Dos ciclos recorren los cuatro pares $(x_1,x_2)$.
-
-{b} Se guarda el mayor de los dos.
-
-{c} Cada caso pesa $0{,}5\cdot 0{,}5=0{,}25$:
-$$0{,}25\cdot(8+12+12+12)=11$$
-
-El mismo ciclo sirve para cualquier lista de valores posibles. Con más valores o más proveedores hay más casos, y el código los recorre sin cambiar de forma.
-|||
-```python
-esperado = 0.0
-for x1 in posibles:                    #@a
-    for x2 in posibles:                #@a
-        mayor = max(x1, x2)            #@b
-        esperado += 0.25 * mayor       #@c
-        print("Estimaciones", x1, "y", x2,
-              "-> máximo", mayor)
-
-print("Promedio del máximo:", esperado)
-print("Sesgo:", esperado - valor_verdadero)
-```
-:::
 
 === El estimador doble: unos datos escogen y otros califican || paso=7 || ejemplo=●○○ Proveedores
 ![Las estimaciones A escogen la opción 2 y las estimaciones B le ponen el valor 8](../../../diagramas/c11_doble.svg)
@@ -125,9 +100,9 @@ La estimación que gana suele ser la que tuvo un error a favor. Si se usa la mis
 
 El **estimador doble** pide dos estimaciones independientes de cada proveedor. Con las A se escoge y con las B se reporta el valor. Para el proveedor escogido, B da 8 o 12 con igual probabilidad, y en promedio $0{,}5\cdot 8+0{,}5\cdot 12=10$.
 
-=== El estimador doble en Python || paso=7 || ejemplo=●○○ Proveedores
+=== Los dos estimadores en Python || paso=7 || ejemplo=●○○ Proveedores
 :::cols 42 58
-Hay cuatro pares para A y cuatro para B, 16 casos con probabilidad $1/16$.
+Hay cuatro pares de estimaciones A y cuatro de estimaciones B. Son 16 casos con probabilidad $1/16$.
 
 {a} Con las estimaciones A se escoge la posición de la mayor.
 
@@ -135,7 +110,7 @@ Hay cuatro pares para A y cuatro para B, 16 casos con probabilidad $1/16$.
 
 {c} El doble lo lee en las estimaciones B.
 
-El simple promedia 11 y el doble, 10. La única línea distinta es la que lee el valor, `B[i]` en lugar de `A[i]`.
+El simple promedia 11, como en la cuenta a mano, y el doble, 10. La única diferencia es la lista donde se lee el valor, `B[i]` en lugar de `A[i]`.
 |||
 ```python
 simple = 0.0
@@ -155,13 +130,100 @@ print("Doble:  escoge A, califica B ->", doble)
 ```
 :::
 
-=== El mismo máximo dentro de Q-learning || paso=7 || ejemplo=●○○ Bicicleta
-:::cols 46 54
-Q-learning corrige $\hat Q(s,a)$ con el objetivo
-$$r+\gamma\,\max_{a'}\hat Q(s',a')$$
-y los valores $\hat Q(s',a')$ son estimaciones con error.
+=== Una bicicleta que se usa o se repara || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
+:::cols 50 50
+Una tienda alquila una bicicleta y quiere saber qué hacer cuando amanece mala. Las cifras están en miles de pesos.
 
-La bicicleta buena dejó 22 y amaneció mala, con $\gamma=0{,}5$. Suponga que en M las dos decisiones valen 10 y que cada estimación da 8 o 12.
+{1} Decide al empezar cada semana, sin fecha final.
+
+{2} Mira si está buena o mala, $\mathcal S=\{B,M\}$.
+
+{3} La buena solo se usa. La mala se usa o se repara.
+
+{4} Usarla deja 22 si está buena y 1 si está mala. Repararla cuesta 8 y toma la semana.
+
+{5} La buena que se usa amanece mala con probabilidad 0,5. La mala que se usa sigue mala. La reparada amanece buena.
+$$P^{\text{usar}}=\ \begin{array}{c|cc} & B & M\\ \hline B&0{,}5&0{,}5\\ M&0&1\end{array}\qquad P^{\text{reparar}}=\ \begin{array}{c|cc} & B & M\\ \hline M&1&0\end{array}$$
+
+{6} Lo que se gana una semana después pesa la mitad, $\gamma=0{,}5$.
+|||
+```python
+B, M = 0, 1                          #@2
+USAR, REPARAR = 0, 1                 #@3
+pares = [(B, USAR), (M, USAR),       #@3
+         (M, REPARAR)]               #@3
+
+r_bici = np.array([[22.0, np.nan],   #@4
+                   [1.0, -8.0]])     #@4
+
+P_bici = np.zeros((2, 2, 2))
+P_bici[B, USAR] = [0.5, 0.5]         #@5
+P_bici[M, USAR] = [0.0, 1.0]         #@5
+P_bici[M, REPARAR] = [1.0, 0.0]      #@5
+
+gamma = 0.5                          #@6
+
+for s, a in pares:
+    print("Estado", s, "decisión", a, "-> retorno",
+          r_bici[s, a], "| mañana", P_bici[s, a])
+```
+:::
+??? **Minuto 20.** `P_bici[s, a]` es la fila de probabilidades del estado siguiente. La casilla (B, reparar) no es factible y no se usa.
+
+=== Lo que vale cada decisión de la bicicleta || paso=7 || ejemplo=●○○ Bicicleta
+:::cols 48 52
+$Q^*(s,a)$ es lo que se gana en promedio si hoy se toma $a$ en $s$ y después se decide siempre lo mejor. Es el retorno de hoy más el valor descontado de mañana:
+$$Q^*(s,a)=r(s,a)+\gamma\sum_{s'}P(s'\mid s,a)\max_{a'}Q^*(s',a')$$
+
+{a} Se empieza en cero y {b} se repite la cuenta hasta que la tabla no cambia. Con la tabla final se comprueba:
+$$22+0{,}5\,(0{,}5\cdot 32+0{,}5\cdot 8)=32$$
+$$1+0{,}5\cdot 8=5\qquad\quad {-8}+0{,}5\cdot 32=8$$
+
+En M conviene reparar, 8 contra 5. Para hacer esta cuenta hay que conocer $r$ y $P$.
+|||
+```python chico
+Q_bici = np.zeros((2, 2))                    #@a
+for k in range(1, 41):
+    # valor de la mejor decisión en B y en M
+    V = np.array([Q_bici[B, USAR],
+                  Q_bici[M].max()])
+    for s, a in pares:
+        futuro = P_bici[s, a] @ V            #@b
+        Q_bici[s, a] = r_bici[s, a] + gamma * futuro  #@b
+    if k in [1, 2, 3, 40]:
+        print("Repetición", k,
+              "| B usar", round(Q_bici[B, USAR], 3),
+              "| M usar", round(Q_bici[M, USAR], 3),
+              "| M reparar", round(Q_bici[M, REPARAR], 3))
+```
+:::
+??? `P_bici[s, a] @ V` multiplica cada probabilidad por el valor de su estado y suma. Pida la cuenta de la segunda repetición en B: $22+0{,}5\,(0{,}5\cdot 22+0{,}5\cdot 1)=27{,}75$.
+
+=== Q-learning: corregir la tabla con una transición || paso=7 || ejemplo=●○○ Bicicleta
+![La bicicleta buena se usa, deja 22 y amanece mala; el objetivo usa el mayor valor de la fila de M, que es 6](../../../diagramas/c10_qlearning.svg)
+
+**Q-learning** no usa $r$ ni $P$. Corrige una tabla $\hat Q$ con cada transición que observa: estado, decisión, retorno y estado siguiente. Suponga que va en 20 para usar la buena, 4 para usar la mala y 6 para repararla.
+
+:::cols 47 53
+{a} El objetivo es el retorno observado más el mayor valor de mañana, $r+\gamma\max_{a'}\hat Q(s',a')$.
+
+{b} La casilla avanza hacia el objetivo una fracción $\alpha$, aquí 0,5: $20+0{,}5\,(25-20)=22{,}5$.
+|||
+```python chico
+Q = np.array([[20.0, 0.0], [4.0, 6.0]])
+s, a, r, s2 = B, USAR, 22.0, M        # lo observado
+objetivo = r + gamma * Q[s2].max()              #@a
+Q[s, a] += 0.5 * (objetivo - Q[s, a])           #@b
+print("Objetivo", objetivo, "-> Q(B, usar) =", Q[s, a])
+```
+:::
+??? **Minuto 28.** El objetivo es una muestra de la ecuación de $Q^*$. El retorno y el estado siguiente observados reemplazan a $r(s,a)$ y a la suma con $P$. Con muchas transiciones, las muestras se promedian.
+
+=== El máximo de Q-learning también exagera || paso=7 || ejemplo=●○○ Bicicleta
+:::cols 46 54
+En el objetivo $r+\gamma\max_{a'}\hat Q(s',a')$ se toma el mayor de varios valores estimados con error. Es la misma operación que se hizo con los proveedores.
+
+Para usar esa cuenta, suponga que en M las dos decisiones valieran 10 y que cada estimación diera 8 o 12.
 
 {a} Con los valores verdaderos, el objetivo es $22+0{,}5\cdot 10=27$.
 
@@ -170,7 +232,6 @@ La bicicleta buena dejó 22 y amaneció mala, con $\gamma=0{,}5$. Suponga que en
 {c} Con el estimador doble vuelve a ser 27.
 |||
 ```python
-gamma = 0.5
 r = 22
 
 con_verdad = r + gamma * valor_verdadero     #@a
@@ -182,9 +243,9 @@ print("Objetivo promedio con el máximo:", con_maximo)
 print("Objetivo promedio con el doble: ", con_doble)
 ```
 
-El exceso de 0,5 queda en $\hat Q(B,\text{usar})$. Cuando otro estado use esa casilla en su propio máximo, lo recibirá también. En un problema de varias etapas, el sesgo pasa de cada estado al anterior.
+El exceso de 0,5 queda en $\hat Q(B,\text{usar})$. Cuando otro estado use esa casilla en su propio máximo, lo recibirá también. En un problema de varias etapas, el sesgo pasa de cada estado al que lo precede.
 :::
-??? **Minuto 24.** El supuesto de que las dos decisiones valen 10 es solo para usar la cuenta de los proveedores. En la bicicleta de la clase 19 valen 5 y 8.
+??? En la bicicleta los valores verdaderos son 5 y 8. El supuesto de que las dos decisiones valen 10 es solo para reutilizar la cuenta de los proveedores.
 
 === Tres ubicaciones con valores distintos || paso=1,3,4 || ejemplo=●●○ Ubicaciones
 :::cols 46 54
@@ -229,68 +290,42 @@ print("Mejor ubicación:", ubicaciones[np.argmax(medias)])
 $$\mathbb E\bigl[\max_i X_i\bigr]=\frac{4\cdot 14+2\cdot 13+12+6}{8}=12{,}5\qquad\quad \mathbb E[\mu_{a^*}]=\frac{5\cdot 10+2\cdot 9+1\cdot 8}{8}=9{,}5$$
 
 El pronóstico promedia 12,5 y la ganancia de la escogida, 9,5. En siete de los ocho casos el pronóstico supera lo que gana la ubicación escogida. La mejor ubicación se escoge en 5 de 8 casos.
-??? **Minuto 32.** Muestre la tabla con las tres últimas columnas tapadas y pida la fila (−, +, +).
+??? **Minuto 38.** Muestre la tabla con las tres últimas columnas tapadas y pida la fila (−, +, +).
 
-=== Los ocho casos en Python || paso=7 || ejemplo=●●○ Ubicaciones
-:::cols 40 60
-{a} Un ciclo por ubicación recorre los signos. Son $2^3=8$ casos.
+=== Los ocho casos en Python y una segunda semana || paso=7 || ejemplo=●●○ Ubicaciones
+:::cols 42 58
+{a} Un ciclo por ubicación recorre los signos.
 
-{b} Se arma la semana piloto y se escoge la mayor ganancia.
+{b} Se arma la semana piloto y se escoge la mayor.
 
-{c} Se acumulan el pronóstico, la ganancia esperada de la escogida y si se acertó. Cada caso pesa $1/8$.
+{c} Se acumulan el pronóstico y la ganancia esperada de la escogida, con peso $1/8$ por caso.
 
-La cadena promete 3 millones de más. Además pierde $10-9{,}5=0{,}5$ millones por semana porque a veces escoge B o C.
+{d} Para el estimador doble se hace una **segunda semana** en cada ubicación. La primera escoge y la segunda pronostica. En la escogida, la segunda semana da $\mu_i+4$ o $\mu_i-4$, que promedian $\mu_i$.
+
+El pronóstico simple promete 3 millones de más. El doble promete 9,5, lo mismo que gana el local. Queda por debajo de 10 porque a veces se escoge B o C.
 |||
 ```python
-pronostico = 0.0
+simple = 0.0
 ganancia = 0.0
-acierto = 0.0
+doble = 0.0
 for xA in [1, -1]:                             #@a
     for xB in [1, -1]:                         #@a
         for xC in [1, -1]:                     #@a
             signos = np.array([xA, xB, xC])
             semana = medias + 4 * signos       #@b
             i = np.argmax(semana)              #@b
-            pronostico += semana[i] / 8        #@c
+            simple += semana[i] / 8            #@c
             ganancia += medias[i] / 8          #@c
-            if i == 0:
-                acierto += 1 / 8               #@c
+            segunda = 0.5 * (medias[i] + 4) \   #@d
+                    + 0.5 * (medias[i] - 4)    #@d
+            doble += segunda / 8               #@d
 
-print("Pronóstico esperado:", pronostico)
+print("Pronóstico simple:", simple)
+print("Pronóstico doble: ", doble)
 print("Ganancia esperada:", ganancia)
-print("Probabilidad de escoger A:", acierto)
 ```
 :::
-
-=== Una segunda semana para hacer el pronóstico || paso=7 || ejemplo=●●○ Ubicaciones
-:::cols 44 56
-Se alarga el piloto una semana. La primera sirve para escoger y la segunda, para pronosticar.
-
-La segunda semana no depende de la primera, así que en la ubicación $i$ promedia $\mu_i$:
-$$\tfrac58\cdot 10+\tfrac28\cdot 9+\tfrac18\cdot 8=9{,}5$$
-
-{a} La primera semana escoge.
-
-{b} La segunda califica a la escogida.
-
-El pronóstico coincide en promedio con lo que gana el local. Queda por debajo de 10, el valor de la mejor ubicación, porque la primera semana a veces escoge B o C.
-|||
-```python
-np.random.seed(2026)
-pilotos = 50000
-suma_simple = 0.0
-suma_doble = 0.0
-for k in range(pilotos):
-    semana1 = medias + 4 * np.random.choice([-1, 1], 3)
-    semana2 = medias + 4 * np.random.choice([-1, 1], 3)
-    i = np.argmax(semana1)                   #@a
-    suma_simple += semana1[i]
-    suma_doble += semana2[i]                 #@b
-
-print("Simple:", round(suma_simple / pilotos, 2))
-print("Doble: ", round(suma_doble / pilotos, 2))
-```
-:::
+??? **Minuto 43.** Pregunta: ¿por qué la segunda semana no hereda el error de la primera? Porque es independiente, y la ubicación ya estaba escogida cuando se midió.
 
 === Una función para cualquier número de ubicaciones || paso=7 || ejemplo=●●○ Ubicaciones
 :::cols 38 62
@@ -352,7 +387,7 @@ eje.set_xticks([1, 5, 10, 15, 20]); eje.set_xlim(0, 24.5); eje.set_ylim(-0.6, 5.
 eje.set_xlabel("Número de ubicaciones, todas con valor 10"); eje.set_ylabel("Pronóstico promedio menos 10")
 ```
 |||
-Todas las ubicaciones valen 10, de modo que cualquier exceso es sesgo.
+La función `piloto` se corre 3000 veces por punto. Todas las ubicaciones valen 10, de modo que cualquier exceso es sesgo.
 
 Con una sola ubicación no se escoge nada y el sesgo es cero. Con dos semanas piloto, el pronóstico simple exagera cerca de 1,6 millones con dos ubicaciones y más de 5 con veinte.
 
@@ -360,7 +395,7 @@ Con ocho semanas, los promedios tienen la mitad del error y el sesgo baja a la m
 
 El estimador doble queda cerca de cero en todos los casos.
 :::
-??? **Minuto 44.** Pregunta: ¿conviene probar en más lugares? Sí ayuda a encontrar uno bueno, pero el pronóstico de la ganadora se vuelve menos confiable.
+??? **Minuto 50.** Pregunta: ¿conviene probar en más lugares? Sí ayuda a encontrar uno bueno, pero el pronóstico de la ganadora se vuelve menos confiable.
 
 === Diez ubicaciones con valores distintos || paso=8 || ejemplo=●●○ Ubicaciones
 :::cols 50 50
@@ -417,7 +452,7 @@ La decepción baja de 3 a 1,5 millones. La decisión es la misma en los ocho cas
 
 </details>
 :::
-??? **Minuto 50.** Cinco minutos en parejas. Error frecuente: olvidar que con (−, −, −) también se escoge una ubicación.
+??? **Minuto 55.** Cinco minutos en parejas. Error frecuente: olvidar que con (−, −, −) también se escoge una ubicación.
 
 === Una ruta de reparto con calles de duración variable || ejemplo=●●● Ruta
 ```python oculto alt="Red de reparto: del depósito al cliente por la autopista en 30 minutos o por la ciudad con cuatro calles en cada cruce"
@@ -446,7 +481,7 @@ Una calle toma 3 o 19 minutos con igual probabilidad, de forma independiente en 
 Calcule cuánto demora en promedio cada ruta y escoja una. ¿Hacia cuál cree que se equivocaría quien solo tiene el registro?
 
 La dificultad nueva es que hay varias etapas y el máximo de cada cruce entra en el objetivo del anterior.
-??? **Minuto 56.** Por la ciudad son $8{,}5+11+11=30{,}5$ minutos, medio minuto más que por la autopista. Pida la cuenta antes de avanzar.
+??? **Minuto 62.** Por la ciudad son $8{,}5+11+11=30{,}5$ minutos, medio minuto más que por la autopista. Pida la cuenta antes de avanzar.
 
 === Épocas, estados y decisiones de la ruta || paso=1,2,3 || ejemplo=●●● Ruta
 :::cols 46 54
@@ -469,15 +504,15 @@ estados = ["D", "C1", "C2", "cliente"]   #@2
 AUTOPISTA, CIUDAD = 0, 1               #@3
 CALLES = 4                             #@3
 
-def decidir_al_azar(estado, calles):
+def decidir_al_azar(estado):
     if estado == D:
         return np.random.randint(2)        #@3
-    return np.random.randint(calles)       #@3
+    return np.random.randint(CALLES)       #@3
 
 np.random.seed(1)
 for estado in [D, C1, C2]:                 #@1
     print("En", estados[estado], "se toma la decisión",
-          decidir_al_azar(estado, CALLES))
+          decidir_al_azar(estado))
 ```
 :::
 
@@ -520,7 +555,7 @@ for viaje in range(3):
 
 === La mejor ruta cuando se conocen los tiempos || paso=7,8 || ejemplo=●●● Ruta
 :::cols 48 52
-{7} Se calcula del cliente hacia el depósito, con $Q^*(\text{cliente},\cdot)=0$:
+{7} $Q^*(s,a)$ es menos los minutos que faltan si se toma $a$ en $s$ y después se escoge siempre lo mejor. Se calcula del cliente hacia el depósito, donde ya no falta nada:
 
 $$Q^*(\text{C2},\text{calle } i)=-11+0=-11$$
 $$Q^*(\text{C1},\text{calle } i)=-11-11=-22$$
@@ -548,26 +583,58 @@ if Q_autopista > Q_ciudad:             #@8
 ```
 :::
 
-=== Una entrega procesada con Q-learning || paso=7 || ejemplo=●●● Ruta
-:::cols 47 53
-Después de 1000 entregas, con $\alpha=0{,}1$, la tabla es
+=== El registro de entregas y la función de Q-learning || paso=7 || ejemplo=●●● Ruta
+:::cols 40 60
+{a} El registro se simula. Desde D se decide al azar y se guarda cada transición hasta llegar al cliente.
 
+{b} Q-learning recorre las transiciones.
+
+{c} El objetivo usa el máximo de la fila del estado siguiente. La fila del cliente se queda en cero. Como supone que después se escoge lo mejor, sirve un registro de decisiones al azar.
+
+{d} La casilla avanza una fracción $\alpha=0{,}1$.
+
+Después de 1000 entregas la ciudad vale −28 en la tabla, y en realidad vale −30,5. Los cuatro valores de C2 promedian −11,1, pero su máximo es −8,3.
+|||
+```python chico
+def entrega_registrada():
+    transiciones = []
+    s = D
+    while s != CLIENTE:                       #@a
+        a = decidir_al_azar(s)                #@a
+        r, s2 = paso_ruta(s, a)               #@a
+        transiciones.append((s, a, r, s2))    #@a
+        s = s2
+    return transiciones
+
+def q_learning(entregas, alfa, semilla):
+    np.random.seed(semilla)
+    Q = np.zeros((4, CALLES))
+    for e in range(entregas):
+        for s, a, r, s2 in entrega_registrada():   #@b
+            objetivo = r + Q[s2].max()             #@c
+            Q[s, a] += alfa * (objetivo - Q[s, a])  #@d
+    return Q
+
+Q = q_learning(1000, 0.1, 1).round(1)
+print(Q[:3])
+```
+:::
+??? **Minuto 68.** En D solo existen las dos primeras columnas, autopista y ciudad. Las otras dos se quedan en cero y nunca se leen, porque ninguna transición llega a D.
+
+=== Una entrega más, a mano y en el código || paso=7 || ejemplo=●●● Ruta
+:::cols 47 53
 | $\hat Q$ | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
 | D | −30 | −28 | – | – |
 | C1 | −20,5 | −24,7 | **−19,9** | −22,3 |
 | C2 | **−8,3** | −12,8 | −12,1 | −11,3 |
 
-La ciudad vale −28 en la tabla y −30,5 en realidad. Los cuatro valores de C2 promedian −11,1, pero su máximo es −8,3.
-
-La entrega siguiente va por la ciudad, toma la calle 3 (19 minutos) y luego la calle 1 (3 minutos). El primer tramo usa el máximo de C1:
+La entrega siguiente va por la ciudad, toma la calle 3 (19 minutos) y luego la calle 1 (3 minutos).
 $$-28+0{,}1\,\bigl(-8{,}5-19{,}9-(-28)\bigr)=-28{,}04$$
+$$-19{,}9+0{,}1\,\bigl(-19-8{,}3-(-19{,}9)\bigr)=-20{,}64$$
+$$-8{,}3+0{,}1\,\bigl(-3+0-(-8{,}3)\bigr)=-7{,}77$$
 |||
 ```python chico
-Q = np.array([[-30.0, -28.0, 0.0, 0.0],
-              [-20.5, -24.7, -19.9, -22.3],
-              [-8.3, -12.8, -12.1, -11.3],
-              [0.0, 0.0, 0.0, 0.0]])       # cliente
 alfa = 0.1
 entrega = [(D, CIUDAD, -8.5, C1),
            (C1, 2, -19.0, C2),
@@ -580,17 +647,17 @@ for s, a, r, s2 in entrega:
           "-> Q =", round(Q[s, a], 2))
 ```
 
-Los valores de C1 usan máximos inflados de C2, y el de la ciudad usa el máximo inflado de C1. Con esta tabla se escogería la ciudad.
+Los valores de C1 usan máximos inflados de C2, y el de la ciudad usa el máximo inflado de C1. Con esta tabla se escogería la ciudad, −28,04 contra −30.
 :::
-??? **Minuto 66.** `alfa * (objetivo - Q)` es la misma actualización de la clase 19. Pida la cuenta del segundo tramo: $-19{,}9+0{,}1(-19-8{,}3+19{,}9)=-20{,}64$.
+??? Pida la segunda cuenta antes de mostrarla. La calle 3 es la columna 2 en Python.
 
 === Double Q-learning: una tabla escoge y la otra califica || paso=7 || ejemplo=●●● Ruta
 ![La tabla A escoge reparar en M y la tabla B dice que reparar vale 3](../../../diagramas/c11_doble_q.svg)
 
-El dibujo usa la transición de la bicicleta de la clase 19, con $\alpha=\gamma=0{,}5$. Q-learning tomaría el 6 de su propia tabla.
+**Double Q-learning** lleva el estimador doble a la tabla. El dibujo repite la transición de la bicicleta, que se usa buena, deja 22 y amanece mala, con $\alpha=\gamma=0{,}5$ y $Q_A(B,\text{usar})=20$.
 
 :::cols 50 50
-{a} Se tienen dos tablas, $Q_A$ y $Q_B$.
+{a} Se llevan dos tablas de la misma forma, $Q_A$ y $Q_B$.
 
 {b} En cada transición se sortea cuál se actualiza.
 
@@ -602,9 +669,47 @@ El dibujo usa la transición de la bicicleta de la clase 19, con $\alpha=\gamma=
 $$Q_A(s,a)\leftarrow Q_A(s,a)+\alpha\,[\,\text{objetivo}-Q_A(s,a)\,]$$
 :::
 
+=== La función de Double Q-learning || paso=7 || ejemplo=●●● Ruta
+:::cols 38 62
+{a} Dos tablas en cero.
+
+{b} El sorteo decide cuál escoge y cuál califica. `escoge` y `califica` son otros nombres para las mismas dos tablas.
+
+{c} La primera escoge la calle siguiente.
+
+{d} La segunda le pone el valor.
+
+{e} Se corrige solo la primera.
+
+Después de 1000 entregas, el promedio de las dos tablas para la ciudad es $(-32{,}2-28{,}8)/2=-30{,}5$ y se escoge la autopista.
+|||
+```python chico
+def doble_q_learning(entregas, alfa, semilla):
+    np.random.seed(semilla)
+    QA = np.zeros((4, CALLES))                    #@a
+    QB = np.zeros((4, CALLES))                    #@a
+    for e in range(entregas):
+        for s, a, r, s2 in entrega_registrada():
+            if np.random.random() < 0.5:          #@b
+                escoge, califica = QA, QB         #@b
+            else:                                 #@b
+                escoge, califica = QB, QA         #@b
+            mejor = np.argmax(escoge[s2])         #@c
+            objetivo = r + califica[s2, mejor]    #@d
+            escoge[s, a] += alfa * (objetivo - escoge[s, a])  #@e
+    return QA, QB
+
+QA, QB = doble_q_learning(1000, 0.1, 1)
+QA, QB = QA.round(1), QB.round(1)
+print("Ciudad en QA:", QA[D, CIUDAD])
+print("Ciudad en QB:", QB[D, CIUDAD])
+```
+:::
+??? **Minuto 76.** Pida que señalen lo que cambia frente a `q_learning`: el sorteo y la línea del objetivo.
+
 === La misma entrega con dos tablas: primer tramo || paso=7 || ejemplo=●●● Ruta
 :::cols 48 52
-Las filas de C1 son
+{a} Las filas de C1 son
 
 | C1 | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
@@ -620,18 +725,12 @@ Las filas de C1 son
 {e} $Q_B(\text{D},\text{ciudad})$ pasa de −28,8 a
 $$-28{,}8+0{,}1\,\bigl(-31{,}6-(-28{,}8)\bigr)=-29{,}08$$
 |||
-```python chico
-QA = np.array([[-30.0, -32.2, 0.0, 0.0],      #@a
-               [-21.0, -21.8, -17.1, -23.1],  #@a
-               [-8.4, -10.0, -14.2, -8.6],    #@a
-               [0.0, 0.0, 0.0, 0.0]])         #@a
-QB = np.array([[-30.0, -28.8, 0.0, 0.0],      #@a
-               [-20.8, -23.7, -23.3, -20.5],  #@a
-               [-8.3, -10.6, -8.4, -11.7],    #@a
-               [0.0, 0.0, 0.0, 0.0]])         #@a
+```python
+print("QA en C1:", QA[C1])                    #@a
+print("QB en C1:", QB[C1])                    #@a
 
 s, a, r, s2 = entrega[0]
-u = 0.62                    # u >= 0.5: se actualiza QB  #@b
+u = 0.62      # u >= 0.5: se actualiza QB  #@b
 mejor = np.argmax(QB[s2])                     #@c
 objetivo = r + QA[s2, mejor]                  #@d
 QB[s, a] += alfa * (objetivo - QB[s, a])      #@e
@@ -654,6 +753,8 @@ $$-8{,}3+0{,}1\,\bigl(-3+0+8{,}3\bigr)=-7{,}77$$
 En D, la ciudad vale $(-32{,}2-29{,}08)/2=-30{,}64$ en el promedio de las dos tablas, peor que la autopista.
 |||
 ```python chico
+print("QA en C2:", QA[C2])
+print("QB en C2:", QB[C2])
 sorteos = [0.27, 0.81]
 for k in range(2):
     s, a, r, s2 = entrega[k + 1]
@@ -671,88 +772,7 @@ for k in range(2):
 promedio = (QA + QB) / 2
 print("D en el promedio:", promedio[D, :2].round(2))
 ```
-
-`escoge` y `califica` son otros nombres para las dos tablas. Al cambiar `escoge[s, a]` cambia la tabla sorteada, y así no hay que escribir la actualización dos veces.
 :::
-
-=== El registro de entregas y la función de Q-learning || paso=7 || ejemplo=●●● Ruta
-:::cols 38 62
-{a} `entrega_registrada` repite el paso del simulador hasta llegar al cliente y guarda las transiciones.
-
-{b} Q-learning recorre el registro, transición por transición.
-
-{c} El objetivo usa el máximo de la fila siguiente. La fila del cliente se queda en cero.
-
-{d} Se avanza una fracción $\alpha$ hacia el objetivo.
-
-Con 2000 entregas, la ciudad vale −25,7 en la tabla. Son casi 5 minutos menos que los 30,5 verdaderos, y la función escogería la ciudad.
-|||
-```python chico
-def entrega_registrada(calles):
-    transiciones = []
-    s = D
-    while s != CLIENTE:                            #@a
-        a = decidir_al_azar(s, calles)             #@a
-        r, s2 = paso_ruta(s, a)                    #@a
-        transiciones.append((s, a, r, s2))         #@a
-        s = s2
-    return transiciones
-
-def q_learning(entregas, alfa, semilla, calles):
-    np.random.seed(semilla)
-    Q = np.zeros((4, max(2, calles)))
-    for e in range(entregas):
-        for s, a, r, s2 in entrega_registrada(calles):   #@b
-            objetivo = r + Q[s2, :calles].max()    #@c
-            Q[s, a] += alfa * (objetivo - Q[s, a])  #@d
-    return Q
-
-Q = q_learning(2000, 0.1, 1, 4)
-print("D: ", Q[D, :2].round(2), "| C1:", Q[C1].round(2))
-```
-:::
-??? `Q[s2, :calles]` toma solo las columnas que son calles. Hace falta más adelante, cuando el cruce tenga una sola calle y la tabla conserve dos columnas.
-
-=== La función de Double Q-learning || paso=7 || ejemplo=●●● Ruta
-:::cols 38 62
-{a} Dos tablas en cero.
-
-{b} El sorteo decide cuál escoge y cuál califica.
-
-{c} La primera escoge la calle siguiente.
-
-{d} La segunda le pone el valor.
-
-{e} Se corrige solo la primera.
-
-Con otro registro de 2000 entregas, el promedio de las dos tablas da −30,76 para la ciudad y se escoge la autopista.
-
-El código difiere de `q_learning` en el sorteo y en la línea del objetivo.
-|||
-```python chico
-def doble_q_learning(entregas, alfa, semilla, calles):
-    np.random.seed(semilla)
-    QA = np.zeros((4, max(2, calles)))                 #@a
-    QB = np.zeros((4, max(2, calles)))                 #@a
-    for e in range(entregas):
-        for s, a, r, s2 in entrega_registrada(calles):
-            if np.random.random() < 0.5:               #@b
-                escoge, califica = QA, QB              #@b
-            else:                                      #@b
-                escoge, califica = QB, QA              #@b
-            mejor = np.argmax(escoge[s2, :calles])     #@c
-            objetivo = r + califica[s2, mejor]         #@d
-            escoge[s, a] += alfa * (objetivo - escoge[s, a])  #@e
-    return QA, QB
-
-QA, QB = doble_q_learning(2000, 0.1, 1, 4)
-promedio = (QA + QB) / 2
-print("D: ", promedio[D, :2].round(2))
-print("C1:", promedio[C1].round(2))
-print("C2:", promedio[C2].round(2))
-```
-:::
-??? **Minuto 78.** Pida que señalen la única línea del objetivo que cambia entre las dos funciones.
 
 === Doscientas repeticiones de los dos algoritmos || paso=8 || ejemplo=●●● Ruta
 :::cols 52 48
@@ -760,8 +780,8 @@ print("C2:", promedio[C2].round(2))
 final_q = np.zeros(200)
 final_doble = np.zeros(200)
 for k in range(200):
-    Q = q_learning(2000, 0.1, 100 + k, 4)
-    QA, QB = doble_q_learning(2000, 0.1, 100 + k, 4)
+    Q = q_learning(2000, 0.1, 100 + k)
+    QA, QB = doble_q_learning(2000, 0.1, 100 + k)
     final_q[k] = Q[D, CIUDAD]
     final_doble[k] = (QA[D, CIUDAD] + QB[D, CIUDAD]) / 2
 
@@ -771,7 +791,7 @@ for nombre, final in [("Q-learning", final_q),
           "| escoge la ciudad:", np.mean(final > -30))
 ```
 
-El valor verdadero es −30,5. Q-learning exagera casi 4 minutos y escoge la ruta equivocada en todas las repeticiones.
+Cada repetición aprende de otras 2000 entregas. El valor verdadero es −30,5. Q-learning exagera casi 4 minutos y escoge la ruta equivocada en todas las repeticiones.
 
 Double Q-learning queda a una décima del valor verdadero, pero escoge la ciudad en el 42,5 % de las repeticiones.
 |||
@@ -791,36 +811,7 @@ eje.set_xlabel("Estimación final de la ruta por la ciudad"); eje.set_ylabel("Re
 
 El estimador doble quita el sesgo y conserva el ruido. Con $\alpha=0{,}1$ fijo, cada estimación oscila más de un minuto, y las dos rutas se diferencian en medio minuto.
 :::
-??? Pregunta: ¿sirven más entregas con el mismo $\alpha$? No para el ruido, porque con el paso fijo la estimación sigue oscilando. Con un paso decreciente los dos convergen a $Q^*$, y Q-learning tarda más.
-
-=== El sesgo según el número de calles en cada cruce || paso=8 || ejemplo=●●● Ruta
-:::cols 54 46
-```python chico
-medias_q, medias_doble = [], []
-for calles in [1, 2, 4, 8]:
-    suma_q = 0.0
-    suma_doble = 0.0
-    for k in range(50):
-        Q = q_learning(2000, 0.1, 500 + k, calles)
-        QA, QB = doble_q_learning(2000, 0.1, 500 + k, calles)
-        suma_q += Q[D, CIUDAD]
-        suma_doble += (QA[D, CIUDAD] + QB[D, CIUDAD]) / 2
-    medias_q.append(suma_q / 50)
-    medias_doble.append(suma_doble / 50)
-    print("calles:", calles, "| sesgo Q-learning",
-          round(medias_q[-1] + 30.5, 2), "| Double",
-          round(medias_doble[-1] + 30.5, 2))
-```
-
-El valor verdadero de la ciudad es −30,5 en las cuatro filas, porque todas las calles valen lo mismo. Solo cambia cuántas estimaciones entran al máximo.
-|||
-Con una calle por cruce no hay máximo que tomar y Q-learning no exagera. Con 2, 4 y 8 calles el sesgo crece, igual que con las ubicaciones.
-
-Desde dos calles supera 0,5 minutos, que es la ventaja de la autopista, y la decisión cambia.
-
-El sesgo importa cuando las alternativas valen casi lo mismo, hay muchas y sus estimaciones tienen mucho ruido. Si una decisión es claramente mejor que las demás, Q-learning la encuentra aunque sus valores estén inflados.
-:::
-??? **Minuto 86.** En la herramienta de corte de la clase 19, usar y retirar se diferencian en 9 o más, y Q-learning acertó sin corregir el sesgo.
+??? **Minuto 85.** Pregunta: ¿sirven más entregas con el mismo $\alpha$? No para el ruido, porque con el paso fijo la estimación sigue oscilando. Con un paso decreciente los dos convergen a $Q^*$, y Q-learning tarda más.
 
 === El mismo máximo en los tres ejemplos || paso=1,3,4,7,8
 | | | Proveedores | Ubicaciones | Ruta |

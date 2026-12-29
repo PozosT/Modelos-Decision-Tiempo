@@ -26,14 +26,14 @@ Un empleado propone una regla fácil de recordar, «al abrir, llenar siempre la 
 | Pedido del empleado | 3 | 2 | 1 | 0 |
 | Su pedido | | | | |
 :::
-??? **Minuto 0.** Pida que llenen la última fila y la guarden. Se compara en la lámina 16 y se retoma en la 29.
+??? **Minuto 0.** Pida que llenen la última fila y la guarden. Se compara en la lámina 16 y se retoma en la 30.
 
 === Costo de llenar siempre la bodega || ejemplo=Ferretería
 :::cols 48 52
 Después de pedir hay 3 unidades. Lo que sobra al cerrar cuesta en promedio
 $$0{,}3\cdot 3+0{,}5\cdot 2+0{,}2\cdot 1=2{,}1$$
 
-Al día siguiente se reponen las unidades vendidas, que en promedio son $0{,}5\cdot 1+0{,}2\cdot 2=0{,}9$. Si $V(3)$ es el valor de abrir con 3 unidades,
+Al día siguiente se reponen las unidades vendidas, que en promedio son $0{,}5\cdot 1+0{,}2\cdot 2=0{,}9$. Sea $V(3)$ el valor de abrir con 3 unidades, es decir, la suma descontada de los costos con signo menos:
 $$V(3)=-2{,}1+0{,}9\,\big(V(3)-0{,}9\big)$$
 $$0{,}1\,V(3)=-2{,}91,\qquad V(3)=-29{,}1$$
 
@@ -53,24 +53,34 @@ print("V(0) =", round(V3 - 3, 2))
 ```
 :::
 
-=== Política base de la bicicleta || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
+=== Una bicicleta que se usa o se repara || ejemplo=●○○ Bicicleta
+![La bicicleta con sus estados buena y mala y las transiciones de usar y reparar](../../../diagramas/c05_bicicleta.svg)
+
+Una tienda alquila una bicicleta. Al empezar cada semana mira si está buena o mala y decide qué hacer. Usar la buena deja 22 mil pesos, y la semana siguiente amanece buena o mala con probabilidad 0,5. Usar la mala deja mil pesos y sigue mala. Repararla cuesta 8 mil, toma la semana completa y la deja buena.
+
+El negocio no tiene fecha final, y el dinero de la semana siguiente vale la mitad del de hoy. Hoy la tienda usa siempre la bicicleta, esté como esté. ¿Se puede mejorar esa regla?
+??? **Minuto 6.** Pida una respuesta rápida a mano alzada. Es el ejemplo de la clase 11 y aquí se desarrolla completo otra vez.
+
+=== Modelo de la bicicleta en Python || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
 :::cols 46 54
-Es la bicicleta de la clase 15, sin final de temporada y con {6} $\gamma=0{,}5$.
+{1} Las semanas $t=0,1,2,\dots$, sin final. {2} El estado es la condición, $\mathcal S=\{B,M\}$.
 
-La **política base** es la regla que ya se usa, en este caso «usar siempre». Primero se calcula cuánto vale.
+{3} En $B$ solo se usa. En $M$ se usa o se repara.
 
-$$V(M)=1+0{,}5\,V(M)\ \Rightarrow\ V(M)=2$$
-$$V(B)=22+0{,}25\,V(B)+0{,}25\cdot 2$$
-$$0{,}75\,V(B)=22{,}5\ \Rightarrow\ V(B)=30$$
+{4} Los retornos son 22, 1 y −8, con el costo en negativo. La casilla no factible se marca con `np.nan`.
 
-En el código, el sistema $(I-\gamma P)V=r$ se resuelve con `np.linalg.solve`.
+{5} Hay una matriz por decisión. La fila es el estado de hoy y la columna, el de la semana siguiente. La fila $B$ de usar es $(0{,}5;\ 0{,}5)$, porque la buena se daña la mitad de las veces.
+
+{6} El factor de descuento es $\gamma=0{,}5$. Lo que se recibe en $k$ semanas vale hoy $0{,}5^k$ por peso.
 |||
 ```python
 import numpy as np
 np.set_printoptions(suppress=True)
 
 B, M = 0, 1                            #@2
+acciones = ["usar", "reparar"]         #@3
 USAR, REPARAR = 0, 1                   #@3
+
 r = np.array([[22.0, np.nan],          #@4
               [ 1.0,   -8.0]])         #@4
 P_usar = np.array([[0.5, 0.5],         #@5
@@ -80,11 +90,40 @@ P_reparar = np.array([[1.0, 0.0],      # no factible
 P = [P_usar, P_reparar]
 gamma = 0.5                            #@6
 
-V_base = np.linalg.solve(np.eye(2) - gamma * P_usar,
-                         r[:, USAR])
+print("r(mala, reparar) =", r[M, REPARAR])
+print("P(buena | mala, reparar) =", P[REPARAR][M, B])
+```
+:::
+
+=== Valor de la política base || paso=7 || ejemplo=●○○ Bicicleta
+:::cols 46 54
+Una **política** $\pi$ dice qué hacer en cada estado. La **política base** $\pi_b$ es la que ya se usa, en este caso «usar siempre».
+
+Su valor $V^{\pi_b}(s)$ es la ganancia descontada que se espera al seguirla, es decir, lo de hoy más lo que vale el estado siguiente.
+$$V(M)=1+0{,}5\,V(M)\ \Rightarrow\ V(M)=2$$
+$$V(B)=22+0{,}5\,[0{,}5\,V(B)+0{,}5\cdot 2]\ \Rightarrow\ V(B)=30$$
+
+{a} En el código se toma, de cada estado, la fila y el retorno de su decisión.
+
+{b} El sistema $V=r^\pi+\gamma P^\pi V$ se escribe $(I-\gamma P^\pi)V=r^\pi$ y se resuelve.
+|||
+```python
+def evaluar_politica(P, r, gamma, politica):
+    S = len(politica)
+    P_pi = np.zeros((S, S))
+    r_pi = np.zeros(S)
+    for s in range(S):
+        P_pi[s] = P[politica[s]][s]               #@a
+        r_pi[s] = r[s, politica[s]]               #@a
+    I = np.eye(S)
+    return np.linalg.solve(I - gamma * P_pi, r_pi)  #@b
+
+base = [USAR, USAR]
+V_base = evaluar_politica(P, r, gamma, base)
 print("V de usar siempre:", V_base)
 ```
 :::
+??? **Minuto 12.** Deje un minuto para despejar $V(B)$: $0{,}75\,V(B)=22{,}5$. Esta función se usa sin cambios en los tres ejemplos.
 
 === Rollout: probar hoy cada decisión y seguir la política base || paso=7 || ejemplo=●○○ Bicicleta
 ![El rollout prueba cada decisión hoy y supone que desde la semana siguiente se sigue la política base](../../../diagramas/c08_rollout.svg)
@@ -94,36 +133,37 @@ $$Q^{\pi_b}(s,a)=r(s,a)+\gamma\sum_{s'}P(s'\mid s,a)\,V^{\pi_b}(s')$$
 El *rollout* escoge en cada estado la decisión con el mayor $Q^{\pi_b}$. La política que resulta nunca es peor que la base cuando $Q^{\pi_b}$ se calcula de forma exacta.
 
 La política base nunca repara. Aun así, sus valores muestran que una bicicleta buena vale 30 y una mala vale 2, y esa diferencia paga la reparación.
-??? **Minuto 10.** Es una iteración de la política de la clase 12 y también una ventana de una época con $\hat g=V^{\pi_b}$, como en la clase 15.
+??? **Minuto 16.** Es una iteración de la política de la clase 12 y también una ventana de una época con $\hat g=V^{\pi_b}$, como en la clase 15.
 
-=== Las dos decisiones en Python || paso=7 || ejemplo=●○○ Bicicleta
-:::cols 44 56
-{a} Se toma el valor de la política base, $V^{\pi_b}=(30;\ 2)$.
+=== Comparar las decisiones en Python || paso=7 || ejemplo=●○○ Bicicleta
+:::cols 38 62
+{a} Se recorren los estados y las decisiones, y se saltan las no factibles.
 
-{b} Se prueba cada decisión de hoy con la bicicleta mala:
+{b} Se calcula $Q(s,a)$. `P[a][s] @ V` multiplica la fila por $V$ y suma. Con la bicicleta mala:
 $$\text{usar: } 1+0{,}5\cdot 2=2$$
 $$\text{reparar: }{-8}+0{,}5\cdot 30=7$$
 
-{c} Se escoge la mayor.
+{c} Se guarda la decisión con el mayor $Q$.
 
-Con la bicicleta buena solo se puede usar, así que la nueva política es usar la buena y reparar la mala. Es la óptima que se obtuvo en la semana 6, con valores 32 y 8.
+La regla nueva usa la buena y repara la mala. Vale 32 y 8, más que los 30 y 2 de la política base.
 |||
 ```python
-V = V_base                                       #@a
+def codiciosa(P, r, gamma, V):
+    S, A = r.shape
+    Q = np.full((S, A), np.nan)
+    politica = np.zeros(S, dtype=int)
+    for s in range(S):                               #@a
+        for a in range(A):                           #@a
+            if not np.isnan(r[s, a]):                #@a
+                Q[s, a] = r[s, a] + gamma * P[a][s] @ V  #@b
+        politica[s] = np.nanargmax(Q[s])             #@c
+    return politica, Q
 
-Q_usar = r[M, USAR] + gamma * P_usar[M] @ V      #@b
-Q_reparar = (r[M, REPARAR]                       #@b
-             + gamma * P_reparar[M] @ V)         #@b
-print("usar:", Q_usar, "| reparar:", Q_reparar)
-
-if Q_reparar > Q_usar:                           #@c
-    print("Decisión: reparar")                   #@c
-
-# Valor de la política nueva
-P_nueva = np.array([P_usar[B], P_reparar[M]])
-r_nueva = np.array([22.0, -8.0])
-print("V nueva:", np.linalg.solve(
-    np.eye(2) - gamma * P_nueva, r_nueva))
+nueva, Q = codiciosa(P, r, gamma, V_base)
+print("Q en la mala:", Q[M])
+print("Decisión en la mala:", acciones[nueva[M]])
+print("Valor de la política nueva:",
+      evaluar_politica(P, r, gamma, nueva))
 ```
 :::
 
@@ -173,7 +213,7 @@ for H in [3, 10]:
               round(suma / 4000, 3))                  #@d
 ```
 :::
-??? **Minuto 20.** Error frecuente: dejar la decisión de prueba en todas las semanas. Eso evaluaría «reparar siempre», que ni siquiera es factible con la bicicleta buena.
+??? **Minuto 26.** Error frecuente: dejar la decisión de prueba en todas las semanas. Eso evaluaría «reparar siempre», que ni siquiera es factible con la bicicleta buena.
 
 === La ferretería: del enunciado al modelo || paso=1,2,3,4,5,6 || ejemplo=●●○ Ferretería
 | | Frase del enunciado | Elemento del modelo |
@@ -188,7 +228,7 @@ for H in [3, 10]:
 $L(y)$ es el costo medio de lo que sobra y de lo que falta cuando se empieza el día con $y=s+a$ unidades.
 
 Frente a la bicicleta, el *rollout* se hace ahora en los cuatro estados y con hasta cuatro decisiones en cada uno.
-??? **Minuto 25.** Es el modelo de la clase 12. Muestre primero la columna de frases y pida el elemento.
+??? **Minuto 31.** Es el modelo de la clase 12. Muestre primero la columna de frases y pida el elemento.
 
 === Retornos de la ferretería || paso=2,3,4 || ejemplo=●●○ Ferretería
 :::cols 46 54
@@ -252,38 +292,14 @@ print("s = 0, pedir 3:", P_fer[3][0])
 ```
 :::
 
-=== Valor de la política base || paso=7 || ejemplo=●●○ Ferretería
-:::cols 44 56
-La política base es $\pi_b=(3,2,1,0)$. Siempre se empieza el día con 3 unidades, y las cuatro filas de $P^{\pi_b}$ son iguales.
+=== Rollout con la bodega vacía a mano || paso=7 || ejemplo=●●○ Ferretería
+Se abre con $s=0$. Hoy se prueba cada pedido y desde mañana se sigue la regla del empleado, cuyo valor es
 
-{a} De cada estado se toma la fila y el retorno de la decisión que indica la política.
-
-{b} Se resuelve $(I-\gamma P^{\pi_b})V=r^{\pi_b}$.
-
-$$r^{\pi_b}=(-5{,}1;\ {-}4{,}1;\ {-}3{,}1;\ {-}2{,}1)$$
-$$V^{\pi_b}=(-32{,}1;\ {-}31{,}1;\ {-}30{,}1;\ {-}29{,}1)$$
-
-El −29,1 y el −32,1 son los de la lámina 3. La función es la de la clase 15.
-|||
 ```python
-def evaluar_politica(P, r, gamma, politica):
-    S = len(politica)
-    P_pi = np.zeros((S, S))
-    r_pi = np.zeros(S)
-    for s in range(S):
-        P_pi[s] = P[politica[s]][s]               #@a
-        r_pi[s] = r[s, politica[s]]               #@a
-    I = np.eye(S)
-    return np.linalg.solve(I - gamma * P_pi, r_pi)  #@b
-
 base = [3, 2, 1, 0]
 V_base = evaluar_politica(P_fer, r_fer, GAMMA, base)
-print("V base:", np.round(V_base, 2))
+print("V de llenar siempre:", np.round(V_base, 2))
 ```
-:::
-
-=== Rollout con la bodega vacía a mano || paso=7 || ejemplo=●●○ Ferretería
-Se abre con $s=0$. Hoy se prueba cada pedido y desde mañana se sigue la regla del empleado, con $V^{\pi_b}=(-32{,}1;\ {-}31{,}1;\ {-}30{,}1;\ {-}29{,}1)$.
 
 | Pedido $a$ | $r(0,a)$ | Futuro descontado | $Q^{\pi_b}(0,a)$ |
 |---|---|---|---|
@@ -293,13 +309,11 @@ Se abre con $s=0$. Hoy se prueba cada pedido y desde mañana se sigue la regla d
 | 3 | −5,1 | $0{,}9\,[0{,}2\cdot(-31{,}1)+0{,}5\cdot(-30{,}1)+0{,}3\cdot(-29{,}1)]=-27$ | −32,1 |
 
 El *rollout* pide 1 unidad. Pasar de 1 a 3 unidades mejora el futuro en 1,62, pero hoy cuesta 3 más.
+??? **Minuto 42.** Deje que cada fila del salón calcule un pedido. El último renglón sirve para comprobar la cuenta, porque pedir 3 es lo que haría la política base y su valor es el mismo −32,1 de la lámina 3.
 
-El valor de pedir 3 es −32,1, el mismo de la política base en $s=0$, porque es justamente lo que esa política haría.
-??? **Minuto 38.** Deje que cada fila del salón calcule un pedido. Con ese último renglón se comprueba la cuenta, porque $Q^{\pi_b}(s,\pi_b(s))=V^{\pi_b}(s)$.
-
-=== Rollout con 1, 2 y 3 unidades a mano || paso=7 || ejemplo=●●○ Ferretería
-:::cols 58 42
-El futuro depende solo de $y=s+a$, así que se reutilizan los valores de la lámina anterior.
+=== Rollout con 1, 2 y 3 unidades || paso=7 || ejemplo=●●○ Ferretería
+:::cols 48 52
+El futuro depende solo de $y=s+a$, así que se reutilizan los valores −28,62, −27,9 y −27.
 
 | $s$ | $a$ | $y$ | $r(s,a)+$ futuro | $Q^{\pi_b}(s,a)$ |
 |---|---|---|---|---|
@@ -309,62 +323,32 @@ El futuro depende solo de $y=s+a$, así que se reutilizan los valores de la lám
 | 2 | 0 | 2 | $-1{,}1-27{,}9$ | **−29** |
 | 2 | 1 | 3 | $-3{,}1-27$ | −30,1 |
 | 3 | 0 | 3 | $-2{,}1-27$ | **−29,1** |
-|||
+
 Con 1, 2 o 3 unidades conviene no pedir.
-
-| Inventario | 0 | 1 | 2 | 3 |
-|---|---|---|---|---|
-| Base | 3 | 2 | 1 | 0 |
-| *Rollout* | 1 | 0 | 0 | 0 |
-
-La regla nueva pide una unidad solo cuando la bodega está vacía.
-
-La regla del empleado se equivoca más con la bodega vacía y con una unidad. En los dos casos, cambiar solo la decisión de hoy mejora el valor en 1,38.
-:::
-??? Las mejoras son $32{,}1-30{,}72=1{,}38$, $31{,}1-29{,}72=1{,}38$, $30{,}1-29=1{,}1$ y 0. Compare con la respuesta que dieron en la lámina 2.
-
-=== Rollout exacto: del algoritmo a la función || paso=7 || ejemplo=●●○ Ferretería
-:::cols 40 60
-**Datos.** $P$, $r$, $\gamma$ y una política base $\pi_b$.
-
-{a} Evaluar la política base y obtener $V^{\pi_b}$.
-
-{b} En cada estado, calcular $Q^{\pi_b}(s,a)$ para cada decisión factible.
-
-{c} Escoger la decisión con el mayor $Q^{\pi_b}$.
-
-`codiciosa` es la función de la clase 15. Allá recibía el valor de la ventana y aquí recibe el valor de la política base.
-
-La tabla `Q` de la salida tiene los diez números que se calcularon a mano.
 |||
-```python chico
-def codiciosa(P, r, gamma, W):
-    S, A = r.shape
-    Q = np.full((S, A), np.nan)
-    politica = np.zeros(S, dtype=int)
-    for s in range(S):                               #@b
-        for a in range(A):                           #@b
-            if not np.isnan(r[s, a]):                #@b
-                Q[s, a] = r[s, a] + gamma * P[a][s] @ W  #@b
-        politica[s] = np.nanargmax(Q[s])             #@c
-    return politica, Q
+{a} Evaluar la política base.
 
+{b} Escoger en cada estado la decisión con el mayor $Q^{\pi_b}$.
+
+```python
 def rollout(P, r, gamma, base):
-    V_base = evaluar_politica(P, r, gamma, base)     #@a
-    return codiciosa(P, r, gamma, V_base)
+    V_base = evaluar_politica(P, r, gamma, base)   #@a
+    return codiciosa(P, r, gamma, V_base)          #@b
 
 pol_ro, Q = rollout(P_fer, r_fer, GAMMA, base)
 print(np.round(Q, 2))
 print("Rollout:", pol_ro)
 ```
+
+La regla del empleado se equivoca más con la bodega vacía y con una unidad. En los dos casos, cambiar solo la decisión de hoy mejora el valor en 1,38.
 :::
 
 === Comparación con la regla del empleado y con la óptima || paso=8 || ejemplo=●●○ Ferretería
-:::cols 48 52
+:::cols 44 56
 ```python oculto alt="Costo descontado según el inventario inicial con la regla del empleado y con el rollout"
 import matplotlib.pyplot as plt
 V_ro = evaluar_politica(P_fer, r_fer, GAMMA, pol_ro)
-fig, eje = plt.subplots(figsize=(6.2, 4.0))
+fig, eje = plt.subplots(figsize=(6.0, 4.0))
 x = np.arange(4)
 b1 = eje.bar(x - 0.2, -V_base, 0.38, color=GRIS)
 b2 = eje.bar(x + 0.2, -V_ro, 0.38, color=VINO)
@@ -374,24 +358,29 @@ for k in range(4):
 eje.text(-0.38, 36.2, "Llenar siempre", color=GRIS, fontsize=12); eje.text(1.0, 36.2, "Rollout, igual a la óptima", color=VINO, fontsize=12)
 eje.set_xticks(x); eje.set_ylim(0, 39); eje.set_xlabel("Inventario al abrir"); eje.set_ylabel("Costo descontado")
 ```
+
+Desde la bodega vacía, el costo baja de 32,1 a 18,3, un 43&nbsp;% menos. En este caso el *rollout* llegó a la óptima. En general solo se garantiza que no empeora la base.
 |||
-```python
+{a} La óptima se calcula con la **iteración de valor**. Se empieza en $W=0$ y se reemplaza $W(s)$ por $\max_a Q(s,a)$. {b} Se para cuando $W$ ya no cambia, y entonces ninguna decisión lo mejora.
+
+```python chico
+def iteracion_valor(P, r, gamma):
+    W = np.zeros(r.shape[0])                      #@a
+    cambio = 1.0
+    while cambio > 1e-9:                          #@b
+        politica, Q = codiciosa(P, r, gamma, W)   #@a
+        nuevo = np.nanmax(Q, axis=1)              #@a
+        cambio = np.max(np.abs(nuevo - W))        #@b
+        W = nuevo
+    return politica, W
+
 V_ro = evaluar_politica(P_fer, r_fer, GAMMA, pol_ro)
-
-W = np.zeros(4)
-for k in range(1000):   # iteración de valor
-    pol_opt, Q = codiciosa(P_fer, r_fer, GAMMA, W)
-    W = np.nanmax(Q, axis=1)
-
-print("Rollout:", pol_ro, np.round(V_ro, 2))       #@8
-print("Óptima: ", pol_opt, np.round(W, 2))         #@8
+pol_opt, V_opt = iteracion_valor(P_fer, r_fer, GAMMA)
+print("Rollout:", pol_ro, np.round(V_ro, 2))      #@8
+print("Óptima: ", pol_opt, np.round(V_opt, 2))    #@8
 ```
-
-Desde la bodega vacía, el costo baja de 32,1 a 18,3, un 43&nbsp;% menos.
-
-En este caso el *rollout* llegó a la política óptima. En general solo se garantiza que no empeora la base, como muestra el ejercicio siguiente.
 :::
-??? **Minuto 48.** Compare con la fila «Su pedido» de la lámina 2. Pregunta: ¿por qué la mejora total, 13,8, es mucho mayor que 1,38? Porque la decisión nueva se aplica todos los días y no solo hoy.
+??? **Minuto 50.** Compare con la fila «Su pedido» de la lámina 2. Pregunta: ¿por qué la mejora total, 13,8, es mucho mayor que 1,38? Porque la decisión nueva se aplica todos los días y no solo hoy.
 
 === Ejercicio: otra regla para la ferretería || paso=7,8 || ejemplo=●●○ Ferretería
 :::cols 46 54
@@ -419,17 +408,17 @@ for vuelta in range(4):
     politica = politica.tolist()
 ```
 
-El *rollout* mejora la base, pero no llega a la óptima. Si la política nueva se toma como base y se repite el cálculo, se llega a $(1,0,0,0)$. Esa repetición es la iteración de política de la clase 12.
+El *rollout* mejora la base, pero no llega a la óptima. Si la política nueva se toma como base y se repite el cálculo, se llega a $(1,0,0,0)$. Esa repetición se llama **iteración de política**.
 
 </details>
 :::
-??? **Minuto 52.** Seis minutos en parejas. $-3{,}1+0{,}9\,[0{,}2\,(-25{,}22)+0{,}5\,(-23{,}27)+0{,}3\,(-22{,}07)]=-24{,}07$.
+??? **Minuto 54.** Seis minutos en parejas. $-3{,}1+0{,}9\,[0{,}2\,(-25{,}22)+0{,}5\,(-23{,}27)+0{,}3\,(-22{,}07)]=-24{,}07$.
 
 === Dos productos que comparten el flete || ejemplo=●●● Dos productos
 :::cols 54 46
-La ferretería vende ahora taladros y pulidoras, con espacio para 3 unidades de cada uno. Las demandas son independientes y tienen las mismas probabilidades de antes.
+La ferretería vende ahora taladros y pulidoras, con espacio para 3 unidades de cada uno. La demanda diaria de cada uno es 0, 1 o 2 con probabilidades 0,3, 0,5 y 0,2, y las dos demandas son independientes.
 
-Los costos por unidad no cambian. Cada día en que se pide algo se paga además un flete de 3, sin importar cuántas unidades ni de qué producto.
+Cada unidad pedida cuesta 1, cada una que sobra al cerrar cuesta 1 y cada venta perdida, 4. Cada día en que se pide algo se paga además un flete de 3, sin importar cuántas unidades ni de qué producto. El dinero de mañana vale 0,9 del de hoy.
 
 La regla actual trata los productos por separado. Cuando uno se acaba, se pide hasta 3 de ese producto.
 
@@ -443,7 +432,7 @@ Hoy se abre sin taladros y con una pulidora. ¿Cuánto pediría usted de cada pr
 
 La dificultad nueva es que el número de estados y de decisiones crece rápido con los productos. Con dos productos hay 16 estados, y con diez habría más de un millón. Por eso el valor de la política base se estima con simulación.
 :::
-??? **Minuto 58.** La regla paga el flete por un solo producto y probablemente tenga que pagarlo otra vez al día siguiente por el otro.
+??? **Minuto 61.** La regla paga el flete por un solo producto y probablemente tenga que pagarlo otra vez al día siguiente por el otro.
 
 === Dos productos: elementos del modelo || paso=1,2,3,4,5,6 || ejemplo=●●● Dos productos
 | | Elemento | Escritura | En $(0,1)$ si se pide $(2,1)$ |
@@ -496,7 +485,7 @@ print("La base pide en (0,0):", pedido_base(0, 0))
 
 {5} Los dos ciclos de la demanda recorren las 9 parejas $(d^1,d^2)$ y acumulan el producto de las probabilidades.
 
-Este modelo solo se usa para comprobar. La simulación de las láminas siguientes no necesita las 16 matrices. Le basta con sortear demandas y seguir la regla.
+Este modelo completo se usa para comprobar resultados. La simulación no necesita las 16 matrices. Le basta con sortear demandas y seguir la regla.
 |||
 ```python chico
 r_2 = np.full((16, 16), np.nan)
@@ -524,6 +513,44 @@ print("P((2,2)) =", round(P_2[k][i, posicion(2, 2)], 2))
 ```
 :::
 
+=== Valores exactos para comprobar la simulación || paso=7,8 || ejemplo=●●● Dos productos
+:::cols 42 58
+Con 16 estados todavía se puede calcular todo de forma exacta.
+
+{a} Se guarda la decisión de la política base en cada estado.
+
+{b} Se calcula el *rollout* exacto. {c} Se calcula la óptima con la iteración de valor.
+
+| Costo descontado | Base | *Rollout* | Óptima |
+|---|---|---|---|
+| Desde $(0,1)$ | 64,86 | 57,09 | 55,60 |
+| Media de los 16 | 60,46 | 54,10 | 52,92 |
+
+En $(0,1)$ el *rollout* pide $(2,1)$ y aprovecha el flete. La óptima no pide nada y espera a juntar los dos pedidos.
+|||
+```python chico
+base_2 = []
+for s1, s2 in parejas:
+    a1, a2 = pedido_base(s1, s2)
+    base_2.append(posicion(a1, a2))                       #@a
+
+V_b = evaluar_politica(P_2, r_2, GAMMA, base_2)
+pol_r, Q_b = rollout(P_2, r_2, GAMMA, base_2)             #@b
+V_r = evaluar_politica(P_2, r_2, GAMMA, pol_r)
+pol_o, V_o = iteracion_valor(P_2, r_2, GAMMA)             #@c
+
+print("Desde (0,1):", np.round([V_b[1], V_r[1], V_o[1]], 2))
+print("Medias:", np.round([V_b.mean(), V_r.mean(),
+                           V_o.mean()], 2))
+print("En (0,1): rollout", parejas[pol_r[1]],
+      "óptima", parejas[pol_o[1]])
+for a in [(3, 0), (2, 1), (0, 0)]:
+    k = posicion(a[0], a[1])
+    print("Q exacto de pedir", a, "=", round(Q_b[1, k], 2))
+```
+:::
+??? **Minuto 68.** Pida que comparen con el pedido que escribieron en la lámina 18. El *rollout* recupera el 84 % de la distancia entre la base y la óptima, $(60{,}46-54{,}10)/(60{,}46-52{,}92)$.
+
 === Dos trayectorias a mano para el pedido (3, 0) || paso=7 || ejemplo=●●● Dos productos
 Se abre con $(0,1)$. El día 1 se pide $(3,0)$ y el día 2 se sigue la política base. Las demandas ya están sorteadas.
 
@@ -541,7 +568,7 @@ Se abre con $(0,1)$. El día 1 se pide $(3,0)$ y el día 2 se sigue la política
 $$\hat Q\big((0,1),(3,0)\big)=\frac{-9-17{,}1}{2}=-13{,}05$$
 
 Los costos se suman en el orden pedido, flete y sobrantes. En estas dos trayectorias no se pierden ventas.
-??? **Minuto 66.** Haga la trayectoria 1 en el tablero y deje la 2 a los estudiantes. En la trayectoria 2 se vuelve a pagar el flete el segundo día.
+??? **Minuto 72.** Haga la trayectoria 1 en el tablero y deje la 2 a los estudiantes. En la trayectoria 2 se vuelve a pagar el flete el segundo día.
 
 === Tres decisiones con las mismas demandas || paso=7 || ejemplo=●●● Dos productos
 | Decisión | Trayectoria | Costo día 1 | Inventario día 2 | Pedido base | Costo día 2 | Retorno | Promedio $\hat Q$ |
@@ -553,9 +580,21 @@ Los costos se suman en el orden pedido, flete y sobrantes. En estas dos trayecto
 | $(0,0)$ | 1 | 5 | $(0,1)$ | $(3,0)$ | 7 | −11,3 | |
 | | 2 | 0 | $(0,0)$ | $(3,3)$ | 12 | −10,8 | **−11,05** |
 
-Con estas dos trayectorias se escogería no pedir. Los valores exactos de los dos días, con las 81 combinaciones de demanda, son −15,86, −12,59 y −15,5, y la mejor de las tres decisiones es $(2,1)$.
+:::cols 50 50
+El valor exacto de los dos días es el retorno de hoy más, descontado, el retorno medio de la política base mañana. La mejor de las tres decisiones es $(2,1)$, con −12,59.
 
-La muestra se equivoca por azar. Los taladros están agotados y en las dos trayectorias se pidió a lo sumo uno el primer día, de modo que no tener ninguno pareció barato. Hacen falta más trayectorias.
+El mayor promedio de la tabla es el de no pedir. La muestra se equivoca por azar y hacen falta más trayectorias.
+|||
+```python chico
+r_base = np.zeros(16)
+for i in range(16):
+    r_base[i] = r_2[i, base_2[i]]
+pol, Q_dos = codiciosa(P_2, r_2, GAMMA, r_base)     #@7
+for a1, a2 in [(3, 0), (2, 1), (0, 0)]:
+    print((a1, a2), "valor exacto",
+          round(Q_dos[1, posicion(a1, a2)], 2))
+```
+:::
 
 === Simulación de una trayectoria en Python || paso=7 || ejemplo=●●● Dos productos
 :::cols 38 62
@@ -565,7 +604,7 @@ La muestra se equivoca por azar. Los taladros están agotados y en las dos traye
 
 {c} El inventario del día siguiente es lo que sobró.
 
-Con las demandas de la lámina 22 la última columna de la salida son los tres promedios que se calcularon a mano.
+Con las demandas de la lámina 23 la última columna de la salida son los tres promedios que se calcularon a mano.
 |||
 ```python chico
 def trayectoria(estado, decision, demandas):
@@ -600,8 +639,8 @@ En el dibujo se piden 1 o 2 unidades de un producto que cuesta 2 y se vende a 5.
 
 Si cada decisión recibe sus propias demandas, una puede tener un buen día y la otra uno malo, y la diferencia varía mucho. Con **números aleatorios comunes** las dos decisiones enfrentan las mismas demandas.
 
-La varianza baja de 22,22 a 5,56, y se necesita la cuarta parte de las trayectorias para la misma precisión.
-??? **Minuto 74.** Pregunta: ¿se usaron números comunes en la lámina 23? Sí, las tres decisiones recibieron las mismas dos trayectorias de demanda.
+Las diferencias −2, −2 y 3 tienen media $-\frac13$ y varianza $\frac{4+4+9}{3}-\frac19=5{,}56$. Con las 9 parejas independientes la varianza es 22,22. Con números comunes se necesita la cuarta parte de las trayectorias para la misma precisión.
+??? **Minuto 79.** Pregunta: ¿se usaron números comunes en la lámina 24? Sí, las tres decisiones recibieron las mismas dos trayectorias de demanda.
 
 === Efecto de los números comunes en los dos productos || paso=7 || ejemplo=●●● Dos productos
 :::cols 42 58
@@ -613,7 +652,7 @@ Se comparan los pedidos $(2,1)$ y $(3,0)$ desde $(0,1)$, con 2000 trayectorias d
 
 {c} Con números independientes, la segunda decisión recibe otro arreglo.
 
-Aquí la varianza baja casi a la mitad. Los dos cálculos estiman la misma diferencia, que en el valor exacto es 1,71 a favor de $(2,1)$.
+Aquí la varianza baja casi a la mitad. Los dos cálculos estiman la misma diferencia, que en los valores exactos de la lámina 22 es $-63{,}15+64{,}86=1{,}71$ a favor de $(2,1)$.
 |||
 ```python chico
 rng = np.random.default_rng(2026)
@@ -685,15 +724,6 @@ for M in [2, 20, 200]:
 === Política simulada en los 16 estados || paso=8 || ejemplo=●●● Dos productos
 :::cols 50 50
 ```python oculto alt="Valor medio de la política de rollout simulado con 5, 20 y 100 trayectorias, con números comunes e independientes, frente a la base, el rollout exacto y la óptima"
-base_2 = [posicion(*pedido_base(s1, s2)) for s1, s2 in parejas]
-Vb2 = evaluar_politica(P_2, r_2, GAMMA, base_2)
-ro2, Qb2 = codiciosa(P_2, r_2, GAMMA, Vb2)
-Vr2 = evaluar_politica(P_2, r_2, GAMMA, ro2)
-W = np.zeros(16)
-for k in range(1000):
-    op2, Qx = codiciosa(P_2, r_2, GAMMA, W)
-    W = np.nanmax(Qx, axis=1)
-Vo2 = W
 rng = np.random.default_rng(2026)
 medias = {}
 for com in [True, False]:
@@ -706,7 +736,7 @@ for com in [True, False]:
         medias[com].append(np.mean(v))
 fig, eje = plt.subplots(figsize=(6.4, 4.4))
 x = [0, 1, 2]
-for y, texto, color in [(Vb2.mean(), "base", GRIS), (Vr2.mean(), "rollout exacto", VERDE), (Vo2.mean(), "óptima", AZUL)]:
+for y, texto, color in [(V_b.mean(), "base", GRIS), (V_r.mean(), "rollout exacto", VERDE), (V_o.mean(), "óptima", AZUL)]:
     eje.axhline(y, color=color, linewidth=1.2, linestyle="--")
     eje.text(2.12, y + 0.12, texto, color=color, va="bottom")
 eje.plot(x, medias[True], color=VINO, marker="o"); eje.plot(x, medias[False], color=DORADO, marker="s")
@@ -730,49 +760,11 @@ for M in [5, 20, 100]:
           round(V.mean(), 2))
 ```
 
-En la gráfica, con 5 trayectorias independientes la política vale −60,37 y casi no mejora la base, −60,46. Con 100 comunes vale −54,08, muy cerca del *rollout* exacto, −54,10.
+Cada punto de la gráfica promedia cinco repeticiones. Con 5 trayectorias independientes la política vale −60,37 y casi no mejora la base, −60,46. Con 100 comunes vale −54,08, muy cerca del *rollout* exacto, −54,10.
 
 Con 5, 20 y 100 trayectorias, los números comunes dan una política mejor.
 :::
-??? La gráfica promedia cinco repeticiones por punto y el código muestra una sola. La garantía de no empeorar la base es para el *rollout* exacto.
-
-=== Reglas iniciales y reglas mejoradas || paso=8 || ejemplo=●●● Dos productos
-:::cols 48 52
-| Costo descontado | Base | *Rollout* | Óptima |
-|---|---|---|---|
-| Un producto, bodega vacía | 32,1 | 18,3 | 18,3 |
-| Dos productos, desde $(0,1)$ | 64,86 | 57,09 | 55,60 |
-| Dos productos, media de los 16 | 60,46 | 54,10 | 52,92 |
-
-Llenar siempre la bodega cuesta 32,1. Con la bodega vacía basta pedir 1 taladro, y con existencias no se pide.
-
-Con dos productos, en $(0,1)$ el *rollout* pide $(2,1)$ y aprovecha el flete. La óptima espera y no pide nada hasta juntar los dos pedidos.
-
-El *rollout* recupera el 84&nbsp;% de la distancia entre la base y la óptima.
-|||
-```python chico
-base_2 = []
-for s1, s2 in parejas:
-    a1, a2 = pedido_base(s1, s2)
-    base_2.append(posicion(a1, a2))
-V_b = evaluar_politica(P_2, r_2, GAMMA, base_2)
-pol_r, Q = rollout(P_2, r_2, GAMMA, base_2)
-V_r = evaluar_politica(P_2, r_2, GAMMA, pol_r)      #@8
-W = np.zeros(16)
-for k in range(1000):
-    pol_o, Q = codiciosa(P_2, r_2, GAMMA, W)
-    W = np.nanmax(Q, axis=1)                        #@8
-for s in [(0, 0), (0, 1), (0, 3)]:
-    i = posicion(s[0], s[1])
-    print(s, "base", parejas[base_2[i]], "rollout",
-          parejas[pol_r[i]], "óptima", parejas[pol_o[i]])
-print("Medias:", round(V_b.mean(), 2),
-      round(V_r.mean(), 2), round(W.mean(), 2))
-print("Desde (0,1):", round(V_b[1], 2),
-      round(V_r[1], 2), round(W[1], 2))
-```
-:::
-??? **Minuto 86.** Pida que comparen con el pedido que escribieron en la lámina 18. La cuenta del 84 % es $(60{,}46-54{,}10)/(60{,}46-52{,}92)$.
+??? **Minuto 86.** El código muestra una sola repetición y la gráfica promedia cinco. La garantía de no empeorar la base es para el *rollout* exacto.
 
 === Del enunciado a la solución con rollout || paso=1,2,3,4,5,6,7,8
 | | | Bicicleta | Ferretería | Dos productos |
@@ -785,6 +777,8 @@ print("Desde (0,1):", round(V_b[1], 2),
 | | Política base | usar siempre | llenar siempre | llenar lo que se acabe |
 | {7} | Algoritmo | exacto y simulado | `rollout` | `rollout_simulado` |
 | {8} | Solución | reparar la mala | pedir 1 si está vacía | en $(0,1)$ pedir $(2,1)$ |
+
+Llenar siempre la bodega cuesta 32,1 si se abre con la bodega vacía. Pedir una unidad solo cuando está vacía cuesta 18,3, y es lo mejor que se puede hacer.
 
 El *rollout* exacto necesita el modelo, y el simulado, una política base y un simulador. Entrega la decisión de hoy. Con pocas trayectorias el error de la simulación puede llevar a una política peor que la base, y con muchas decisiones cada cálculo se vuelve lento.
 

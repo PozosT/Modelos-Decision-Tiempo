@@ -25,7 +25,7 @@ El proveedor necesita esa cifra para programar las entregas, porque cada vez que
 |---|---|
 | De bodega llena a bodega vacía | |
 :::
-??? **Minuto 0.** Es la ferretería de las clases 1 y 4, con la política de pedir solo cuando se abre vacío. Pida que cada estudiante escriba su cifra antes de avanzar. Se retoma en la lámina 29.
+??? **Minuto 0.** Pida que cada estudiante escriba su cifra antes de avanzar. Se retoma en la lámina 29.
 
 === Estimación con la demanda media || ejemplo=Ferretería
 :::cols 44 56
@@ -33,7 +33,7 @@ La demanda media es de $0{,}5\cdot 1+0{,}2\cdot 2=0{,}9$ unidades por día. Con 
 
 $$\frac{3}{0{,}9}=3{,}33$$
 
-El código sigue además cuatro viajes. Cada viaje empieza con 3 unidades y termina el primer día en que se abre con 0. El número de días cambia de un viaje a otro.
+El código sigue además cuatro viajes. Cada viaje empieza con 3 unidades y termina el primer día en que se abre con 0. `np.random.choice` sortea la demanda de cada día con sus probabilidades, y el número de días cambia de un viaje a otro.
 
 Falta calcular el promedio exacto de esos días y saber si coincide con 3,33.
 |||
@@ -61,7 +61,7 @@ for viaje in range(4):
 === Tiempo de primera pasada de la impresora || ejemplo=●○○ Impresora
 ![Una trayectoria que empieza en F y llega a D por primera vez en el día 3](../../../diagramas/c03_pasada.svg)
 
-La impresora de las clases anteriores funciona (F) o está dañada (D). Si funciona, amanece dañada con probabilidad 0,2; si está dañada, amanece reparada con probabilidad 0,6.
+Una oficina revisa su impresora cada mañana. Funciona (F) o está dañada (D). Si hoy funciona, mañana amanece dañada con probabilidad 0,2; si hoy está dañada, amanece reparada con probabilidad 0,6. ¿Cuántos días pasan, en promedio, hasta que se daña una impresora que hoy funciona?
 
 El **tiempo de primera pasada** a D es el primer día, contado desde el día 1, en que está dañada, $T_D=\min\{n\ge 1: X_n=D\}$. Su valor esperado al salir del estado $i$ se escribe $m_{iD}=E[T_D\mid X_0=i]$.
 ??? **Minuto 7.** Pregunta: en esta trayectoria, ¿cuánto vale $T_F$? Vale 1, porque se cuenta desde el día 1 y ese día está en F. Error frecuente: contestar 0.
@@ -74,11 +74,11 @@ El **tiempo de primera pasada** a D es el primer día, contado desde el día 1, 
 
 {3} $\mathcal S=\{F,D\}$.
 
-{4} La fila es el estado de hoy y la columna, el de mañana.
+{4} La fila es el estado de hoy y la columna, el de mañana. Lo que falta para uno es la probabilidad de seguir igual, $1-0{,}2$ y $1-0{,}6$.
 
 $$P=\ \begin{array}{c|cc} & F & D\\ \hline F&0{,}8&0{,}2\\ D&0{,}6&0{,}4\end{array}$$
 
-La temporalidad fija la unidad de la respuesta. Como hay un período por día, los tiempos $m_{ij}$ quedan en días.
+Las probabilidades de mañana dependen solo del estado de hoy. Un modelo con esa propiedad es una **cadena de Markov**.
 |||
 ```python
 estados = ["F", "D"]        #@3
@@ -166,17 +166,44 @@ print("Regreso a D:", round(regreso, 3))
 
 `np.linalg.solve(A, b)` resuelve $A\,m=b$. Aquí $A=I-Q_D$ y $b$ es el vector de unos.
 :::
-??? **Minuto 20.** Con un solo estado fuera del destino, la matriz tiene un número. Los mismos cuatro pasos, con las mismas letras, se usan en la urna y en la ferretería.
+??? **Minuto 20.** Con un solo estado fuera del destino, la matriz tiene un número. Los mismos cuatro pasos, con las mismas letras, se usan en la urna y en la ferretería. La respuesta queda en días porque hay un período por día.
 
-=== Tiempo de regreso y distribución estacionaria || paso=6 || ejemplo=●○○ Impresora
+=== Distribución estacionaria de la impresora || paso=5 || ejemplo=●○○ Impresora
+:::cols 46 54
+La **distribución estacionaria** $\boldsymbol\pi^*$ da la fracción de los días que la cadena pasa en cada estado a largo plazo. Cumple $\boldsymbol\pi^*P=\boldsymbol\pi^*$ y suma uno.
+
+A mano, la ecuación de F es
+$$\pi_F=0{,}8\,\pi_F+0{,}6\,\pi_D\ \Rightarrow\ \pi_F=3\,\pi_D$$
+y con $\pi_F+\pi_D=1$ quedan $\pi^*_F=0{,}75$ y $\pi^*_D=0{,}25$.
+
+En el código, {a} las ecuaciones se escriben con las incógnitas a un solo lado, $(P^\top-I)\,\boldsymbol\pi=\mathbf 0$. {b} Una de ellas sobra y se cambia por la suma igual a uno. {c} Se resuelve el sistema.
+|||
+```python
+def estacionaria(P):
+    n = len(P)
+    A = P.T - np.eye(n)              #@a
+    b = np.zeros(n)                  #@a
+    A[n - 1, :] = 1.0                #@b
+    b[n - 1] = 1.0                   #@b
+    return np.linalg.solve(A, b)     #@c
+
+pi = estacionaria(P)
+print("pi =", pi.round(4))
+print("pi P =", (pi @ P).round(4))
+```
+
+`P.T` cambia filas por columnas, porque cada ecuación de $\boldsymbol\pi^*$ usa una columna de $P$. `pi @ P` multiplica y suma, y devuelve el mismo vector.
+:::
+??? **Minuto 24.** Esta función calcula por otro camino los tiempos de regreso de los tres ejemplos. Error frecuente: olvidar la suma igual a uno; el sistema queda sin solución única.
+
+=== Tiempo de regreso a un estado || paso=6 || ejemplo=●○○ Impresora
 ![Veinte días de la impresora con cinco días dañada: las visitas a D ocurren en promedio cada cuatro días](../../../diagramas/c03_recurrencia.svg)
 
-Si la impresora pasa dañada la cuarta parte de los días, las visitas a D ocurren en promedio cada cuatro días. En una cadena finita e irreducible, el **tiempo medio de recurrencia** es siempre $m_{jj}=1/\pi^*_j$.
+Si la impresora pasa dañada la cuarta parte de los días, las visitas a D ocurren en promedio cada cuatro días. Cuando desde cualquier estado se puede llegar a cualquier otro, el tiempo medio de regreso, llamado **tiempo medio de recurrencia**, es siempre $m_{jj}=1/\pi^*_j$.
 
 ```python
-pi = np.array([0.75, 0.25])          # clase 3
-print("pi P =", pi @ P)
-print("1 / pi_D =", 1 / pi[D], "| primer paso:", round(m_DD, 3))
+print("Regreso a D con 1 / pi:", round(1 / pi[D], 3))
+print("Regreso a D con el primer paso:", round(m_DD, 3))
 ```
 
 === Comprobación con viajes simulados || paso=6 || ejemplo=●○○ Impresora
@@ -215,7 +242,7 @@ eje.set_xlabel("Viajes simulados"); eje.set_ylabel("Promedio de días hasta D")
 
 El promedio de 5000 viajes desde F difiere de 5 en menos de una décima.
 :::
-??? **Minuto 27.** Pregunta: ¿qué pasa si se borra la línea que da el primer paso y se empieza en `x = inicio`, `n = 0`? Desde D daría 0 en lugar del tiempo de regreso.
+??? **Minuto 29.** Pregunta: ¿qué pasa si se borra la línea que da el primer paso y se empieza en `x = inicio`, `n = 0`? Desde D daría 0 en lugar del tiempo de regreso.
 
 === Una urna con cuatro bolas || ejemplo=●●○ Urna
 :::cols 58 42
@@ -232,9 +259,9 @@ La urna $A$ está vacía. ¿Cuántos pasos pasan, en promedio, hasta que vuelve 
 :::
 
 Respecto a la impresora hay una dificultad nueva. Fuera del destino quedan cuatro estados, y la ecuación de cada uno contiene los tiempos de sus vecinos. Hay que resolver las cuatro ecuaciones a la vez.
-??? **Minuto 31.** Un minuto para escribir las dos respuestas. Se comparan en la lámina 19.
+??? **Minuto 33.** Un minuto para escribir las dos respuestas. Se comparan en la lámina 19.
 
-=== Modelo de la urna || paso=1,2,3,4 || ejemplo=●●○ Urna
+=== Modelo y matriz de transición de la urna || paso=1,2,3,4 || ejemplo=●●○ Urna
 :::cols 48 52
 {1} Un período es un sorteo.
 
@@ -242,43 +269,13 @@ Respecto a la impresora hay una dificultad nueva. Fuera del destino quedan cuatr
 
 {3} $\mathcal S=\{0,1,2,3,4\}$.
 
-{4} Con $i$ bolas en $A$, el sorteo escoge una de ellas con probabilidad $i/4$ y $A$ pierde una bola. Con probabilidad $(4-i)/4$ escoge una de $B$ y $A$ gana una.
-
-| $i$ | baja a $i-1$ | sube a $i+1$ |
-|---|---|---|
-| 0 | 0 | 1 |
-| 1 | 1/4 | 3/4 |
-| 2 | 1/2 | 1/2 |
-| 3 | 3/4 | 1/4 |
-| 4 | 1 | 0 |
-|||
-```python
-N = 4
-estados = list(range(N + 1))        #@3
-
-for i in estados:
-    baja = i / N                    #@4
-    sube = (N - i) / N              #@4
-    print("i =", i, "| baja:", baja,
-          "| sube:", sube)
-```
-
-No importa cuáles bolas están en $A$. Basta saber cuántas hay para conocer las probabilidades del paso siguiente.
-:::
-
-=== Matriz de transición de la urna || paso=4 || ejemplo=●●○ Urna
-:::cols 46 54
-{4} Cada fila tiene a lo sumo dos entradas, una a la izquierda de la diagonal y otra a la derecha.
+{4} Con $i$ bolas en $A$, el sorteo escoge una de ellas con probabilidad $i/4$ y $A$ pierde una bola. Con probabilidad $(4-i)/4$ escoge una de $B$ y $A$ gana una. Con $i=1$, baja a 0 con $1/4$ y sube a 2 con $3/4$.
 
 $$P=\ \begin{array}{c|ccccc} & 0&1&2&3&4\\ \hline 0&0&1&0&0&0\\ 1&\tfrac14&0&\tfrac34&0&0\\ 2&0&\tfrac12&0&\tfrac12&0\\ 3&0&0&\tfrac34&0&\tfrac14\\ 4&0&0&0&1&0\end{array}$$
-
-Las dos condiciones `if` evitan salir de la matriz. Desde 0 no se puede bajar y desde $N$ no se puede subir.
-
-La función recibe $N$, y así sirve para 4 bolas o para 10.
 |||
 ```python
 def matriz_urna(N):
-    P = np.zeros((N + 1, N + 1))
+    P = np.zeros((N + 1, N + 1))           #@3
     for i in range(N + 1):
         if i > 0:
             P[i, i - 1] = i / N            #@4
@@ -290,6 +287,8 @@ P_urna = matriz_urna(4)
 print(P_urna)
 print("Sumas:", P_urna.sum(axis=1))
 ```
+
+Las condiciones `if` evitan salir de la matriz. Desde 0 no se puede bajar y desde $N$ no se puede subir.
 :::
 
 === Ecuaciones del primer paso hacia la urna vacía || paso=5 || ejemplo=●●○ Urna
@@ -394,7 +393,7 @@ print(round(1 + m3, 4), "=", round(m4, 4))
 {d} Calcular el tiempo de regreso con las filas que se habían quitado,
 $$m_{jj}=1+\sum_{k\ne j}p_{jk}\,m_{kj}$$
 
-El resultado tiene una posición por cada estado de la cadena, incluido el destino.
+`P[j, fuera] @ m[fuera]` multiplica término a término y suma. El resultado tiene una posición por cada estado, incluido el destino.
 |||
 ```python
 def primera_pasada(P, destino):
@@ -423,18 +422,21 @@ print("Urna hasta 0:", primera_pasada(P_urna, [0]).round(4))
 === Tiempos de regreso en la urna || paso=6 || ejemplo=●●○ Urna
 :::cols 52 48
 ```python
-pi = np.array([1, 4, 6, 4, 1]) / 16
-print("pi P = pi:", np.allclose(pi @ P_urna, pi))
+pi = estacionaria(P_urna)
+print("16 pi =", (16 * pi).round(3))
 
 for j in range(5):
     m = primera_pasada(P_urna, [j])       #@6
     print("Regreso a", j, "->", round(m[j], 3),
           "| 1 / pi =", round(1 / pi[j], 3))
+
+m = primera_pasada(matriz_urna(10), [0])
+print("Con 10 bolas, regreso a 0:", round(m[0], 1))
 ```
 
 {6} Con 4 bolas, la urna vuelve al reparto por mitades cada 2,67 pasos y a estar vacía cada 16. Cambiar de destino cambia la fila y la columna que se quitan.
 |||
-Con $N$ bolas, $\pi^*_0=1/2^N$ y el regreso a la urna vacía tarda en promedio $2^N$ pasos. A un paso por segundo:
+A largo plazo cada bola está en $A$ o en $B$ con probabilidad 1/2. Las $N$ están en $B$ con probabilidad $\pi^*_0=1/2^N$, y el regreso a la urna vacía tarda en promedio $2^N$ pasos. A un paso por segundo:
 
 | $N$ | $2^N$ pasos | Tiempo |
 |---|---|---|
@@ -446,7 +448,7 @@ Con $N$ bolas, $\pi^*_0=1/2^N$ y el regreso a la urna vacía tarda en promedio $
 
 El modelo permite que el aire se concentre en una mitad, pero con 100 moléculas habría que esperar en promedio $4\cdot 10^{22}$ años. Compare con sus respuestas.
 :::
-??? **Minuto 60.** El vector $(1,4,6,4,1)/16$ sale del balance detallado, como en el taller de la clase 4.
+??? **Minuto 60.** Los numeradores 1, 4, 6, 4, 1 son las maneras de escoger qué bolas están en $A$. El código comprueba $2^{10}=1024$ con el sistema lineal.
 
 === La ferretería: del enunciado al modelo || paso=1,2,3,4 || ejemplo=●●● Ferretería
 | | Frase del enunciado | Elemento del modelo |
@@ -454,7 +456,7 @@ El modelo permite que el aire se concentre en una mitad, pero con 100 moléculas
 | {1} | «al abrir» | se observa cada día, antes de pedir |
 | {2} | «si no queda ninguno», «si queda alguno» | $X_n$, unidades en bodega al abrir el día $n$ |
 | {3} | «guarda hasta 3 taladros» | $\mathcal S=\{0,1,2,3\}$ |
-| {4} | «si no queda ninguno, pide 3» | se atiende con $\ell_0=3$ y $\ell_i=i$ si $i\ge 1$ |
+| {4} | «si no queda ninguno, pide 3» | $\ell_i$, unidades para atender el día: $\ell_0=3$ y $\ell_i=i$ si $i\ge 1$ |
 | {4} | «la demanda que no se puede atender se pierde» | $X_{n+1}=\max(\ell_{X_n}-D_n,\ 0)$ |
 
 La pregunta «cuántos días pasan hasta abrir con la bodega vacía» es $m_{30}$, el tiempo medio de primera pasada de 3 a 0.
@@ -467,7 +469,7 @@ Hay dos dificultades nuevas. La matriz se arma con la regla de pedido y la deman
 
 $$P=\ \begin{array}{c|cccc} & 0&1&2&3\\ \hline 0&0&0{,}2&0{,}5&0{,}3\\ 1&0{,}7&0{,}3&0&0\\ 2&0{,}2&0{,}5&0{,}3&0\\ 3&0&0{,}2&0{,}5&0{,}3\end{array}$$
 
-Desde $i=1$, las demandas 1 y 2 dejan la bodega vacía, y por eso $p_{10}=0{,}5+0{,}2=0{,}7$.
+Desde $i=3$, las demandas 0, 1 y 2 dejan 3, 2 y 1 unidades. Desde $i=1$, las demandas 1 y 2 dejan la bodega vacía, y por eso $p_{10}=0{,}5+0{,}2=0{,}7$.
 
 Las filas 0 y 3 son iguales, porque en los dos casos se empieza a vender con 3 unidades.
 |||
@@ -584,7 +586,7 @@ $$m_{00}=1+0{,}2\cdot 1{,}429+0{,}5\cdot 2{,}449+0{,}3\cdot 3{,}586=3{,}586$$
 
 Es igual a $m_{30}$ porque las filas 0 y 3 de $P$ son iguales. Quien abre vacío pide 3 y empieza el día como quien abre lleno.
 
-El teorema da lo mismo con la distribución estacionaria, $\pi^*_0=343/1230=0{,}279$:
+La distribución estacionaria da lo mismo. La función devuelve $\pi^*_0=343/1230=0{,}279$:
 $$m_{00}=\frac{1}{\pi^*_0}=\frac{1230}{343}=3{,}586$$
 |||
 ```python
@@ -593,8 +595,8 @@ regreso = 1 + fila_0 @ m[1:]               #@d
 print("Fila que se había quitado:", fila_0)
 print("Regreso a 0:", round(regreso, 3))
 
-pi = np.array([343, 390, 350, 147]) / 1230
-print("pi P = pi:", np.allclose(pi @ P_ferr, pi))
+pi = estacionaria(P_ferr)
+print("1230 pi =", (1230 * pi).round(3))
 print("1 / pi_0 =", round(1 / pi[0], 3))
 ```
 

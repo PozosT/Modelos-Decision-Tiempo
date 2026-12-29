@@ -9,11 +9,11 @@ Al terminar, usted estima el valor de una política con una corrección después
 
 === El problema: cuánto cuesta la regla de pedido de la ferretería || ejemplo=Ferretería
 :::cols 48 52
-La ferretería tiene espacio para 3 taladros. Si la bodega amanece vacía, pide 3; en otro caso, no pide.
+Una ferretería tiene espacio para 3 taladros. Al abrir, el dueño mira cuántos hay. Si la bodega está vacía, pide 3, que llegan antes del primer cliente; en otro caso, no pide. Una regla así, con una decisión para cada estado, es una **política**.
 
-Cada unidad pedida cuesta 1, cada taladro que sobra al cerrar cuesta 1 y cada venta perdida, 4.
+Cada unidad pedida cuesta 1, cada taladro que sobra al cerrar cuesta 1 y cada venta perdida, 4. Lo que sobra queda para el día siguiente.
 
-El dueño no conoce las probabilidades de la demanda. Solo tiene el registro de seis días y quiere saber cuánto le cuesta esta regla con descuento $\gamma=0{,}9$ por día.
+El dueño no conoce las probabilidades de la demanda. Con el registro de seis días quiere saber cuánto le cuesta esta regla de aquí en adelante, con un descuento $\gamma=0{,}9$. Un peso de mañana cuenta como 0,9 pesos de hoy.
 
 ¿Qué número le daría usted?
 |||
@@ -26,20 +26,20 @@ El dueño no conoce las probabilidades de la demanda. Solo tiene el registro de 
 | 4 | 2 | 0 | 1 | 1 |
 | 5 | 1 | 0 | 2 | 4 |
 
-Los seis días cuestan 18, es decir, 3 por día. Si todos los días costaran 3, el costo con descuento sería $3/(1-0{,}9)=30$.
+Los seis días cuestan 18, es decir, 3 por día. Si todos los días costaran 3, el costo con descuento sería $3+0{,}9\cdot 3+0{,}81\cdot 3+\dots=3/(1-0{,}9)=30$.
 :::
 ??? **Minuto 0.** Cada estudiante anota un número. Se retoma en la lámina 29. Pregunta: ¿por qué el día 5 cuesta 4? Había un taladro, llegaron dos clientes y se perdió una venta.
 
 === Lo que Monte Carlo obtiene con los seis días || ejemplo=Ferretería
 :::cols 46 54
-La ferretería abre todos los días, así que el proceso no termina y nunca se observa el retorno acumulado completo. Con seis días solo se calcula uno truncado:
+El **retorno acumulado** $G_t$ suma, con descuento, los retornos que se observan desde la época $t$. El **valor** de un estado es lo que $G_t$ da en promedio al empezar en él, y **Monte Carlo** lo estima con el promedio de los $G_t$ observados.
+
+La ferretería no tiene un día final, así que $G_t$ nunca se observa completo. Con seis días se calcula uno truncado, con los costos como retornos negativos:
 
 $$G_0=-5+0{,}9\cdot 0+0{,}9^2(-6)+0{,}9^3(-2)$$
 $$\qquad+\,0{,}9^4(-1)+0{,}9^5(-4)=-14{,}3361$$
 
-Ese número solo sirve para el estado 0 y deja por fuera todo lo que pasa desde el día 6.
-
-En esta clase cada día corrige la estimación del estado en que amaneció la bodega.
+Ese número solo sirve para el estado 0 y deja por fuera lo que pasa desde el día 6. En esta clase, cada día corrige la estimación del estado en que amaneció la bodega.
 |||
 ```python
 import numpy as np
@@ -55,17 +55,25 @@ for t in range(6):
 print("G0 truncado:", round(G, 4))
 ```
 :::
-??? Los costos entran con signo menos, como en la clase 12. Un valor de −14,34 es un costo de 14,34.
+??? Los costos entran con signo menos. Un valor de −14,34 es un costo de 14,34.
 
-=== La bicicleta de la clase 17 || paso=2,4,5,6 || ejemplo=●○○ Bicicleta
-:::cols 46 54
-La bicicleta se usa todas las semanas hasta que se retira.
+=== Una bicicleta que se usa hasta que se retira || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
+:::cols 48 52
+Una tienda alquila una bicicleta y quiere estimar cuánto vale, en miles de pesos, una buena y una mala.
 
-{2} Está buena (B) o mala (M). {4} Deja 22 o 6 mil pesos. {6} El descuento es $\gamma=0{,}5$.
+{1} Las semanas $t=0,1,2,\dots$, hasta que se retira. Ese recorrido es un **episodio**.
 
-{5} Solo el simulador usa las probabilidades. La buena amanece mala con probabilidad 0,5 y la mala se retira con probabilidad 0,5.
+{2} Está buena (B) o mala (M), o ya se retiró.
 
-En la clase 17, Monte Carlo necesitó el episodio completo para calcular $G_0$. Los valores exactos son 32 para la buena y 8 para la mala, y sirven para juzgar las estimaciones.
+{3} La única decisión es usarla.
+
+{4} Deja 22 si está buena y 6 si está mala.
+
+{5} La buena amanece mala con probabilidad 0,5 y la mala se retira con probabilidad 0,5. Solo el simulador usa estos números.
+
+{6} $\gamma=0{,}5$ por semana.
+
+El algoritmo ve el estado, el retorno y el estado siguiente, como en la última línea del código.
 |||
 ```python chico
 B, M, FIN = 0, 1, 2                      #@2
@@ -89,6 +97,32 @@ print("Lo que ve el algoritmo:", nombres[B],
 ```
 :::
 
+=== Valor exacto de la bicicleta con el modelo || paso=4,5,6,7 || ejemplo=●○○ Bicicleta
+:::cols 50 50
+El valor de un estado es el retorno de hoy más $\gamma$ por el valor promedio del estado siguiente. Con las probabilidades se escribe una ecuación por estado:
+$$V(M)=6+0{,}5\,[\,0{,}5\,V(M)+0{,}5\cdot 0\,]$$
+$$0{,}75\,V(M)=6\ \Rightarrow\ V(M)=8$$
+$$V(B)=22+0{,}5\,[\,0{,}5\,V(B)+0{,}5\,V(M)\,]$$
+$$0{,}75\,V(B)=22+0{,}25\cdot 8=24\ \Rightarrow\ V(B)=32$$
+
+{h} En forma de matrices, $V=r+\gamma PV$, es decir, $(I-\gamma P)V=r$. `np.linalg.solve` resuelve ese sistema.
+|||
+```python
+r_bici = np.array([22.0, 6.0])           #@4
+P_bici = np.array([[0.5, 0.5],           #@5
+                   [0.0, 0.5]])          #@5
+
+V_bici = np.linalg.solve(
+    np.eye(2) - gamma_bici * P_bici,     #@h
+    r_bici)                              #@h
+print("V(B), V(M) =", V_bici)
+```
+
+La fila de M suma 0,5 porque con la otra mitad se llega al final, que vale 0.
+
+La tienda no puede hacer esta cuenta, porque no conoce $P$. Los valores 32 y 8 sirven para juzgar lo que estima con sus observaciones.
+:::
+
 === Objetivo de Monte Carlo y objetivo de TD(0) || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 6 88 6
 |||
@@ -96,7 +130,7 @@ print("Lo que ve el algoritmo:", nombres[B],
 |||
 :::
 
-Las dos correcciones tienen la misma forma, $\hat V(s)\leftarrow\hat V(s)+\alpha\,[\text{objetivo}-\hat V(s)]$. Monte Carlo usa como objetivo el retorno acumulado $G_t$. TD(0) usa el retorno de la semana más la estimación del estado siguiente, $r_{t+1}+\gamma\,\hat V(s_{t+1})$, que se conoce apenas pasa una semana.
+Un episodio observado fue B, B, M, con retornos 22, 22 y 6. Los dos métodos corrigen una estimación $\hat V(s)$ con la misma forma, $\hat V(s)\leftarrow\hat V(s)+\alpha\,[\text{objetivo}-\hat V(s)]$. Monte Carlo usa como objetivo el retorno acumulado $G_t$. TD(0) usa la ecuación del valor con lo que se observó, el retorno de la semana más la estimación del estado siguiente, $r_{t+1}+\gamma\,\hat V(s_{t+1})$.
 
 El número $\alpha$, entre 0 y 1, es el tamaño del paso. Aquí se deja constante.
 ??? **Minuto 10.** Pregunta: si la estimación del estado siguiente es mala, ¿el objetivo de TD(0) sirve? Al comienzo tiene sesgo; el sesgo disminuye a medida que mejoran las estimaciones.
@@ -130,56 +164,44 @@ print("V(B) =", V[B], " V(M) =", V[M])
 :::
 ??? El vector tiene una tercera posición para el final, que siempre vale 0. Así la misma línea sirve cuando el episodio termina.
 
-=== Segunda actualización: de B a M || paso=7 || ejemplo=●○○ Bicicleta
-:::cols 46 54
-La segunda semana la bicicleta deja otra vez 22 y amanece mala.
+=== Segunda y tercera actualización: de B a M y de M al final || paso=7 || ejemplo=●○○ Bicicleta
+:::cols 50 50
+La segunda semana deja 22 y la bicicleta amanece mala.
 
-{a} El objetivo usa la estimación de M, que todavía es 0:
-$$22+0{,}5\,\hat V(M)=22+0{,}5\cdot 0=22$$
+{a} El objetivo es $22+0{,}5\,\hat V(M)=22+0{,}5\cdot 0=22$
 
-{b} La estimación de B ya vale 11:
-$$\delta=22-11=11$$
+{b} La estimación de B vale 11, y $\delta=22-11=11$
 
 {c} $\hat V(B)\leftarrow 11+0{,}5\cdot 11=16{,}5$
 
-El código es el mismo de la primera semana. Solo cambia la transición observada.
-|||
-```python
+```python chico
 estado, retorno, siguiente = B, 22, M
-
 objetivo = retorno + gamma_bici * V[siguiente]   #@a
 delta = objetivo - V[estado]                     #@b
 V[estado] = V[estado] + alfa * delta             #@c
-
 print("objetivo", objetivo, "| delta", delta)
 print("V(B) =", V[B], " V(M) =", V[M])
 ```
-:::
+|||
+La tercera semana deja 6 y la bicicleta se retira.
 
-=== Tercera actualización: de M al final || paso=7 || ejemplo=●○○ Bicicleta
-:::cols 46 54
-La tercera semana la bicicleta mala deja 6 y se retira.
+{a} El final vale 0, y el objetivo es $6+0{,}5\cdot 0=6$
 
-{a} Después del final no se recibe nada, así que el objetivo es solo el retorno:
-$$6+0{,}5\cdot 0=6$$
-
-{b} $\delta=6-\hat V(M)=6-0=6$
+{b} La estimación de M vale 0, y $\delta=6-0=6$
 
 {c} $\hat V(M)\leftarrow 0+0{,}5\cdot 6=3$
 
-Al terminar el episodio, TD(0) ya hizo tres correcciones. $\hat V(B)=16{,}5$ y $\hat V(M)=3$ siguen lejos de 32 y 8.
-|||
-```python
+```python chico
 estado, retorno, siguiente = M, 6, FIN
-
 objetivo = retorno + gamma_bici * V[siguiente]   #@a
 delta = objetivo - V[estado]                     #@b
 V[estado] = V[estado] + alfa * delta             #@c
-
 print("objetivo", objetivo, "| delta", delta)
 print("V(B) =", V[B], " V(M) =", V[M])
 ```
 :::
+
+Las tres líneas de la actualización no cambian; cambia la transición observada. Al terminar el episodio, TD(0) ya hizo tres correcciones, y $\hat V(B)=16{,}5$ y $\hat V(M)=3$ siguen lejos de 32 y 8.
 ??? Error frecuente: actualizar `V[siguiente]`. Se corrige el estado de donde se salió, porque de él se observó el retorno.
 
 === Las actualizaciones en un ciclo || paso=7 || ejemplo=●○○ Bicicleta
@@ -216,7 +238,7 @@ for estado, retorno, siguiente in transiciones:
 
 Con $\alpha=0{,}5$ la estimación cambia mucho con cada observación. Con $\alpha=0{,}005$ queda más cerca de los valores exactos.
 
-{8} La bicicleta buena vale unos 32 mil pesos y la mala, unos 8 mil, igual que con Monte Carlo.
+{8} La bicicleta buena vale unos 32 mil pesos y la mala, unos 8 mil.
 |||
 ```python chico
 def td0_bicicleta(n_episodios, alfa):
@@ -514,43 +536,48 @@ print("V =", np.round(V_6, 4))
 
 El estado 0 bajó, porque es el día en que se paga el pedido. Los estados 2 y 3 subieron un poco, porque sus días fueron baratos.
 
-=== Estimación después de seis días y valor exacto || paso=7 || ejemplo=●●○ Ferretería
-:::cols 46 54
-Con el modelo, el valor de la política se calcula como en la clase 12, resolviendo $V^\pi=r^\pi+0{,}9\,P^\pi V^\pi$. El dueño no puede hacerlo. Aquí sirve para medir el error.
+=== Valor exacto de la política con el modelo || paso=4,5,7 || ejemplo=●●○ Ferretería
+:::cols 47 53
+Para juzgar la estimación se usan las probabilidades de la demanda, que el dueño no tiene.
 
-| $s$ | $\hat V(s)$, seis días | $V^\pi(s)$ |
-|---|---|---|
-| 0 | −21,28 | −25,222 |
-| 1 | −20,6304 | −23,2737 |
-| 2 | −19,5664 | −22,0728 |
-| 3 | −19,9474 | −22,222 |
+Si amanecen 0, se piden 3 y quedan $y=3$:
 
-La raíz del error cuadrático medio resume las cuatro diferencias:
-$$\sqrt{\tfrac14\textstyle\sum_s\big(\hat V(s)-V^\pi(s)\big)^2}$$
+| $D$ | Probabilidad | {4} Retorno | {5} $s'$ |
+|---|---|---|---|
+| 0 | 0,3 | $-(3+3)=-6$ | 3 |
+| 1 | 0,5 | $-(3+2)=-5$ | 2 |
+| 2 | 0,2 | $-(3+1)=-4$ | 1 |
+
+El retorno esperado es $0{,}3(-6)+0{,}5(-5)+0{,}2(-4)=-5{,}1$, y la fila 0 de $P$ es $(0;\ 0{,}2;\ 0{,}5;\ 0{,}3)$.
+
+{h} Con las cuatro filas se resuelve $V=r+\gamma PV$, es decir, $(I-\gamma P)V=r$, como en la bicicleta.
+
+Con seis días, 0 y 1 se acercaron desde −20 al valor exacto, y 2 y 3 se alejaron.
 |||
 ```python chico
 prob = [0.3, 0.5, 0.2]
-def valor_exacto(politica):      # usa el modelo
-    P_pi = np.zeros((4, 4))
-    r_pi = np.zeros(4)
+
+def modelo(politica):               # usa las probabilidades
+    r, P = np.zeros(4), np.zeros((4, 4))
     for s in range(4):
         for d in range(3):
-            r, s2 = paso_ferreteria(s, politica[s], d)
-            r_pi[s] += prob[d] * r
-            P_pi[s, s2] += prob[d]
-    return np.linalg.solve(np.eye(4) - gamma * P_pi, r_pi)
+            retorno, s2 = paso_ferreteria(s, politica[s], d)
+            r[s] += prob[d] * retorno                  #@4
+            P[s, s2] += prob[d]                        #@5
+    return r, P
 
+def valor_exacto(politica):
+    r, P = modelo(politica)
+    return np.linalg.solve(np.eye(4) - gamma * P, r)   #@h
+
+r, P = modelo(politica)
+print("r(0) =", round(r[0], 2), "| fila 0:", P[0])
 V_exacto = valor_exacto(politica)
-
-def error(V):
-    return np.sqrt(np.mean((V - V_exacto) ** 2))
-
-print("Exacto:", np.round(V_exacto, 4))
-print("Error al empezar:  ", round(error(np.full(4, -20)), 3))
-print("Error en seis días:", round(error(V_6), 3))
+print("Exacto:   ", np.round(V_exacto, 4))
+print("Seis días:", np.round(V_6, 4))
 ```
 :::
-??? Las estimaciones de 0 y 1 se acercaron al valor exacto. Las de 2 y 3 subieron, aunque su valor exacto es menor que −20. Seis días son muy pocos.
+??? Pida la fila del estado 1, que no pide: con $D=0$ queda 1 (0,3) y con $D=1$ o $2$ queda 0 (0,7).
 
 === TD(0) durante 10 000 días || paso=7,8 || ejemplo=●●○ Ferretería
 :::cols 52 48
@@ -572,23 +599,25 @@ eje.set_xticklabels(["0", "2500", "5000", "7500", "10 000"])
 eje.set_xlabel("Días observados"); eje.set_ylabel("Estimación del valor")
 ```
 |||
-Las líneas punteadas son los valores exactos.
+El error es la raíz del promedio de $(\hat V(s)-V(s))^2$ en los cuatro estados.
 
 ```python chico
+def error(V):
+    return np.sqrt(np.mean((V - V_exacto) ** 2))
+
 np.random.seed(2026)
 demandas = np.random.choice(3, size=10000, p=prob)
-
 V_10, h_10 = td0(demandas, politica, alfa=0.02)
-
 print("TD(0): ", np.round(V_10, 3))
 print("Exacto:", np.round(V_exacto, 3))
-print("Error: ", round(error(V_10), 3))
+print("Error con seis días:", round(error(V_6), 3))
+print("Error con 10000 días:", round(error(V_10), 3))
 ```
 
-{8} Con $\alpha=0{,}02$, las estimaciones llegan cerca de los valores exactos en unos 5000 días y después fluctúan alrededor de ellos.
+{8} Con $\alpha=0{,}02$, las estimaciones se acercan a los valores exactos en unos 5000 días y después fluctúan alrededor.
 :::
 
-El sorteo de la demanda hace parte del simulador. En la ferretería real, esa lista serían los clientes que llegan cada día.
+En la gráfica, las líneas punteadas son los valores exactos. El sorteo de la demanda hace parte del simulador.
 
 === Ejercicio: el séptimo día || paso=7 || ejemplo=●●○ Ferretería
 :::cols 46 54
@@ -627,7 +656,7 @@ for alfa in [0.2, 0.5]:
 
 === Monte Carlo con episodios de 40 días || paso=1,7 || ejemplo=●●● TD(0) y Monte Carlo
 :::cols 46 54
-Para usar Monte Carlo en un proceso sin final se corta el registro en episodios de $H$ días. La dificultad nueva es comparar dos métodos con los mismos datos.
+Para usar Monte Carlo en un proceso sin final se corta el registro en episodios de $H$ días y se promedian sus retornos. La dificultad nueva es comparar dos métodos con los mismos datos.
 
 Cada episodio empieza en uno de los cuatro estados, por turnos, y su retorno truncado se promedia en ese estado.
 
@@ -722,11 +751,13 @@ print("Error Monte Carlo:", round(error(V_mc), 3))
 :::
 
 === Error de TD(0) con varios α y de Monte Carlo || paso=7 || ejemplo=●●● TD(0) y Monte Carlo
-:::cols 54 46
-```python oculto alt="Error medio de TD(0) con pasos 0,02, 0,1 y 0,3 y de Monte Carlo según los días observados"
+:::cols 53 47
+```python chico
 alfas = [0.02, 0.1, 0.3]
+nombres_m = ["TD 0.02", "TD 0.1 ", "TD 0.3 ", "MC 40  "]
 errores = np.zeros((4, 100))
 finales = np.zeros((4, 20))
+
 np.random.seed(2026)
 for rep in range(20):
     demandas = np.random.choice(3, size=20000, p=prob)
@@ -738,6 +769,13 @@ for rep in range(20):
         finales[j, rep] = V[0]
         for k in range(100):
             errores[j, k] += error(h[k]) / 20
+
+print("días    200  2000 20000")
+for j in range(4):
+    print(nombres_m[j], np.round(errores[j, [0, 9, 99]], 2))
+```
+|||
+```python oculto alt="Error medio de TD(0) con pasos 0,02, 0,1 y 0,3 y de Monte Carlo según los días observados"
 fig, eje = plt.subplots(figsize=(6.4, 4.4))
 x = np.arange(1, 101) * 200
 for j, c, n in [(0, AZUL, "TD(0), α = 0,02"), (1, VERDE, "TD(0), α = 0,1"), (2, DORADO, "TD(0), α = 0,3")]:
@@ -747,21 +785,11 @@ eje.set_xscale("log"); eje.set_xticks([200, 1000, 5000, 20000]); eje.set_xtickla
 eje.minorticks_off(); eje.set_ylim(0, 3.1)
 eje.set_xlabel("Días observados"); eje.set_ylabel("Error (promedio de 20 repeticiones)"); eje.legend(frameon=False)
 ```
-|||
-La comparación de la lámina anterior se repitió 20 veces, cada una con otra secuencia de demandas, y se promedió el error cada 200 días.
 
-```python chico
-print("días       200   2000  20000")
-nombres_m = ["TD(0) 0.02", "TD(0) 0.1 ",
-             "TD(0) 0.3 ", "MC H = 40 "]
-for j in range(4):
-    print(nombres_m[j], f"{errores[j, 0]:5.2f}",
-          f"{errores[j, 9]:5.2f}",
-          f"{errores[j, 99]:5.2f}")
-```
+Se promedia el error de 20 repeticiones, cada una con otras demandas.
+
+Con 200 días, el menor error es el de $\alpha=0{,}3$; con 2000, el de $\alpha=0{,}1$; y con 20 000, el de $\alpha=0{,}02$. En Monte Carlo, la parte del error que se debe al corte en 40 días no baja con más datos.
 :::
-
-Con 200 días, el menor error es el de $\alpha=0{,}3$; con 2000, el de $\alpha=0{,}1$; y con 20 000, el de $\alpha=0{,}02$. Monte Carlo termina con un error de 0,42. Buena parte de ese error se debe al corte en 40 días y no baja con más datos.
 
 === Variación de la estimación final || paso=7 || ejemplo=●●● TD(0) y Monte Carlo
 :::cols 46 54
@@ -840,7 +868,7 @@ print("Error con 20000 días:", round(suma[1] / 20, 2))
 
 TD(0) estima un costo cercano a 18, unos 7 menos. Al dueño le conviene cambiar de regla, y lo sabe solo con los retornos observados con cada una.
 
-Con esa regla nunca amanece más de un taladro, así que los estados 2 y 3 no se visitan. Su −20 es el valor inicial y no una estimación.
+La línea «Exacto» se calcula con el modelo y confirma las estimaciones de 0 y 1. Con la segunda regla nunca amanece más de un taladro, así que los estados 2 y 3 no se visitan. Su −20 es el valor inicial y no una estimación.
 |||
 ```python
 np.random.seed(29)
@@ -854,7 +882,7 @@ for politica_x in [[3, 0, 0, 0], [1, 0, 0, 0]]:   #@3
           np.round(valor_exacto(politica_x), 2))
 ```
 :::
-??? **Minuto 86.** Pregunta: ¿por qué cuesta menos pedir de a 1? Casi no quedan sobrantes, y la demanda es de a lo sumo un taladro el 80 % de los días. TD(0) evalúa cada regla, pero no propone otra; eso lo hacen los algoritmos de la semana 10.
+??? **Minuto 86.** Pregunta: ¿por qué cuesta menos pedir de a 1? Casi no quedan sobrantes, y la demanda es de a lo sumo un taladro el 80 % de los días. TD(0) evalúa cada regla, pero no propone otra; eso lo hacen SARSA y Q-learning, que son la semana 10.
 
 === Del registro al valor en los tres ejemplos || paso=1,2,4,5,7,8
 | | | Bicicleta | Ferretería, seis días | Ferretería, 20 000 días |

@@ -9,9 +9,11 @@ Al terminar, usted estima el valor de una política con un registro de episodios
 
 === El problema: cuándo retirar una herramienta de corte || ejemplo=Herramienta
 :::cols 50 50
-Una herramienta de corte está nueva (N), usada (U) o gastada (G). Cada día de uso deja una utilidad de 10, 8 o 3, según su estado. Si se rompe durante el día, se pierden además 20.
+Una herramienta de corte está nueva (N), usada (U) o gastada (G). Cada día de uso deja una utilidad de 10, 8 o 3, según su estado. Si se rompe durante el día, se pierden además 20. Retirarla deja 0, y ahí termina.
 
-El jefe de taller no sabe con qué probabilidad se desgasta o se rompe. Hoy usa cada herramienta hasta que se rompe, y tiene el registro de tres de ellas.
+Al comenzar cada día, el jefe de taller decide si la usa o la retira. No sabe con qué probabilidad se desgasta o se rompe. Hoy usa cada herramienta hasta que se rompe, y tiene el registro de tres de ellas.
+
+Un retorno de mañana cuenta como 0,9 veces el de hoy, un descuento $\gamma=0{,}9$ por día.
 
 ¿Retiraría usted la herramienta al llegar a usada, al llegar a gastada o nunca?
 |||
@@ -21,9 +23,9 @@ El jefe de taller no sabe con qué probabilidad se desgasta o se rompe. Hoy usa 
 | 2 | N, U, G, G | 10, 8, 3, −17 | 4 |
 | 3 | N, N, N, U, U, U | 10, 10, 10, 8, 8, −12 | 34 |
 
-En el último día de cada fila la herramienta se rompió. Las tres dejaron en promedio $(19+4+34)/3=19$ con la regla actual.
+En el último día de cada fila la herramienta se rompió. Las tres dejaron en promedio $(19+4+34)/3=19$ con la regla actual, sin aplicar descuento.
 :::
-??? **Minuto 0.** Cada estudiante escribe su regla antes de avanzar. Se compara en la lámina 19. Pregunta: ¿por qué el último retorno de la herramienta 3 es −12 y no −17? Porque estaba usada, $8-20=-12$.
+??? **Minuto 0.** Cada estudiante escribe su regla antes de avanzar. Se compara en la lámina 18. Pregunta: ¿por qué el último retorno de la herramienta 3 es −12 y no −17? Porque estaba usada, $8-20=-12$.
 
 === Lo que usa el simulador y lo que ve el algoritmo
 | | Elemento | Simulador | Algoritmo | En Python |
@@ -35,28 +37,37 @@ En el último día de cada fila la herramienta se rompió. Las tres dejaron en p
 | {5} | Probabilidades $P(s'\mid s,a)$ | las usa en el sorteo | no las conoce | solo dentro de `paso` |
 | {6} | Descuento $\gamma$ | no lo usa | lo usa | `gamma` |
 
+Una **política** es una regla que asigna una decisión a cada estado. Su **valor** en un estado es lo que se recibe en promedio desde ahí hasta el final. Los métodos **Monte Carlo** estiman ese promedio con lo que se observa en muchas repeticiones, llamadas **episodios**.
+
 El simulador reemplaza al taller. En la clase se escribe en una función aparte, que recibe el estado y la decisión y devuelve el retorno y el estado siguiente. El algoritmo trabaja solo con esos cuatro datos.
-??? En las clases 9 a 14 el algoritmo recibía `P` y `r` como argumentos. Pida que comprueben, en cada función de hoy, que esos dos nombres no aparecen.
 
-=== Una bicicleta que se usa hasta que se retira || ejemplo=●○○ Bicicleta
-:::cols 48 52
-La bicicleta de las clases anteriores ahora no se repara. Se usa todas las semanas hasta que se retira, y con eso termina el episodio.
+=== Una bicicleta que se usa hasta que se retira || paso=1,2,3,4,5,6 || ejemplo=●○○ Bicicleta
+:::cols 52 48
+Una tienda alquila una bicicleta y anota, cada semana, en qué condición amanece y cuánto deja. Quiere estimar cuánto vale una bicicleta buena y cuánto una mala.
 
-La tienda anota en qué condición amanece y cuánto deja. Con esas anotaciones quiere estimar cuánto vale, en total y con descuento $\gamma=0{,}5$, una bicicleta buena y una mala.
+{1} Las semanas $t=0,1,2,\dots$, hasta que se retira. Ahí termina el episodio.
 
-El valor de un estado es el promedio de lo que se recibe desde ese estado hasta el final.
+{2} Los estados son buena (B) y mala (M), y el final.
+
+{3} La única decisión es usarla.
+
+{4} Deja 22 mil pesos si está buena y 6 mil si está mala.
+
+{5} La buena amanece buena o mala. La mala amanece mala o se retira. La tienda no conoce las probabilidades.
+
+{6} Con $\gamma=0{,}5$, un peso de la próxima semana cuenta como medio peso de hoy.
 |||
-| Condición | Retorno de la semana | Semana siguiente |
-|---|---|---|
-| buena (B) | 22 | B o M |
-| mala (M) | 6 | M o fin |
+La tienda registró dos bicicletas:
 
 | Episodio | Estados | Retornos |
 |---|---|---|
 | 1 | B, B, M | 22, 22, 6 |
 | 2 | B, M, M | 22, 6, 6 |
 
-Los retornos están en miles de pesos.
+El episodio 1 dejó en total, con descuento,
+$$22+0{,}5\cdot 22+0{,}25\cdot 6=34{,}5$$
+
+El valor de una bicicleta buena es el promedio de esos totales sobre muchos episodios que empiezan en B.
 :::
 ??? **Minuto 8.** Pregunta: con estos dos episodios, ¿qué número daría para el valor de una bicicleta mala? Anote dos o tres respuestas en el tablero.
 
@@ -132,7 +143,7 @@ Con **primera visita**, cada episodio aporta un solo retorno por estado, el de l
 
 En el episodio 2, la bicicleta mala dejó $G_1=6+0{,}5\cdot 6=9$ y la buena, $G_0=22+0{,}5\cdot 9=26{,}5$. El promedio con dos episodios es 30,5 para la buena y 7,5 para la mala.
 
-El episodio 3 se agrega en la lámina siguiente sin volver a sumar los anteriores.
+El episodio 3 se agrega enseguida sin volver a sumar los anteriores. Los valores exactos del diagrama se calculan después, con las probabilidades del simulador.
 |||
 ```python chico
 G_B = [34.5, 26.5]
@@ -145,7 +156,7 @@ print("V(M) =", sum(G_M) / 2)
 
 === Actualización del promedio con tres episodios || paso=7 || ejemplo=●○○ Bicicleta
 :::cols 50 50
-Al llegar un retorno $G$ al estado $s$:
+Al llegar un retorno $G$ al estado $s$, el promedio se actualiza sin guardar los anteriores:
 
 {c} se cuenta, $N(s)\leftarrow N(s)+1$;
 
@@ -183,13 +194,15 @@ for episodio, s, G in registro:
 
 === Comparación con el valor exacto de la bicicleta || paso=7,8 || ejemplo=●○○ Bicicleta
 :::cols 44 56
-Con las probabilidades, que la tienda no tiene, se escribe una ecuación por estado:
-$$V(M)=6+0{,}5\cdot 0{,}5\,V(M)\ \Rightarrow\ V(M)=8$$
-$$V(B)=22+0{,}25\,V(B)+0{,}25\cdot 8\ \Rightarrow\ V(B)=32$$
+Con las probabilidades, que la tienda no tiene, el valor de un estado es el retorno de la semana más $\gamma$ por el valor promedio de la semana siguiente.
+$$V(M)=6+0{,}5\,[\,0{,}5\,V(M)+0{,}5\cdot 0\,]$$
+$$0{,}75\,V(M)=6\ \Rightarrow\ V(M)=8$$
+$$V(B)=22+0{,}5\,[\,0{,}5\,V(B)+0{,}5\cdot 8\,]$$
+$$0{,}75\,V(B)=24\ \Rightarrow\ V(B)=32$$
 
-Con tres episodios se obtuvo 33,417 y 7. El código simula más episodios que empiezan en B y promedia sus retornos acumulados.
+Con tres episodios se obtuvo 33,417 y 7. El código promedia el retorno acumulado de más episodios que empiezan en B.
 
-`peso` vale $1,\gamma,\gamma^2,\dots$ y permite sumar los retornos con descuento a medida que se observan.
+`peso` vale $1,\gamma,\gamma^2,\dots$
 |||
 ```python chico
 def retorno_desde(estado):
@@ -223,7 +236,7 @@ Respecto a la bicicleta hay dos dificultades nuevas, un retorno que puede ser ne
 
 {3} $\mathcal A(s)=\{\text{usar},\text{retirar}\}$. Una política se guarda como una lista con la decisión de cada estado.
 
-{6} $\gamma=0{,}9$ por día.
+{6} $\gamma=0{,}9$ por día. Un retorno de mañana cuenta como 0,9 veces el de hoy.
 |||
 ```python
 nombres = ["N", "U", "G", "R"]             #@2
@@ -314,21 +327,19 @@ print("Retornos:", retornos)
 ```
 :::
 
-=== Retornos acumulados de la herramienta 1 || paso=6,7 || ejemplo=●●○ Herramienta
+=== Retornos acumulados de las tres herramientas || paso=6,7 || ejemplo=●●○ Herramienta
 :::cols 50 50
-El episodio fue N, N, U, U, G y terminó con la rotura.
-
-{c} La cuenta empieza en el último día y retrocede, con $G_5=0$.
+{c} La cuenta empieza en el último día y retrocede. Para la herramienta 1, con estados N, N, U, U, G y $G_5=0$:
 
 | $t$ | $s_t$ | $r_{t+1}+0{,}9\,G_{t+1}$ | $G_t$ |
 |---|---|---|---|
-| 4 | G | $-17+0{,}9\cdot 0$ | −17 |
+| 4 | G | $-17+0{,}9\cdot 0$ | **−17** |
 | 3 | U | $8+0{,}9\cdot(-17)$ | −7,3 |
-| 2 | U | $8+0{,}9\cdot(-7{,}3)$ | 1,43 |
+| 2 | U | $8+0{,}9\cdot(-7{,}3)$ | **1,43** |
 | 1 | N | $10+0{,}9\cdot 1{,}43$ | 11,287 |
-| 0 | N | $10+0{,}9\cdot 11{,}287$ | 20,1583 |
+| 0 | N | $10+0{,}9\cdot 11{,}287$ | **20,1583** |
 
-El primer día en U vale 1,43 y el segundo, −7,3, porque está más cerca de la rotura.
+En negrita está el retorno de la primera visita a cada estado. En la herramienta 2 (N, U, G, G) son 7,237, −3,07 y −12,3. En la 3 (N, N, N, U, U, U) son 31,0949 y 5,48, y no hay retorno de G.
 |||
 ```python
 def retornos_acumulados(retornos, gamma):
@@ -338,53 +349,17 @@ def retornos_acumulados(retornos, gamma):
         G[t] = retornos[t] + gamma * G[t + 1]   #@c
     return G[:T]
 
-estados_1 = [0, 0, 1, 1, 2]
 retornos_1 = [10, 10, 8, 8, -17]
-G_1 = retornos_acumulados(retornos_1, gamma)
-
-for t in range(4, -1, -1):
-    print("t =", t, nombres[estados_1[t]],
-          "G =", round(G_1[t], 4))
-```
-:::
-??? **Minuto 38.** Deje que calculen las dos primeras filas. `G[:T]` quita la última posición, que solo sirve para empezar la cuenta.
-
-=== Retornos acumulados de las herramientas 2 y 3 || paso=7 || ejemplo=●●○ Herramienta
-:::cols 50 50
-**Herramienta 2**, con estados N, U, G, G
-
-| $t$ | $s_t$ | $r_{t+1}+0{,}9\,G_{t+1}$ | $G_t$ |
-|---|---|---|---|
-| 3 | G | $-17+0{,}9\cdot 0$ | −17 |
-| 2 | G | $3+0{,}9\cdot(-17)$ | **−12,3** |
-| 1 | U | $8+0{,}9\cdot(-12{,}3)$ | **−3,07** |
-| 0 | N | $10+0{,}9\cdot(-3{,}07)$ | **7,237** |
-
-```python chico
 retornos_2 = [10, 8, 3, -17]
-G_2 = retornos_acumulados(retornos_2, gamma)
-print(np.round(G_2, 4))
-```
-|||
-**Herramienta 3**, con estados N, N, N, U, U, U
-
-| $t$ | $s_t$ | $r_{t+1}+0{,}9\,G_{t+1}$ | $G_t$ |
-|---|---|---|---|
-| 5 | U | $-12+0{,}9\cdot 0$ | −12 |
-| 4 | U | $8+0{,}9\cdot(-12)$ | −2,8 |
-| 3 | U | $8+0{,}9\cdot(-2{,}8)$ | **5,48** |
-| 2 | N | $10+0{,}9\cdot 5{,}48$ | 14,932 |
-| 1 | N | $10+0{,}9\cdot 14{,}932$ | 23,4388 |
-| 0 | N | $10+0{,}9\cdot 23{,}4388$ | **31,0949** |
-
-```python chico
 retornos_3 = [10, 10, 10, 8, 8, -12]
-G_3 = retornos_acumulados(retornos_3, gamma)
-print(np.round(G_3, 4))
+
+for retornos in [retornos_1, retornos_2,
+                 retornos_3]:
+    G = retornos_acumulados(retornos, gamma)
+    print(np.round(G, 4))
 ```
 :::
-
-En negrita está el retorno de la primera visita a cada estado. La herramienta 3 no llegó a gastada, así que no aporta nada a la estimación de G.
+??? **Minuto 38.** Deje que calculen las dos primeras filas y después la herramienta 2 completa: −17, $3+0{,}9(-17)=-12{,}3$, $8+0{,}9(-12{,}3)=-3{,}07$ y $10+0{,}9(-3{,}07)=7{,}237$. `G[:T]` quita la última posición, que solo sirve para empezar la cuenta.
 
 === Evaluación Monte Carlo: del algoritmo a la función || paso=7
 :::cols 40 60
@@ -447,7 +422,7 @@ V[s] = V[s] + (G[t] - V[s]) / N[s]   #@f
 ```
 
 ```python chico
-episodios = [(estados_1, retornos_1),
+episodios = [([0, 0, 1, 1, 2], retornos_1),
     ([0, 1, 2, 2], retornos_2),
     ([0, 0, 0, 1, 1, 1], retornos_3)]
 
@@ -459,35 +434,43 @@ V_pv, N_pv, h = evaluar_mc(
 
 Con tres herramientas, una nueva vale 19,4967, una usada 1,28 y una gastada −14,65.
 
-=== Cada visita con las mismas tres herramientas || paso=7 || ejemplo=●●○ Herramienta
-:::cols 57 43
-Ahora entran los 15 días del registro. Las filas de U muestran el efecto de las visitas repetidas:
+=== Valor exacto de una política con el modelo || paso=4,5,7 || ejemplo=●●○ Herramienta
+:::cols 48 52
+Para juzgar la estimación se calcula el valor con las probabilidades del simulador. El jefe de taller no puede hacerlo.
 
-| Ep. | $t$ | $G$ | <span style="white-space:nowrap">{e} $N$</span> | {f} Actualización | $\hat V(\text U)$ |
-|---|---|---|---|---|---|
-| 1 | 2 | 1,43 | 1 | $0+(1{,}43-0)$ | 1,43 |
-| 1 | 3 | −7,3 | 2 | $1{,}43+\frac12(-7{,}3-1{,}43)$ | −2,935 |
-| 2 | 1 | −3,07 | 3 | $-2{,}935+\frac13(-3{,}07+2{,}935)$ | −2,98 |
-| 3 | 3 | 5,48 | 4 | $-2{,}98+\frac14(5{,}48+2{,}98)$ | −0,865 |
-| 3 | 4 | −2,8 | 5 | $-0{,}865+\frac15(-2{,}8+0{,}865)$ | −1,252 |
-| 3 | 5 | −12 | 6 | $-1{,}252+\frac16(-12+1{,}252)$ | −3,0433 |
+{4} El retorno esperado de usar es $10$ en N, $8-0{,}1\cdot 20=6$ en U y $3-0{,}6\cdot 20=-9$ en G.
 
-La estimación de U pasa de 1,28 a −3,0433. Las visitas repetidas son las más cercanas a la rotura, y con pocos episodios bajan el promedio.
+{5} El valor de un estado es su retorno esperado más $0{,}9$ por el valor promedio del día siguiente, con $V(\text R)=0$. Se despejan G, U y N, en ese orden:
+$$V(\text G)=-9+0{,}9\cdot 0{,}4\,V(\text G)=\tfrac{-9}{0{,}64}=-14{,}0625$$
+$$V(\text U)=6+0{,}45\,V(\text U)+0{,}36\,V(\text G)=1{,}7045$$
+$$V(\text N)=10+0{,}45\,V(\text N)+0{,}45\,V(\text U)=19{,}5764$$
+
+{h} En forma de matrices, $V=r+\gamma PV$, es decir, $(I-\gamma P)V=r$. `np.linalg.solve` resuelve ese sistema.
 |||
 ```python chico
-print("ep t s      G     N      V")
-V_cv, N_cv, h = evaluar_mc(
-    episodios, primera=False, mostrar=True)
-```
-:::
+def valor_exacto(politica):          # usa el modelo
+    r = np.zeros(3)
+    P = np.zeros((3, 3))
+    for s in range(3):
+        if politica[s] == USAR:
+            r[s] = utilidad[s] - 20 * P_usar[s, R]     #@4
+            for s2 in range(3):
+                P[s, s2] = P_usar[s, s2]               #@5
+    return np.linalg.solve(np.eye(3) - gamma * P, r)   #@h
 
-=== Valor exacto y estimación con 2000 herramientas || paso=7 || ejemplo=●●○ Herramienta
+V_exacto = valor_exacto(usar_siempre)
+print("Exacto:        ", np.round(V_exacto, 4))
+print("Tres episodios:", np.round(V_pv, 4))
+```
+
+Con solo tres herramientas la estimación quedó cerca, en buena parte por azar. Los tres retornos desde N fueron 20,1583, 7,237 y 31,0949, muy distintos entre sí.
+:::
+??? **Minuto 54.** Se resuelve de G hacia N porque la herramienta nunca rejuvenece. Si la política retira en un estado, el retorno y la fila quedan en 0.
+
+=== Primera visita y cada visita con 2000 herramientas || paso=7 || ejemplo=●●○ Herramienta
 :::cols 50 50
 ```python oculto alt="Estimación del valor de una herramienta nueva con primera visita y con cada visita, según el número de episodios"
 import matplotlib.pyplot as plt
-P_pi = P_usar[:, :3]
-r_pi = np.array([10.0, 8 - 0.1 * 20, 3 - 0.6 * 20])
-V_exacto = np.linalg.solve(np.eye(3) - gamma * P_pi, r_pi)
 np.random.seed(2026)
 muchos = []
 for k in range(2000):
@@ -505,11 +488,13 @@ eje.set_xlabel("Herramientas observadas"); eje.set_ylabel("Estimación de V(N)")
 ```
 |||
 ```python chico
+V_cv, N_cv, h = evaluar_mc(episodios, primera=False)
+print("Tres, cada visita:", np.round(V_cv, 4))
+
 np.random.seed(2026)
 muchos = []
 for k in range(2000):
     muchos.append(generar_episodio(usar_siempre, NUEVA))
-
 V_1, N_1, h_1 = evaluar_mc(muchos, primera=True)
 V_2, N_2, h_2 = evaluar_mc(muchos, primera=False)
 print("Primera visita:", np.round(V_1, 3))
@@ -517,22 +502,20 @@ print("Cada visita:   ", np.round(V_2, 3))
 print("Exacto:        ", np.round(V_exacto, 3))
 ```
 
-El valor exacto se calculó con el modelo, como en la clase 12, y solo sirve para juzgar la estimación.
+Con las tres herramientas del registro, **cada visita** estima −3,0433 para U y primera visita, 1,28. Las visitas repetidas son las más cercanas a la rotura y bajan el promedio.
 :::
 
-Los dos métodos llegan cerca del valor exacto. En las primeras decenas de herramientas la estimación cambia varias unidades, porque los retornos desde N tienen una desviación estándar cercana a 14. Con $n$ episodios el error típico es $\sigma/\sqrt n$, que para 2000 es $14/\sqrt{2000}\approx 0{,}31$.
+Con 2000 herramientas los dos métodos quedan cerca del valor exacto.
 
 === Comparación de tres políticas con episodios || paso=3,7,8 || ejemplo=●●○ Herramienta
 :::cols 42 58
 {3} Se cambia la política que genera los episodios.
 
-{f} Para cada una se promedia $G_0$ desde una herramienta nueva.
+{f} Para cada una se promedia $G_0$ desde una herramienta nueva. El margen, $1{,}96\,\sigma/\sqrt n$, da un intervalo del 95 %. Para reducirlo a la mitad se necesitan cuatro veces más episodios.
 
 {8} Retirar al llegar a gastada vale unos 27, contra unos 20 de usarla hasta que se rompa. Los intervalos no se tocan, y 2000 herramientas por política bastan para decidir.
 
-Retirarla al llegar a usada vale menos que las otras dos, porque una herramienta usada todavía deja en promedio $8-0{,}1\cdot 20=6$ por día.
-
-Compare con la regla que escribió al comienzo.
+Retirarla al llegar a usada vale menos que las otras dos, porque una herramienta usada todavía deja en promedio $8-0{,}1\cdot 20=6$ por día. Compare con la regla que escribió al comienzo.
 |||
 ```python chico
 politicas = [usar_siempre, retirar_en_G, retirar_en_U]   #@3
@@ -548,11 +531,13 @@ for j in range(3):
         G_0[k] = retornos_acumulados(retornos, gamma)[0]
     media = G_0.mean()                                   #@f
     margen = 1.96 * G_0.std() / np.sqrt(2000)
-    print(titulos[j].ljust(18), round(media, 2),
-          "+/-", round(margen, 2))                       #@8
+    print(titulos[j].ljust(18), round(media, 2),         #@8
+          "+/-", round(margen, 2), "| desviación",
+          round(G_0.std(), 1), "| exacto",
+          round(valor_exacto(politicas[j])[0], 2))
 ```
 :::
-??? **Minuto 60.** Los valores exactos son 19,58, 27,11 y 18,18. Pregunta: ¿cuántas herramientas rotas costó este experimento? El jefe pagaría esas roturas; por eso importa cuántos episodios se necesitan.
+??? **Minuto 60.** Pregunta: ¿cuántas herramientas rotas costó este experimento? El jefe pagaría esas roturas; por eso importa cuántos episodios se necesitan.
 
 === Ejercicio: una cuarta herramienta || paso=7 || ejemplo=●●○ Herramienta
 :::cols 46 54
@@ -588,17 +573,25 @@ print(np.round(V_4, 3), N_4)
 :::
 ??? **Minuto 64.** Cinco minutos en parejas. Error frecuente: dividir también por 4 en U con el retorno −12, que es de la segunda visita.
 
-=== La batería: del enunciado al modelo || paso=1,2,3,4,5,6 || ejemplo=●●● Batería
-| | Frase del enunciado | Elemento del modelo |
-|---|---|---|
-| {1} | «cada hora», sin final | $t=0,1,2,\dots$ |
-| {2} | «almacena hasta 2 unidades»; «el precio es bajo (B) o alto (A)» | $s=(c,p)$, con $c\in\{0,1,2\}$ y $p\in\{B,A\}$ |
-| {3} | «cargar, descargar o esperar», si hay espacio o energía | $a\in\{\text{desc},\text{esp},\text{carg}\}$, con $0\le c+\text{mov}(a)\le 2$ |
-| {4} | «se carga al precio, 20 o 50»; «se recibe el 90 % al descargar» | $-p$, $0{,}9\,p$ o 0 |
-| {5} | «el precio cambia según una cadena» que el operador no conoce | solo en el simulador |
-| {6} | descuento por hora | $\gamma=0{,}9$ |
+=== La batería: enunciado y modelo || paso=1,2,3,4,5,6 || ejemplo=●●● Batería
+:::cols 47 53
+Una empresa opera una batería que guarda hasta 2 unidades de energía. Cada hora observa el precio, bajo (20) o alto (50), y decide si carga una unidad, descarga una o espera.
 
-La batería es la de la clase 15. Hay tres dificultades nuevas. El problema no termina, así que cada episodio se corta. La batería siempre empieza vacía y con precio bajo. Además, no hay una lista de políticas para comparar, y el operador debe encontrar una mientras observa.
+Cargar cuesta el precio de la hora y descargar deja el 90 % de ese precio, por las pérdidas de conversión. No se puede cargar llena ni descargar vacía. El precio de la hora siguiente es aleatorio y depende del actual, con probabilidades que el operador no conoce.
+
+La batería empieza vacía y con precio bajo. Hoy el operador espera siempre y gana 0. ¿Cuándo conviene cargar y cuándo descargar?
+|||
+| | Elemento | En este problema |
+|---|---|---|
+| {1} | Épocas | las horas $t=0,1,2,\dots$, sin final |
+| {2} | Estados | $(c,p)$, con carga $c\in\{0,1,2\}$ y precio $p\in\{\text B,\text A\}$ |
+| {3} | Decisiones | desc, esp o carg; la carga cambia en −1, 0 o 1 y queda entre 0 y 2 |
+| {4} | Retornos | desc: 18 con B y 45 con A; esp: 0; carg: −20 con B y −50 con A |
+| {5} | Transiciones | la carga, según la decisión; el precio, por sorteo del simulador |
+| {6} | Descuento | $\gamma=0{,}9$ por hora |
+:::
+
+Hay tres dificultades nuevas. El problema no termina, así que cada episodio se corta. No se puede escoger el estado inicial. Tampoco hay una lista de políticas para comparar, y el operador debe encontrar una mientras observa.
 ??? **Minuto 70.** Pregunta: si el operador empieza esperando siempre, ¿qué aprende de cargar? Nada, porque nunca lo prueba. De ahí sale la necesidad de explorar.
 
 === Simulador de la batería || paso=2,3,4,5 || ejemplo=●●● Batería
@@ -612,6 +605,8 @@ La batería es la de la clase 15. Hay tres dificultades nuevas. El problema no t
 {5} El precio siguiente es bajo con probabilidad 0,7 si hoy es bajo y con 0,4 si hoy es alto. El operador no ve estos números.
 
 `s // 2` da la carga y `s % 2`, el precio.
+
+Por ejemplo, cargar en (0,B) deja −20 y lleva a (1,B) con probabilidad 0,7 o a (1,A) con 0,3.
 |||
 ```python chico
 nombres_bat = ["(0,B)", "(0,A)", "(1,B)",              #@2
@@ -625,23 +620,25 @@ prob_bajo = [0.7, 0.4]                                 #@5
 def factible(s, a):
     return 0 <= s // 2 + movimiento[a] <= 2            #@3
 
-def paso_bateria(s, a):        # simulador
-    carga, precio = s // 2, s % 2
-    retorno = 0.0                                      #@4
+def retorno_bateria(s, a):
     if a == DESC:
-        retorno = 0.9 * precios[precio]                #@4
+        return 0.9 * precios[s % 2]                    #@4
     if a == CARG:
-        retorno = -precios[precio]                     #@4
-    precio_sig = 1
-    if np.random.random() < prob_bajo[precio]:         #@5
-        precio_sig = 0                                 #@5
-    return retorno, 2 * (carga + movimiento[a]) + precio_sig
+        return -precios[s % 2]                         #@4
+    return 0.0                                         #@4
+
+def paso_bateria(s, a):        # simulador
+    carga = s // 2 + movimiento[a]                     #@5
+    precio = 1                                         #@5
+    if np.random.random() < prob_bajo[s % 2]:          #@5
+        precio = 0                                     #@5
+    return retorno_bateria(s, a), 2 * carga + precio
 ```
 :::
 
 === Valor de una decisión y política ε-voraz || paso=3,7 || ejemplo=●●● Batería
 :::cols 46 54
-Para mejorar sin modelo se estima $\hat Q(s,a)$, el promedio de $G_t$ cuando en $s$ se tomó $a$. La decisión **voraz** es la de mayor $\hat Q(s,a)$, la que en las clases 15 y 16 se llamó codiciosa.
+Para mejorar sin modelo se estima $\hat Q(s,a)$, el promedio de $G_t$ cuando en $s$ se tomó $a$. La decisión **voraz** es la de mayor $\hat Q(s,a)$. La lista `voraz` guarda la de cada estado y es la **parte voraz** de la política.
 
 {a} Con probabilidad $1-\varepsilon$ se toma la voraz.
 
@@ -797,9 +794,46 @@ def control_mc(n_episodios, epsilon):
 :::
 ??? **Minuto 80.** Lo que se omite después de 40 horas pesa a lo sumo $0{,}9^{40}\approx 0{,}015$ veces el valor de seguir operando.
 
+=== Política óptima de la batería con el modelo || paso=7,8 || ejemplo=●●● Batería
+:::cols 44 56
+Para juzgar lo que se aprende, se calcula la política óptima con las probabilidades del simulador. El operador no puede hacerlo.
+
+{b} Lo que vale una decisión es su retorno más $0{,}9$ por el valor promedio del estado siguiente.
+
+{c} El valor óptimo de un estado es el mayor de esos números:
+$$V(s)=\max_a\Big\{r(s,a)+0{,}9\sum_{s'}P(s'\mid s,a)V(s')\Big\}$$
+
+{a} Se empieza con $V=0$ y se repite la cuenta hasta que $V$ no cambia; aquí bastan 200 vueltas. El método se llama iteración de valor.
+
+Con los valores finales, cargar en (0,B) da
+$$-20+0{,}9\,(0{,}7\cdot 56{,}01+0{,}3\cdot 72{,}23)=34{,}79$$
+|||
+```python chico
+def valor_decision(s, a, V):         # usa el modelo
+    bajo = 2 * (s // 2 + movimiento[a])
+    p = prob_bajo[s % 2]
+    futuro = p * V[bajo] + (1 - p) * V[bajo + 1]       #@b
+    return retorno_bateria(s, a) + gamma * futuro      #@b
+
+V = np.zeros(6)
+optima = [ESP] * 6
+for k in range(200):                                   #@a
+    anterior = V.copy()                                #@a
+    for s in range(6):
+        V[s] = -np.inf
+        for a in range(3):
+            if factible(s, a):
+                q = valor_decision(s, a, anterior)     #@b
+                if q > V[s]:                           #@c
+                    V[s], optima[s] = q, a             #@c
+for s in range(6):
+    print(nombres_bat[s], acciones[optima[s]], round(V[s], 2))
+```
+:::
+
 === Política aprendida para la batería || paso=8 || ejemplo=●●● Batería
 :::cols 46 54
-{8} Después de 3000 episodios con $\varepsilon=0{,}1$, la parte voraz es la política óptima que la clase 15 obtuvo con el modelo:
+{8} Después de 3000 episodios con $\varepsilon=0{,}1$, la parte voraz coincide con la política óptima que se calculó con el modelo:
 
 | | Precio bajo | Precio alto |
 |---|---|---|
@@ -820,40 +854,17 @@ for s in range(6):
     print(nombres_bat[s],
           f"{Q[s,0]:6.2f} {Q[s,1]:6.2f} {Q[s,2]:6.2f}",
           "->", acciones[voraz[s]])                   #@8
+print("¿Es la óptima?", voraz == optima)
 print("Veces que se actualizó cada par:")
 print(N.astype(int))
 ```
 :::
 
-=== Efecto de ε en el aprendizaje de la batería || paso=7,8 || ejemplo=●●● Batería
-:::cols 46 54
-```python oculto alt="Valor desde la batería vacía con precio bajo de la política óptima cuando se sigue explorando, según ε"
-def valor_con_exploracion(voraz, eps):
-    P_pi, r_pi = np.zeros((6, 6)), np.zeros(6)
-    for s in range(6):
-        fac = [a for a in range(3) if factible(s, a)]
-        for a in fac:
-            p = eps / len(fac) + (1 - eps if a == voraz[s] else 0)
-            x = s % 2
-            r_pi[s] += p * [0.9 * precios[x], 0, -precios[x]][a]
-            P_pi[s, 2 * (s // 2 + a - 1)] += p * prob_bajo[x]
-            P_pi[s, 2 * (s // 2 + a - 1) + 1] += p * (1 - prob_bajo[x])
-    return np.linalg.solve(np.eye(6) - gamma * P_pi, r_pi)
-fig, eje = plt.subplots(figsize=(6.4, 4.6))
-ejes_x = np.linspace(0, 0.6, 61)
-eje.plot(ejes_x, [valor_con_exploracion([CARG, ESP, CARG, DESC, ESP, DESC], e)[0] for e in ejes_x], color=AZUL)
-for e in [0, 0.1, 0.3]:
-    v = valor_con_exploracion([CARG, ESP, CARG, DESC, ESP, DESC], e)[0]
-    eje.plot(e, v, "o", color=VINO)
-    eje.text(e + 0.015, v + 0.5, f"{v:.2f}".replace(".", ","), color=VINO)
-eje.set_ylim(0, 38)
-eje.set_xticks([0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]); eje.set_xticklabels(["0", "0,1", "0,2", "0,3", "0,4", "0,5", "0,6"])
-eje.set_xlabel("ε"); eje.set_ylabel("Valor desde (0,B)")
-```
-|||
-```python chico
-optima = [CARG, ESP, CARG, DESC, ESP, DESC]
+=== Efecto de ε en el aprendizaje y costo de explorar || paso=7,8 || ejemplo=●●● Batería
+:::cols 50 50
+Se repite el aprendizaje 20 veces, con 500 episodios cada vez, y se cuenta cuántas veces se llega a la política óptima.
 
+```python chico
 np.random.seed(11)
 for epsilon in [0.02, 0.1, 0.3]:
     aciertos = 0
@@ -865,21 +876,40 @@ for epsilon in [0.02, 0.1, 0.3]:
           aciertos, "de 20 veces")
 ```
 
-Con 500 episodios, explorar más ayuda a encontrar la política óptima. Con $\varepsilon=0{,}02$ casi nunca se prueba una decisión distinta de la voraz.
+Con $\varepsilon=0{,}02$ casi nunca se prueba una decisión distinta de la voraz, y se aprende despacio.
+|||
+Ahora se ejecuta la política óptima y se sigue explorando. Se promedia $G_0$ desde (0,B) en 3000 episodios.
+
+```python chico
+np.random.seed(4)
+for epsilon in [0.0, 0.1, 0.3]:
+    suma = 0.0
+    for e in range(3000):
+        s, G = 0, 0.0
+        for t in range(80):
+            a = elegir_accion(s, optima, epsilon)
+            retorno, s = paso_bateria(s, a)
+            G = G + gamma**t * retorno
+        suma = suma + G
+    print("epsilon", epsilon, "| valor",
+          round(suma / 3000, 1))
+```
+
+El valor baja de 35,3 sin explorar a 28,2 con $\varepsilon=0{,}1$ y a 16,5 con $\varepsilon=0{,}3$.
 :::
 
-La gráfica muestra lo que cuesta seguir explorando. La política óptima vale 34,79 desde (0,B), y si se ejecuta con $\varepsilon=0{,}1$ o $0{,}3$ vale 28,78 y 16,40, respectivamente. Por eso se explora mucho al comienzo, se reduce $\varepsilon$ con el tiempo y al final se ejecuta solo la parte voraz.
-??? **Minuto 86.** Con $\varepsilon=0{,}1$ y 3000 episodios, 19 de 20 repeticiones llegan a la óptima. La lámina anterior muestra una de ellas. Los valores de la gráfica se calcularon con el modelo.
+Por eso se explora mucho al comienzo, se reduce $\varepsilon$ con el tiempo y al final se ejecuta solo la parte voraz.
+??? **Minuto 86.** Con $\varepsilon=0{,}1$ y 3000 episodios, 19 de 20 repeticiones llegan a la óptima. La lámina anterior muestra una de ellas. Los valores exactos de la derecha son 34,79, 28,78 y 16,40.
 
 === Del registro a la decisión en los tres ejemplos || paso=2,3,4,5,7,8
 | | | Bicicleta | Herramienta | Batería |
 |---|---|---|---|---|
 | {2} | Estado | condición | desgaste | carga y precio |
-| {3} | Decisión | ninguna, siempre se usa | usar o retirar | descargar, esperar o cargar |
+| {3} | Decisión | usar, la única | usar o retirar | descargar, esperar o cargar |
 | {4} | Retorno observado | 22 o 6 | utilidad, menos 20 si se rompe | $-p$, $0{,}9\,p$ o 0 |
 | {5} | Probabilidades | en el simulador | en el simulador | en el simulador |
-| {7} | Algoritmo | promedio de $G_t$ por estado | `evaluar_mc` con tres políticas | `control_mc` con $\hat Q(s,a)$ |
-| {8} | Solución | buena 32, mala 8 | retirar al llegar a gastada | la política óptima de la clase 15 |
+| {7} | Algoritmo | promedio de $G_t$ por estado | promedio de $G_0$ con tres políticas | `control_mc` con $\hat Q(s,a)$ |
+| {8} | Solución | buena 32, mala 8 | retirar al llegar a gastada | cargar con precio bajo y descargar con precio alto |
 
 El jefe de taller puede decidir sin conocer las probabilidades. Con los episodios de cada política estima que retirar la herramienta al llegar a gastada vale unos 27, contra unos 20 de la regla actual.
 
